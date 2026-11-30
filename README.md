@@ -21,13 +21,15 @@ Turn on auto-mount for the drives you use regularly. For important files, **Copy
 
 [Intel installation guide (Chinese)](docs/INSTALL-INTEL.zh-CN.md)
 
-Unzip the download, open **Install ezNTFS**, and follow the installation or upgrade prompts. It skips a compatible macFUSE installation and downloads and verifies the official package if needed. Follow the macOS prompts for administrator approval, extensions and restarting.
+Unzip the download, open **Install ezNTFS**, and follow the setup prompts. **ezNTFS automatically checks for macFUSE 5.5.0.** If a compatible version is installed, setup skips this step. Otherwise it downloads, verifies, and opens the official macFUSE installer. Follow any macOS prompts for administrator approval, extension approval, or a restart.
 
-For a standalone PKG:
+For the standalone PKG:
 
 1. Close files on your external drives and safely eject the drives before running the installer.
-2. macFUSE 5.5.0 is a one-time install. If it’s already on your Mac, go straight to the ezNTFS PKG. [Get macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. If macFUSE 5.5.0 is missing, install it from the official release. You can reuse a compatible installation. [Get macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 3. Open the ezNTFS PKG and approve installation in macOS.
+
+If the automatic download fails, use the official macFUSE link above and then reopen **Install ezNTFS**.
 
 The app and its executables are ad-hoc signed. The PKG is unsigned and has no Apple notarization.
 

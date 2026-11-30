@@ -21,13 +21,15 @@
 
 [Intel Mac 图文安装教程](docs/INSTALL-INTEL.zh-CN.md)
 
-解压下载的安装包后打开 `Install ezNTFS.app`，按提示安装或升级。已装兼容的 macFUSE 时会跳过，缺少时会下载并验证官方安装包。管理员授权、扩展许可和重启按 macOS 提示操作。
+解压安装包后打开「Install ezNTFS」，按引导继续。**ezNTFS 会自动检测 macFUSE 5.5.0。** 已有兼容版本就跳过，否则会自动下载、验证并打开官方 macFUSE 安装器。管理员授权、扩展许可和重启按 macOS 提示完成。
 
-如果下载的是独立 PKG：
+如果使用独立 PKG：
 
 1. 关闭外置硬盘上的文件，安全弹出硬盘后再安装或升级。
-2. macFUSE 5.5.0 只需安装一次。已经装好就可以直接打开 ezNTFS 安装包。[下载 macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. 缺少 macFUSE 5.5.0 时，先安装官方版本。已有兼容版本可直接使用。[下载 macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 3. 打开 ezNTFS 的 PKG，按 macOS 提示授权安装。
+
+自动下载失败时，可使用上面的官方链接手动安装 macFUSE，再回到「Install ezNTFS」继续。
 
 应用和随附的可执行文件使用 ad-hoc 签名。PKG 未签名、未公证。
 

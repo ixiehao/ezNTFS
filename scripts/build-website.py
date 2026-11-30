@@ -130,8 +130,8 @@ def render(lang, copy):
             "workflow_steps": "\n        ".join(workflow_steps), "questions": "\n      ".join(question_html),
             "install_title": text["installTitle"], "sign_title": text["signTitle"],
             "macfuse_link": text["macfuseLink"],
-            "macfuse_missing": text["macfuseMissing"],
-            "macfuse_once": text["macfuseOnce"].format(fuse=data["macFUSE"]), "macfuse_url": macfuse,
+            "macfuse_manual_title": text["macfuseManualTitle"],
+            "macfuse_manual": text["macfuseManual"].format(fuse=data["macFUSE"]), "macfuse_url": macfuse,
             "install_steps": "\n            ".join(f"<li>{escape(step)}</li>" for step in steps),
         }
     )
@@ -146,7 +146,7 @@ def render(lang, copy):
         *workflow_markdown,
         f'## {copy["installTitle"]}', "", compatibility,
         "", *[f"{i}. {step}" for i, step in enumerate(steps, 1)], "",
-        copy["macfuseOnce"].format(fuse=data["macFUSE"]),
+        f'### {copy["macfuseManualTitle"]}', "", copy["macfuseManual"].format(fuse=data["macFUSE"]),
         f'[{copy["macfuseLink"]}]({macfuse})', "",
         copy["signing"], "", copy["upgrade"], "",
         f'[{copy["checksum"]}]({checksum})',

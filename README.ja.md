@@ -21,13 +21,15 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 [Intel Mac インストールガイド（中国語）](docs/INSTALL-INTEL.zh-CN.md)
 
-ダウンロードしたファイルを解凍して `Install ezNTFS.app` を開き、画面の案内に従ってインストールまたはアップグレードします。対応する macFUSE があればそのまま使い、必要な場合は公式パッケージをダウンロードして検証します。認証や機能拡張の許可、再起動は macOS の指示に従ってください。
+ダウンロードしたファイルを解凍し、「Install ezNTFS」を開きます。**ezNTFS は macFUSE 5.5.0 を自動で確認します。** 対応版があればそのまま進み、必要な場合は公式パッケージをダウンロードして検証し、インストーラを開きます。管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従ってください。
 
 単体の PKG を使う場合：
 
 1. 外付けドライブ上のファイルを閉じ、ドライブを安全に取り出してからインストールやアップデートを行います。
-2. macFUSE 5.5.0 のインストールは初回のみです。すでに入っている場合は、そのまま ezNTFS の PKG を開けます。[macFUSE 5.5.0 を入手](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. macFUSE 5.5.0 がなければ公式版をインストールします。対応版があればそのまま使えます。[macFUSE 5.5.0 を入手](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 3. ezNTFS の PKG を開き、macOS の案内に従ってインストールを許可します。
+
+自動ダウンロードに失敗した場合は、上記の公式リンクから macFUSE をインストールしてから「Install ezNTFS」を開き直してください。
 
 アプリと同梱の実行ファイルには ad-hoc 署名を使用しています。PKG は未署名で、Apple の公証は受けていません。
 

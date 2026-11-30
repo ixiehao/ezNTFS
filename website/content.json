@@ -1,6 +1,6 @@
 {
   "version": "0.5.4",
-  "lastModified": "2026-11-28",
+  "lastModified": "2026-11-30",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -49,10 +49,10 @@
       "installTitle": "Install ezNTFS",
       "installSteps": [
         "Unzip the download for your Mac and open Install ezNTFS.",
-        "Follow the installation or upgrade prompts. The installer checks for macFUSE {fuse} and guides you through the required approvals.",
-        "Open ezNTFS, connect your NTFS drive, and wait for Read-Write. You can also click Mount Read-Write."
+        "Follow the setup prompts. ezNTFS automatically checks for macFUSE {fuse}. If a compatible version is already installed, setup skips this step. Otherwise it downloads, verifies, and opens the official installer.",
+        "Follow any macOS prompts for administrator approval, extension approval, or a restart. When ezNTFS is ready, connect your NTFS drive and mount it read-write."
       ],
-      "macfuseLink": "Get macFUSE from the official release page",
+      "macfuseLink": "Open the official macFUSE download",
       "signTitle": "Package and permissions",
       "signing": "The app uses ad-hoc signing. The PKG is unsigned and has no Apple notarization.",
       "upgrade": "Safely eject external drives before upgrading or repairing the driver.",
@@ -84,8 +84,6 @@
         ]
       ],
       "license": "MIT licensed",
-      "macfuseMissing": "Haven’t installed macFUSE?",
-      "macfuseOnce": "Install macFUSE {fuse} once, then reopen the ezNTFS installer. You can reuse it when upgrading ezNTFS.",
       "downloadNav": "Download",
       "downloadTitle": "Download ezNTFS",
       "downloadChoose": "Choose your download",
@@ -93,7 +91,9 @@
       "stableLabel": "Stable",
       "guideNote": "These screenshots use a demo NTFS drive.",
       "intelDownload": "Download for Intel",
-      "intelGuide": "Intel installation guide (Chinese)"
+      "intelGuide": "Intel installation guide (Chinese)",
+      "macfuseManualTitle": "Install macFUSE manually",
+      "macfuseManual": "If the automatic download fails, or you use the standalone ezNTFS PKG, install macFUSE {fuse} from the official release. Then return to ezNTFS setup or open the standalone PKG."
     },
     "zh-Hans": {
       "name": "简体中文",
@@ -139,10 +139,10 @@
       "installTitle": "安装 ezNTFS",
       "installSteps": [
         "下载适合这台 Mac 的版本，解压后打开「Install ezNTFS」。",
-        "按提示安装或升级。安装器会检查 macFUSE {fuse}，并引导你完成所需授权。",
-        "打开 ezNTFS，插入 NTFS 硬盘，等待状态显示「可读写」。也可以手动点「挂载读写」。"
+        "按安装引导继续。ezNTFS 会自动检测 macFUSE {fuse}。已有兼容版本就直接跳过，否则会自动下载、验证并打开官方安装器。",
+        "按 macOS 提示完成管理员授权、扩展许可或重启。安装完成后打开 ezNTFS，插入 NTFS 硬盘并挂载读写。"
       ],
-      "macfuseLink": "前往 macFUSE 官方发布页",
+      "macfuseLink": "打开 macFUSE 官方下载页",
       "signTitle": "安装包与权限",
       "signing": "App 使用 ad-hoc 签名。PKG 未签名，未经过 Apple 公证。",
       "upgrade": "升级或修复驱动前，请安全弹出外置硬盘。",
@@ -174,8 +174,6 @@
         ]
       ],
       "license": "MIT 开源许可证",
-      "macfuseMissing": "这台 Mac 还没装 macFUSE？",
-      "macfuseOnce": "macFUSE {fuse} 只需安装一次。装好后重新打开 ezNTFS 安装包，升级时可继续使用。",
       "downloadNav": "下载",
       "downloadTitle": "下载 ezNTFS",
       "downloadChoose": "选择下载版本",
@@ -183,7 +181,9 @@
       "stableLabel": "正式版",
       "guideNote": "下方截图使用模拟的 NTFS 硬盘。",
       "intelDownload": "下载 Intel 正式版",
-      "intelGuide": "Intel Mac 图文安装教程"
+      "intelGuide": "Intel Mac 图文安装教程",
+      "macfuseManualTitle": "手动安装 macFUSE",
+      "macfuseManual": "如果自动下载失败，或你使用的是 ezNTFS 独立 PKG，可以先手动安装官方 macFUSE {fuse}，再回到安装引导或打开独立 PKG。"
     },
     "ja": {
       "name": "日本語",
@@ -229,10 +229,10 @@
       "installTitle": "ezNTFS をインストール",
       "installSteps": [
         "Mac に合った版をダウンロードして解凍し、「Install ezNTFS」を開きます。",
-        "画面の案内に従ってインストールまたはアップグレードします。macFUSE {fuse} の確認後、必要な許可を案内します。",
-        "ezNTFS を開いて NTFS ドライブを接続し、「読み書き可」と表示されるまで待ちます。手動でマウントすることもできます。"
+        "画面の案内に従って進めます。ezNTFS は macFUSE {fuse} を自動で確認します。対応版があればそのまま進み、必要な場合は公式パッケージをダウンロードして検証し、インストーラを開きます。",
+        "管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従います。完了後、ezNTFS を開いて NTFS ドライブを読み書きでマウントします。"
       ],
-      "macfuseLink": "macFUSE の公式リリースページを開く",
+      "macfuseLink": "macFUSE の公式ダウンロードページを開く",
       "signTitle": "インストーラとアクセス権",
       "signing": "アプリは ad-hoc 署名済みです。PKG は未署名で、Apple の公証は受けていません。",
       "upgrade": "アップデートやドライバの修復前に、外付けドライブを安全に取り出してください。",
@@ -264,8 +264,6 @@
         ]
       ],
       "license": "MIT ライセンス",
-      "macfuseMissing": "macFUSE をまだインストールしていない場合",
-      "macfuseOnce": "macFUSE {fuse} を初回にインストールし、ezNTFS のインストーラを開き直します。ezNTFS の更新時もそのまま使えます。",
       "downloadNav": "ダウンロード",
       "downloadTitle": "ezNTFS をダウンロード",
       "downloadChoose": "ダウンロードを選ぶ",
@@ -273,7 +271,9 @@
       "stableLabel": "正式版",
       "guideNote": "以下の画面にはデモ用の NTFS ドライブを使用しています。",
       "intelDownload": "Intel 正式版をダウンロード",
-      "intelGuide": "Intel Mac インストールガイド（中国語）"
+      "intelGuide": "Intel Mac インストールガイド（中国語）",
+      "macfuseManualTitle": "macFUSE を手動でインストール",
+      "macfuseManual": "自動ダウンロードに失敗した場合や ezNTFS の単体 PKG を使う場合は、先に公式の macFUSE {fuse} をインストールします。その後、ezNTFS のインストーラに戻るか、単体 PKG を開いてください。"
     }
   }
 }
