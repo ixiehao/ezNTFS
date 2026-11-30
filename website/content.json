@@ -91,7 +91,7 @@
       "stableLabel": "Stable",
       "guideNote": "These screenshots use a demo NTFS drive.",
       "intelDownload": "Download for Intel",
-      "intelGuide": "Intel installation guide (Chinese)",
+      "intelGuide": "Intel Mac installation guide",
       "macfuseManualTitle": "Install macFUSE manually",
       "macfuseManual": "If the automatic download fails, or you use the standalone ezNTFS PKG, install macFUSE {fuse} from the official release. Then return to ezNTFS setup or open the standalone PKG."
     },
@@ -271,7 +271,7 @@
       "stableLabel": "正式版",
       "guideNote": "以下の画面にはデモ用の NTFS ドライブを使用しています。",
       "intelDownload": "Intel 正式版をダウンロード",
-      "intelGuide": "Intel Mac インストールガイド（中国語）",
+      "intelGuide": "Intel Mac インストールガイド",
       "macfuseManualTitle": "macFUSE を手動でインストール",
       "macfuseManual": "自動ダウンロードに失敗した場合や ezNTFS の単体 PKG を使う場合は、先に公式の macFUSE {fuse} をインストールします。その後、ezNTFS のインストーラに戻るか、単体 PKG を開いてください。"
     }

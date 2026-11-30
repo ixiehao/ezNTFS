@@ -32,7 +32,15 @@ release = f"{REPO}/releases/tag/v{version}"
 assets = f"{REPO}/releases/download/v{version}"
 download = f"{assets}/ezNTFS-{version}-arm64-Setup.zip"
 intel_download = f"{assets}/ezNTFS-{version}-x86_64-Monterey-Setup.zip"
-intel_guide = f"{REPO}/blob/main/docs/INSTALL-INTEL.zh-CN.md"
+intel_guide_paths = {
+    "en": "docs/INSTALL-INTEL.md",
+    "zh-Hans": "docs/INSTALL-INTEL.zh-CN.md",
+    "ja": "docs/INSTALL-INTEL.ja.md",
+}
+for path in intel_guide_paths.values():
+    if not (ROOT / path).is_file():
+        raise SystemExit(f"Missing Intel installation guide: {path}")
+intel_guides = {lang: f"{REPO}/blob/main/{path}" for lang, path in intel_guide_paths.items()}
 checksum = f"{assets}/SHA256SUMS.txt"
 macfuse = f"https://github.com/macfuse/macfuse/releases/tag/macfuse-{data['macFUSE']}"
 template = Template((SOURCE / "index.template.html").read_text(encoding="utf-8"))
@@ -73,6 +81,7 @@ def language_links(lang):
 
 
 def render(lang, copy):
+    intel_guide = intel_guides[lang]
     screenshot = f"assets/ezntfs-{lang}.png"
     files[screenshot] = (SOURCE / screenshot).read_bytes()
     schema = {
@@ -170,7 +179,7 @@ files["llms.txt"] = (
     f'# ezNTFS\n\n> {languages["en"]["description"]}\n\n'
     + "\n".join(f'- [{copy["name"]}]({canonical(lang)}index.md)' for lang, copy in languages.items())
     + f"\n- [Source and documentation]({REPO})\n- [Stable release for Apple silicon and Intel]({release})"
-    + f"\n- [Intel Mac installation guide (Chinese)]({intel_guide})\n"
+    + f"\n- [Intel Mac installation guide]({intel_guides['en']})\n"
 ).encode()
 verification_key = (SOURCE / "indexnow-key.txt").read_text(encoding="utf-8").strip()
 if not re.fullmatch(r"[0-9a-f]{32}", verification_key):

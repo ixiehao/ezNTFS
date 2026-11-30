@@ -19,7 +19,7 @@ Turn on auto-mount for the drives you use regularly. For important files, **Copy
 
 ## Install
 
-[Intel installation guide (Chinese)](docs/INSTALL-INTEL.zh-CN.md)
+[Intel Mac installation guide](docs/INSTALL-INTEL.md)
 
 Unzip the download, open **Install ezNTFS**, and follow the setup prompts. **ezNTFS automatically checks for macFUSE 5.5.0.** If a compatible version is installed, setup skips this step. Otherwise it downloads, verifies, and opens the official macFUSE installer. Follow any macOS prompts for administrator approval, extension approval, or a restart.
 

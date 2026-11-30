@@ -19,7 +19,7 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 ## インストール
 
-[Intel Mac インストールガイド（中国語）](docs/INSTALL-INTEL.zh-CN.md)
+[Intel Mac インストールガイド](docs/INSTALL-INTEL.ja.md)
 
 ダウンロードしたファイルを解凍し、「Install ezNTFS」を開きます。**ezNTFS は macFUSE 5.5.0 を自動で確認します。** 対応版があればそのまま進み、必要な場合は公式パッケージをダウンロードして検証し、インストーラを開きます。管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従ってください。
 

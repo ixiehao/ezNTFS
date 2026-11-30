@@ -24,6 +24,11 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = "http://127.0.0.1:" + server.address().port + "/ezNTFS/";
 const site = "https://ixiehao.github.io/ezNTFS/";
 const locales = [["", "en"], ["zh/", "zh-CN"], ["ja/", "ja"]];
+const intelGuides = {
+  en: "INSTALL-INTEL.md",
+  "zh-CN": "INSTALL-INTEL.zh-CN.md",
+  ja: "INSTALL-INTEL.ja.md",
+};
 const alternatePages = Object.fromEntries(locales.map(([path, locale]) => [locale, site + path]));
 alternatePages["x-default"] = site;
 const browserTypes = { chromium, webkit };
@@ -69,7 +74,10 @@ try {
             assert.equal(app.softwareVersion, version);
             assert.match(app.operatingSystem, /macOS 14.*Apple Silicon/);
             assert.match(app.operatingSystem, /macOS 12\.7.*Intel/);
-            assert.equal(await page.locator('a[href$="/docs/INSTALL-INTEL.zh-CN.md"]').count(), 1);
+            const installGuide = page.locator('.installation a[href*="/docs/INSTALL-INTEL"]');
+            assert(await installGuide.isVisible());
+            assert.equal(await installGuide.getAttribute("href"),
+              `https://github.com/ixiehao/ezNTFS/blob/main/docs/${intelGuides[locale]}`);
             const screenshotLanguage = locale === "zh-CN" ? "zh-Hans" : locale;
             for (const step of ["mount", "copy", "eject"]) {
               const screenshot = page.locator(`.step-shot img[src$="/guide/${step}-${screenshotLanguage}.png"]`);
