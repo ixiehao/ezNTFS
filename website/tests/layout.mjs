@@ -39,7 +39,13 @@ try {
     try {
       for (const [path, locale] of locales) {
         for (const width of [320, 768, 1440]) {
-          const page = await browser.newPage({ viewport: { width, height: 1000 }, javaScriptEnabled: false });
+          const smallPhone = width === 320;
+          const page = await browser.newPage({
+            viewport: { width, height: smallPhone ? 568 : 1000 },
+            isMobile: smallPhone,
+            hasTouch: smallPhone,
+            javaScriptEnabled: false,
+          });
           try {
             assert.equal((await page.goto(base + path)).status(), 200);
             assert.equal(await page.locator("html").getAttribute("lang"), locale);
@@ -55,6 +61,14 @@ try {
               "https://github.com/ixiehao/ezNTFS/stargazers");
             assert.equal(await page.locator(".workflow article").count(), 3);
             assert.equal(await page.locator(".installation li").count(), 3);
+            if (smallPhone) {
+              await page.evaluate(() => document.fonts.ready);
+              const downloads = await page.locator("#download .download-card").evaluateAll((links) =>
+                links.map((link) => link.getBoundingClientRect().bottom));
+              assert.equal(downloads.length, 2);
+              assert(downloads.every((bottom) => bottom <= 568),
+                `${name} ${locale} needs both downloads in the first mobile viewport`);
+            }
             await page.locator('.section-links a[href="#download"]').click();
             assert.equal(page.url(), base + path + "#download");
             assert.equal(await page.locator(".hero #download .download-card").count(), 2);
