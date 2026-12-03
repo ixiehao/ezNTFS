@@ -98,10 +98,21 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
   .top-inner { gap: .45rem; }
   .top .brand { font-size: 1.02rem; gap: .42rem; }
   .top .brand img { width: 32px; height: 32px; }
-  .languages a { padding-inline: .36rem; }
-  .section-links { gap: .9rem; }
+  .languages { gap: 0; }
+  .languages a { padding-inline: .33rem; font-size: .83rem; }
+  .section-links { gap: .35rem .75rem; }
+  .section-links a { font-size: .85rem; }
   .hero-inner { padding-block: 2rem; }
   .intro { margin-top: .9rem; }
   .downloads { margin-top: 1.2rem; }
   .download-card { padding-inline: .6rem; }
+}
+@media (max-width: 24rem) {
+  .hero-inner { padding-block: 1.4rem; }
+  .milestone { margin-bottom: .55rem; }
+  h1, :lang(zh) h1, :lang(ja) h1 { font-size: 2.2rem; }
+  .intro { margin-top: .7rem; font-size: 1rem; line-height: 1.45; }
+  .downloads { margin-top: 1rem; }
+  .downloads h2 { gap: .25rem .55rem; }
+  .download-card { padding-block: .6rem; }
 }
