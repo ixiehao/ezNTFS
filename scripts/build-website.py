@@ -133,7 +133,6 @@ def render(lang, copy):
             "screenshot_label": text["screenshotLabel"],
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
-            "compatibility": escape(compatibility),
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
             "release_url": release, "download_url": download, "checksum_url": checksum,
@@ -149,12 +148,13 @@ def render(lang, copy):
         }
     )
     markdown = [
-        f'# {copy["title"]}', "", copy["intro"], "", f'## {copy["downloadTitle"]}', "",
+        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["starMilestone"]}]({REPO}/stargazers)',
+        "", f'## {copy["downloadTitle"]}', "",
         f'- {copy["stableChip"]} · {copy["stableLabel"]} · v{version} · '
-        f'[{copy["download"]}]({download}) · [{copy["release"]}]({release})',
+        f'{copy["requirements"].format(macos=data["minimumMacOS"])} · [{copy["download"]}]({download})',
         f'- Intel Mac · {copy["stableLabel"]} · v{version} · '
-        f'[{copy["intelDownload"]}]({intel_download}) · [{copy["release"]}]({release})',
-        "", f'[{copy["intelGuide"]}]({intel_guide})',
+        f'{copy["requirements"].format(macos=data["minimumIntelMacOS"])} · [{copy["intelDownload"]}]({intel_download})',
+        "", copy["chipHint"], "", f'[{copy["release"]}]({release}) · [{copy["intelGuide"]}]({intel_guide})',
         "", f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
         *workflow_markdown,
         f'## {copy["installTitle"]}', "", compatibility,
