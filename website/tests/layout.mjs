@@ -67,7 +67,7 @@ try {
                 links.map((link) => link.getBoundingClientRect().bottom));
               assert.equal(downloads.length, 2);
               assert(downloads.every((bottom) => bottom <= 568),
-                `${name} ${locale} needs both downloads in the first mobile viewport`);
+                `${name} ${locale} download buttons end at ${downloads.join(", ")}px, expected 568px or less`);
             }
             await page.locator('.section-links a[href="#download"]').click();
             assert.equal(page.url(), base + path + "#download");

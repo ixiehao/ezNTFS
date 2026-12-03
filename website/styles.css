@@ -107,3 +107,12 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
   .downloads { margin-top: 1.2rem; }
   .download-card { padding-inline: .6rem; }
 }
+@media (max-width: 24rem) {
+  .hero-inner { padding-block: 1.4rem; }
+  .milestone { margin-bottom: .55rem; }
+  h1, :lang(zh) h1, :lang(ja) h1 { font-size: 2.2rem; }
+  .intro { margin-top: .7rem; font-size: 1rem; line-height: 1.45; }
+  .downloads { margin-top: 1rem; }
+  .downloads h2 { gap: .25rem .55rem; }
+  .download-card { padding-block: .6rem; }
+}
