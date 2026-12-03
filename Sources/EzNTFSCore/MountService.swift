@@ -32,8 +32,10 @@ public struct MountRequest: Codable, Sendable {
     public let connection: UInt64
     public let deviceConnection: UInt64
     public let fingerprint: DiskFingerprint
+    public let transferSize: TransferSize?
 
-    init(_ volume: ExternalVolume) {
+    init(_ volume: ExternalVolume, transferSize: TransferSize = .large) {
+        self.transferSize = transferSize
         partition = volume.partition
         connection = volume.connection
         deviceConnection = volume.deviceConnection
@@ -55,17 +57,21 @@ public enum MountServiceClient {
         }
     }
 
-    public static func mount(_ volume: ExternalVolume) throws {
+    public static func mount(_ volume: ExternalVolume, transferSize: TransferSize = .large) throws {
         let actual = try Disks.confirm(volume)
         if actual.isWritable { return }
-        let request = try JSONEncoder().encode(MountRequest(actual))
+        let request = try JSONEncoder().encode(MountRequest(actual, transferSize: transferSize))
         if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
             try call(timeout: 60) { proxy, reply in proxy.mount(request: request, reply: reply) }
         } else {
             try callLegacy(request: request)
         }
-        guard try Disks.confirm(actual).isWritable else {
+        let confirmed = try Disks.confirm(actual)
+        guard confirmed.isWritable else {
             throw EZError("系统尚未确认目标卷可写。")
+        }
+        if let mount = confirmed.mount {
+            try MountedTransferSize.record(transferSize, at: MountedDisk.at(mount.path), persist: true)
         }
     }
 

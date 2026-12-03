@@ -6,14 +6,14 @@
 
 常用的盘可以单独开启自动挂载。拷重要素材时，可用「复制并校验」逐个读回副本，核对 SHA-256。底层读写由 NTFS-3G 和 macFUSE 提供。
 
-## 下载 0.5.4 正式版
+## 下载 0.5.5 正式版
 
 | Mac | 最低系统 | 安装包 |
 | --- | --- | --- |
-| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.4/ezNTFS-0.5.4-arm64-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.4/ezNTFS-0.5.4-x86_64-Monterey-Setup.zip) |
+| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-Intel-Monterey-Setup.zip) |
 
-[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.4) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
+[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.5) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
 <img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 的三块演示硬盘及挂载状态">
 
@@ -37,6 +37,7 @@
 
 ## 使用
 
+- 设置中可选择 4 MiB（默认）或 1 MiB 读写块。这是每次读写的数据块大小。无需重启软件，关闭盘上文件、安全弹出并重新连接后生效。
 - **挂载读写**后，就可以在访达里往盘上拷贝文件。如果硬盘由其他 NTFS 驱动接管，先正常卸载。
 - 在设置里开启「插盘后自动挂载」，再打开这块盘的「自动挂载」。缺少稳定标识的硬盘可手动挂载。
 - **复制并校验**会读回副本，逐个核对 SHA-256。整批通过后，文件会放进一个新文件夹。支持普通文件和目录，包括空文件和空目录。日期和扩展属性取决于驱动支持。完整的 macOS 权限、硬链接关系和特殊文件超出此功能的范围。

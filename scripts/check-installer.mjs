@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,40 @@ const components = [
 ];
 const receipt = "/Library/Application Support/ezNTFS/Driver/installed.plist";
 const service = "/Library/Application Support/ezNTFS/service.plist";
+
+const postinstall = readFileSync(new URL("postinstall", installer), "utf8");
+const startup = postinstall.match(/ezntfs_start_service\(\) \{[\s\S]*?# End service startup\./)[0]
+  .replaceAll("/bin/launchctl", "qa_launchctl").replaceAll("/bin/sleep", "qa_sleep");
+
+for (const [name, failures, disabled, expected] of [
+  ["starts immediately", 0, false, "0 1 0"],
+  ["retries transient bootstrap failures", 2, false, "0 3 2"],
+  ["preserves a disabled background service", 3, true, "0 1 0"],
+  ["reports a persistent failure after bounded retries", 3, false, "1 3 2"],
+]) {
+  test("service " + name, () => {
+    const result = spawnSync("/bin/sh", ["-c", `
+attempts=0
+sleeps=0
+job=/fixture/local.ezntfs.mount.plist
+qa_launchctl() {
+    case "$1" in
+        bootstrap) attempts=$((attempts + 1)); [ "$attempts" -gt "$QA_FAILURES" ] ;;
+        print-disabled) [ "$QA_DISABLED" != true ] || echo '"local.ezntfs.mount" => true'; return 0 ;;
+        *) exit 99 ;;
+    esac
+}
+qa_sleep() { sleeps=$((sleeps + 1)); }
+${startup}
+ezntfs_start_service
+result=$?
+printf '%s %s %s' "$result" "$attempts" "$sleeps"
+`], { encoding: "utf8", env: { ...process.env, QA_FAILURES: String(failures), QA_DISABLED: String(disabled) } });
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, expected);
+    if (expected.startsWith("1")) assert.match(result.stderr, /5 秒.*安装包.*日志/);
+  });
+}
 
 for (const lang of ["en", "zh-Hans", "ja"]) {
   const catalog = JSON.parse(execFileSync("/usr/bin/plutil", [

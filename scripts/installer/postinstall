@@ -8,6 +8,23 @@ receipt="$support/Driver/.next.plist"
 service=local.ezntfs.mount
 job="/Library/LaunchDaemons/$service.plist"
 
+# Retry temporary registration failures during upgrades.
+ezntfs_start_service() {
+    for delay in 0 1 2; do
+        [ "$delay" = 0 ] || /bin/sleep "$delay"
+        if /bin/launchctl bootstrap system "$job"; then
+            return 0
+        fi
+        # Preserve a deliberate macOS background-item disablement.
+        if /bin/launchctl print-disabled system | /usr/bin/grep -Eq '"local\.ezntfs\.mount"[[:space:]]*=>[[:space:]]*(disabled|true)'; then
+            return 0
+        fi
+    done
+    echo "ezNTFS 挂载服务暂时无法启动。请关闭安装器，退出 ezNTFS，等待 5 秒后重新运行同一安装包。若仍失败，请保留安装器日志。" >&2
+    return 1
+}
+# End service startup.
+
 # The previous driver selection remains in place until the complete replacement passes verification.
 [ -f "$driver/bin/ntfs-3g" ] && [ -f "$support/.pending-fuse" ]
 /bin/mkdir -p "$driver/lib"
@@ -27,10 +44,7 @@ if [ "$install_service" = yes ]; then
     if /bin/launchctl print "system/$service" >/dev/null 2>&1; then
         /bin/launchctl bootout "system/$service"
     fi
-    if ! /bin/launchctl bootstrap system "$job"; then
-        # Preserve a deliberate macOS background-item disablement.
-        /bin/launchctl print-disabled system | /usr/bin/grep -Eq '"local\.ezntfs\.mount"[[:space:]]*=>[[:space:]]*(disabled|true)' || exit 1
-    fi
+    ezntfs_start_service
 fi
 /bin/mv -f "$receipt" "$support/Driver/installed.plist"
 /bin/rm -f "$support/.installing"

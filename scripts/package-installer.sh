@@ -10,11 +10,13 @@ cd -- "${0:A:h:h}"
 project="$(pwd -P)"
 version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
 source scripts/build-target.zsh
-name="ezNTFS-$version-$architecture$artifact_suffix"
-output="$project/dist/$name"
+name="ezNTFS-$version-$package_platform$artifact_suffix"
+output="$project/dist/ezNTFS-$version-$architecture$artifact_suffix"
 destination="$output/$name.pkg"
+setup_zip="$name-Setup.zip"
 support='/Library/Application Support/ezNTFS'
-[[ ! -L "$project/dist" && ! -L "$output" && ! -e "$destination" && ! -L "$destination" ]]
+[[ ! -L "$project/dist" && ! -L "$output" && ! -e "$destination" && ! -L "$destination" &&
+   ! -e "$output/$setup_zip" && ! -L "$output/$setup_zip" ]]
 identity="${EZNTFS_APP_SIGN_IDENTITY:--}"
 installer_options=()
 if [[ -n "${EZNTFS_INSTALLER_SIGN_IDENTITY:-}" ]]; then
@@ -220,9 +222,9 @@ fi
 /usr/bin/install -m 644 "$stage/$name.pkg" "$setup/Contents/Resources/ezNTFS-Install.pkg"
 /usr/bin/codesign --force --sign "$identity" "${sign_options[@]}" "$setup"
 /usr/bin/codesign --verify --deep --strict "$setup"
-/usr/bin/ditto -c -k --keepParent "$setup" "$stage/$name-Setup.zip"
+/usr/bin/ditto -c -k --keepParent "$setup" "$stage/$setup_zip"
 
 /usr/bin/xar -tf "$stage/$name.pkg"
 /usr/bin/python3 scripts/publish-exclusive.py "$stage/$name.pkg" "$destination"
-/usr/bin/python3 scripts/publish-exclusive.py "$stage/$name-Setup.zip" "$output/$name-Setup.zip"
-/usr/bin/shasum -a 256 "$destination" "$output/$name-Setup.zip"
+/usr/bin/python3 scripts/publish-exclusive.py "$stage/$setup_zip" "$output/$setup_zip"
+(cd -- "$output" && /usr/bin/shasum -a 256 "$name.pkg" "$setup_zip")

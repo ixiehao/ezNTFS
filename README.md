@@ -6,14 +6,14 @@ Read and write Windows NTFS drives on your Mac. ezNTFS is a free, open-source NT
 
 Turn on auto-mount for the drives you use regularly. For important files, **Copy & Verify** reads each copy back and checks its SHA-256 before handing over the batch. ezNTFS uses NTFS-3G and macFUSE.
 
-## Download 0.5.4 (stable)
+## Download 0.5.5 (stable)
 
 | Mac | Minimum system | Installer |
 | --- | --- | --- |
-| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.4/ezNTFS-0.5.4-arm64-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.4/ezNTFS-0.5.4-x86_64-Monterey-Setup.zip) |
+| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-Intel-Monterey-Setup.zip) |
 
-[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.4) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
+[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.5) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
 <img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS showing three example NTFS drives and their mount status">
 
@@ -40,6 +40,7 @@ For repairs, use **Environment Check → Install or Repair Dependencies** from t
 - **Mount Read-Write** lets you use the drive in Finder. Unmount it first if another NTFS driver is using it.
 - For automatic mounting, turn on **Mount on Connection** in Settings and **Auto Mount** for the drive. Use manual mounting for drives without a stable identifier.
 - **Copy & Verify** checks each copy with SHA-256 and puts the batch in a new folder once it passes. It handles regular files and folders, including empty ones. Dates and extended attributes depend on driver support. Full macOS permissions, hard-link relationships and special files are outside its scope.
+- In Settings, choose a read/write block size of 4 MiB (default) or 1 MiB. No app restart is needed. Close files, safely eject and reconnect the drive to apply the change.
 - Close open files before choosing **Safely Eject**. This ejects the whole drive, including all its volumes. If it’s busy, close the windows or apps using it and retry.
 
 Closing the window leaves ezNTFS in the menu bar. Choose **Open ezNTFS** to bring it back.

@@ -143,6 +143,20 @@ extension IdentityTests {
         #expect(calls == Array(repeating: ["eject", "/dev/disk4"], count: 3))
     }
 
+    @Test func ejectFailureAfterUnmountTellsUserToKeepDriveConnected() throws {
+        let target = volume(paired, connection: 10, disk: "disk4")
+        do {
+            try Disks.eject(target, confirm: { $0 }, run: { args in
+                #expect(args == ["eject", "/dev/disk4"])
+                throw EZError("Volume failed to eject")
+            }, mountedDevices: { ["disk40s1"] })
+            Issue.record("Eject failure was reported as success")
+        } catch let error as EZError {
+            #expect(error.message.hasPrefix(Disks.ejectPendingMessage))
+            #expect(error.message.contains("Volume failed to eject"))
+        }
+    }
+
     @Test func onlyNativeReadOnlyOrUnattachedVolumesCanBeMounted() {
         let original = volume(paired, connection: 10, disk: "disk4")
         #expect(original.canMountReadWrite)

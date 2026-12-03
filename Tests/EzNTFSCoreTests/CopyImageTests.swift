@@ -37,8 +37,8 @@ struct CopyImageTests {
     }
     #endif
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil))
-    func copyRemountAndMutationRegression() async throws {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil), arguments: TransferSize.allCases)
+    func copyRemountAndMutationRegression(transferSize: TransferSize) async throws {
         let fixture = try #require(ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"])
         let base = URL(fileURLWithPath: try canonicalPath(FileManager.default.temporaryDirectory.path),
                        isDirectory: true)
@@ -59,24 +59,30 @@ struct CopyImageTests {
         _ = try Tool.run("/bin/cp", ["-c", fixture, image.path])
         func attach() throws {
             try Mounting.mountImage(source: image.path, destination: target, label: "EZNTFS-QA",
-                                    driver: ProcessInfo.processInfo.environment["EZNTFS_TEST_DRIVER"])
+                                    driver: ProcessInfo.processInfo.environment["EZNTFS_TEST_DRIVER"], transferSize: transferSize)
         }
         try attach()
         let mounted = try MountedDisk.at(target.path)
+        #expect(mounted.transferSize == transferSize)
 
         let primary = source.appendingPathComponent("测试.txt")
         let orphan = source.appendingPathComponent("._独立文件")
         let collision = source.appendingPathComponent("._测试.txt")
-        let data = Data(repeating: 65, count: 2 * 1_048_576 + 8192)
+        let data = Data(repeating: 65, count: 8 * 1_048_576 + 8192)
         try data.write(to: primary)
         try Data("literal file".utf8).write(to: orphan)
+        let boundarySizes = [0, 1, 4095, 4 * 1_048_576 - 1, 4 * 1_048_576, 4 * 1_048_576 + 1]
+        for size in boundarySizes {
+            try Data(repeating: UInt8(truncatingIfNeeded: size), count: size)
+                .write(to: source.appendingPathComponent("boundary-\(size).bin"))
+        }
         _ = try Tool.run("/usr/bin/xattr", ["-w", "com.ezntfs.fixture", "metadata", primary.path])
 
         let first = try VerifiedCopy.run(sources: [source], directory: target, expectedMount: mounted)
-        #expect(first.files == 2)
+        #expect(first.files == 2 + boundarySizes.count)
         let second = try VerifiedCopy.run(sources: [first.destination.appendingPathComponent("source")],
                                           directory: target, expectedMount: mounted)
-        #expect(second.files == 2)
+        #expect(second.files == 2 + boundarySizes.count)
 
         // An APFS companion can describe unrelated metadata even if its header is valid.
         let genuine = first.destination.appendingPathComponent("source/._测试.txt")
@@ -120,11 +126,33 @@ struct CopyImageTests {
                 do {
                     let handle = try FileHandle(forWritingTo: shortSource)
                     defer { try? handle.close() }
-                    try handle.truncate(atOffset: 512)
+                    try handle.truncate(atOffset: UInt64(4 * 1_048_576 + 127))
                 } catch { Issue.record("Fixture truncation failed: \(error)") }
             }
         }
         #expect(try fs.contentsOfDirectory(atPath: shortTarget.path).isEmpty)
+
+        for stage in [CopyStage.copying, .checking] {
+            let cancelledTarget = target.appendingPathComponent("cancel-during-\(stage.rawValue)")
+            try fs.createDirectory(at: cancelledTarget, withIntermediateDirectories: false)
+            let cancelled = await Task.detached {
+                try VerifiedCopy.run(sources: [primary], directory: cancelledTarget, expectedMount: mounted) { progress in
+                    guard progress.stage == stage else { return }
+                    if stage == .copying && progress.bytesDone == 0 {
+                        Thread.sleep(forTimeInterval: 0.18)
+                    }
+                    if progress.bytesDone == (stage == .copying ? transferSize.rawValue : 0) {
+                        withUnsafeCurrentTask { $0?.cancel() }
+                    }
+                }
+            }.result
+            if case .failure(let error) = cancelled {
+                #expect(error is CancellationError)
+            } else {
+                Issue.record("A cancelled copy was delivered.")
+            }
+            #expect(try fs.contentsOfDirectory(atPath: cancelledTarget.path).isEmpty)
+        }
 
         for cancel in [false, true] {
             let directory = target.appendingPathComponent(cancel ? "cancel" : "continue")
@@ -233,10 +261,82 @@ struct CopyImageTests {
         try unmountTestImage(image, at: target, backing: backing)
         try attach()
         #expect(try Data(contentsOf: existing) == data)
+        for size in boundarySizes {
+            let output = second.destination.appendingPathComponent("source/boundary-\(size).bin")
+            #expect(try Data(contentsOf: output) == Data(repeating: UInt8(truncatingIfNeeded: size), count: size))
+        }
         #expect(try Data(contentsOf: second.destination.appendingPathComponent("source/._独立文件"))
             == Data("literal file".utf8))
         let xattr = try Tool.run("/usr/bin/xattr", ["-p", "com.ezntfs.fixture", existing.path])
         #expect(String(decoding: xattr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) == "metadata")
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil))
+    func fullVolumeCleansPartialCopyAndAllowsRetry() throws {
+        let fixture = try #require(ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"])
+        let fs = FileManager.default
+        let base = URL(fileURLWithPath: try canonicalPath(fs.temporaryDirectory.path), isDirectory: true)
+        let root = base.appendingPathComponent("ezntfs-full-" + UUID().uuidString)
+        let mount = root.appendingPathComponent("mount")
+        let image = root.appendingPathComponent("fixture.img")
+        try fs.createDirectory(at: mount, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let backing = try MountedDisk.at(root.path)
+        defer {
+            do {
+                try unmountTestImage(image, at: mount, backing: backing)
+                try fs.removeItem(at: root)
+            } catch { Issue.record("Full-volume fixture cleanup failed: \(error.localizedDescription)") }
+        }
+        _ = try Tool.run("/bin/cp", ["-c", fixture, image.path])
+        func attach() throws {
+            try Mounting.mountImage(source: image.path, destination: mount, label: "EZNTFS-FULL-QA",
+                                    driver: ProcessInfo.processInfo.environment["EZNTFS_TEST_DRIVER"])
+        }
+        try attach()
+        let mounted = try MountedDisk.at(mount.path)
+        let target = mount.appendingPathComponent("output")
+        try fs.createDirectory(at: target, withIntermediateDirectories: false)
+        let source = root.appendingPathComponent("source.bin")
+        let contents = Data(repeating: 83, count: 12 * 1_048_576 + 127)
+        try contents.write(to: source)
+        func freeBytes() throws -> Int64 {
+            let attributes = try fs.attributesOfFileSystem(forPath: mount.path)
+            return try #require(attributes[.systemFreeSize] as? NSNumber).int64Value
+        }
+        let filler = mount.appendingPathComponent("filler.bin")
+        try Data().write(to: filler, options: .withoutOverwriting)
+        let fillBytes = try freeBytes() - 6 * 1_048_576
+        try #require(fillBytes > 0)
+        let handle = try FileHandle(forWritingTo: filler)
+        do {
+            let block = Data(repeating: 70, count: 4 * 1_048_576)
+            var remaining = fillBytes
+            while remaining > 0 {
+                let amount = Int(min(remaining, Int64(block.count)))
+                try handle.write(contentsOf: block.prefix(amount))
+                remaining -= Int64(amount)
+            }
+            try handle.synchronize()
+            try handle.close()
+        } catch {
+            try? handle.close()
+            throw error
+        }
+        let available = try freeBytes()
+        try #require(available >= 4 * 1_048_576 && available < 8 * 1_048_576)
+        do {
+            _ = try VerifiedCopy.run(sources: [source], directory: target, expectedMount: mounted)
+            Issue.record("A full NTFS volume accepted an oversized copy.")
+        } catch let error as EZError {
+            #expect(error.message.contains("No space left on device"))
+        }
+        #expect(try fs.contentsOfDirectory(atPath: target.path).isEmpty)
+        try fs.removeItem(at: filler)
+        let retried = try VerifiedCopy.run(sources: [source], directory: target, expectedMount: mounted)
+        #expect(retried.files == 1)
+        try unmountTestImage(image, at: mount, backing: backing)
+        try attach()
+        #expect(try Data(contentsOf: retried.destination.appendingPathComponent("source.bin")) == contents)
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil))

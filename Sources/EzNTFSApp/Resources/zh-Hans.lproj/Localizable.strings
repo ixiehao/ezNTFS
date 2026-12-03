@@ -46,6 +46,10 @@
 "disk.writable" = "可读写";
 "error.autoMountOff" = "请先在设置中开启「插盘后自动挂载」。";
 "error.busy" = "硬盘仍被系统或其他应用占用。请关闭正在使用它的窗口或文件，再重试。";
+"error.mountReleasePending" = "macOS 仍占用这个 NTFS 分区。请关闭正在使用它的应用，再重试挂载。如果仍然失败，请让硬盘保持连接并重启 Mac。";
+"error.ejectPending" = "卷已卸载，但 macOS 未完成弹出。请保持硬盘连接并重试。如果仍然失败，请重启 Mac。";
+"error.mountReadOnlyAvailable" = "仍可在访达中以只读方式打开这块盘。";
+"error.mountReadOnlyUnconfirmed" = "系统尚未确认恢复只读。请查看磁盘状态后再试。";
 "error.copyServicePath" = "复制 Service.app 路径";
 "error.diskEvents" = "无法订阅 macOS 的磁盘事件。可以手动刷新状态。";
 "error.duplicateIdentity" = "有多块硬盘使用相同的设备标识，可手动挂载。";
@@ -83,7 +87,7 @@
 "health.disabled" = "已停用";
 "health.downloadingFuse" = "正在下载并验证 macFUSE 官方安装包…";
 "health.awaitingFuse" = "请在安装器中完成 macFUSE 安装。按系统提示允许扩展，若需重启，重启后重新打开此窗口。";
-"health.awaitingInstaller" = "请在 macOS 安装器中完成安装，返回后 ezNTFS 会自动复检。";
+"health.awaitingInstaller" = "请在 macOS 安装器中完成安装，返回后会自动复检。若安装失败，请关闭失败窗口，确认已退出旧版 ezNTFS，等待 5 秒后重新打开同一安装包重试一次。";
 "health.awaitingService" = "请在「登录项与扩展」中允许 ezNTFS 在后台运行，返回后会自动复检。";
 "health.downloadError" = "官方源和两个镜像都下载失败。请检查网络后重试。";
 "health.downloadingFuseTsinghua" = "官方源下载失败，正在尝试清华大学镜像…";
@@ -157,3 +161,10 @@
 "health.securitySettings" = "打开安全性与隐私";
 "error.retryMount" = "重试挂载";
 "health.quitToInstall" = "请退出正在运行的 ezNTFS，再回到此窗口继续。";
+"settings.transferSize" = "读写块大小";
+"settings.transferLarge" = "4 MiB（默认）";
+"settings.transferStandard" = "1 MiB";
+"settings.transferDifference" = "这是每次读写的数据块大小，不是硬盘缓存。4 MiB 适合大文件，通常写入更快；1 MiB 每次传得更少，内存缓冲占用较低。";
+"settings.transferApply" = "无需重启软件。已挂载的盘保持原配置；请关闭盘上文件，安全弹出后拔下重插，新配置才会生效。复制块大小跟随该盘实际挂载配置。";
+"health.installIncomplete" = "安装尚未完成。请关闭安装器，确认已退出旧版 ezNTFS、已安全弹出移动硬盘，等待 5 秒后点「安装或修复依赖」重试。若仍失败，请保留安装器日志。";
+"health.installIncompleteTitle" = "安装尚未完成，可以重试";

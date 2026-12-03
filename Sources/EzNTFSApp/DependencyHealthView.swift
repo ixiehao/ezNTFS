@@ -18,7 +18,7 @@ struct DependencyHealthView: View {
     }
 
     private var installTitle: String {
-        if blockedByDisk { return language.text("health.retry") }
+        if blockedByDisk || model.dependencyNotice == "health.installIncomplete" { return language.text("health.retry") }
         if model.setup && model.dependencyStep == .mainInstaller {
             return language.text(model.hasInstalledApp ? "setup.upgrade" : "setup.continueInstall")
         }
@@ -41,6 +41,10 @@ struct DependencyHealthView: View {
             if blockedByDisk, let notice = model.dependencyNotice {
                 installationNotice(title: "health.waitingForEject", detail: language.resolve(notice), blocked: true)
                     .accessibilityIdentifier("setup-install-blocked")
+            } else if model.dependencyNotice == "health.installIncomplete" {
+                installationNotice(title: "health.installIncompleteTitle",
+                                   detail: language.text("health.installIncomplete"), blocked: true)
+                    .accessibilityIdentifier("setup-install-incomplete")
             } else if needsUpgrade && model.dependencyNotice == nil {
                 installationNotice(title: "setup.upgradeTitle", detail: language.text("setup.upgradeHint"))
             }
@@ -67,7 +71,7 @@ struct DependencyHealthView: View {
                     .font(.callout)
                 }
             }
-            if let notice = model.dependencyNotice, !blockedByDisk {
+            if let notice = model.dependencyNotice, !blockedByDisk, notice != "health.installIncomplete" {
                 HStack(alignment: .top, spacing: 8) {
                     if model.preparingDependency {
                         ProgressView().controlSize(.small)

@@ -112,7 +112,7 @@ public struct VolumeMount: Sendable, Equatable {
     }
 }
 
-private func fileSystemString<T>(_ value: T) -> String {
+func fileSystemString<T>(_ value: T) -> String {
     withUnsafeBytes(of: value) {
         String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self)
     }
@@ -124,8 +124,10 @@ public struct MountedDisk: Sendable, Equatable {
     public let kind: String
     public let readOnly: Bool
     public let device: dev_t
+    public let transferSize: TransferSize
 
-    public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t) {
+    public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t, transferSize: TransferSize = .large) {
+        self.transferSize = transferSize
         self.source = source
         self.path = path
         self.kind = kind
@@ -140,7 +142,7 @@ public struct MountedDisk: Sendable, Equatable {
         guard lstat(path, &attributes) == 0 else { throw posixError("读取目录状态") }
         return MountedDisk(source: fileSystemString(fs.f_mntfromname), path: fileSystemString(fs.f_mntonname),
                            kind: fileSystemString(fs.f_fstypename), readOnly: (fs.f_flags & UInt32(MNT_RDONLY)) != 0,
-                           device: attributes.st_dev)
+                           device: attributes.st_dev, transferSize: MountedTransferSize.size(for: fs))
     }
 
     public func attached(to partition: String) -> Bool {

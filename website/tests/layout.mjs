@@ -60,7 +60,7 @@ try {
             assert.equal(page.url(), base + path + "#download");
             assert.equal(await page.locator("#download .download-card").count(), 2);
             const zip = await page.locator("[data-download]").getAttribute("href");
-            const stable = zip.match(/^https:\/\/github\.com\/ixiehao\/ezNTFS\/releases\/download\/v([\d.]+)\/ezNTFS-\1-arm64-Setup\.zip$/);
+            const stable = zip.match(/^https:\/\/github\.com\/ixiehao\/ezNTFS\/releases\/download\/v([\d.]+)\/ezNTFS-\1-Mac-AppleSilicon-Setup\.zip$/);
             assert(stable);
             const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
             const intel = page.locator("[data-intel-download]");
@@ -68,7 +68,7 @@ try {
             const baseURL = `https://github.com/ixiehao/ezNTFS/releases`;
             const version = stable[1];
             assert.equal(await intel.getAttribute("href"),
-              `${baseURL}/download/v${version}/ezNTFS-${version}-x86_64-Monterey-Setup.zip`);
+              `${baseURL}/download/v${version}/ezNTFS-${version}-Mac-Intel-Monterey-Setup.zip`);
             assert.equal(await page.locator("[data-intel-release]").getAttribute("href"), `${baseURL}/tag/v${version}`);
             assert.deepEqual(app.downloadUrl, [zip, await intel.getAttribute("href")]);
             assert.equal(app.softwareVersion, version);

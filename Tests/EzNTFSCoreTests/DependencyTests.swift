@@ -23,7 +23,26 @@ struct DependencyTests {
         connected = first
         #expect(first.name == "EZNTFS-QA")
         #expect(first.mount?.kind == "ntfs")
+        #expect(first.arbitrationMounted == true)
         #expect(try fixture.connect(template: template).connection == first.connection)
+        let source = "/dev/\(first.partition)"
+        let simulatedDriverFailure = "QA: failed to start read-write driver"
+        do {
+            try Mounting.mountAfterRelease(partition: first.partition, confirm: { try Disks.confirm(first) },
+                                          unmount: { _ = try Tool.run(Disks.diskutil, ["unmount", source]) },
+                                          restore: { _ = try Tool.run(Disks.diskutil, ["mount", "readOnly", source]) }) {
+                let confirmed = try Disks.confirm(first)
+                #expect(confirmed.hasReleasedMount)
+                throw EZError(simulatedDriverFailure)
+            }
+            Issue.record("Expected the simulated driver error")
+        } catch let error as EZError {
+            let parts = Mounting.failureParts(error.message)
+            #expect(parts.cause == simulatedDriverFailure)
+            #expect(parts.recovery == .readOnly)
+        }
+        let recovered = try Disks.confirm(first)
+        #expect(recovered.hasConfirmedNativeReadOnlyMount)
         try Disks.eject(first)
         connected = nil
 

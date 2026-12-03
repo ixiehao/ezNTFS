@@ -43,7 +43,6 @@ public struct CopyReceipt: Sendable {
 }
 
 public enum VerifiedCopy {
-    private static let chunkSize = 1024 * 1024
 
     private struct Entry {
         let source: URL
@@ -101,6 +100,7 @@ public enum VerifiedCopy {
             _ = close(stageFD)
         }
 
+        let chunkSize = expectedMount.transferSize.rawValue
         let buffer = UnsafeMutableRawPointer.allocate(byteCount: chunkSize, alignment: 16_384)
         defer { buffer.deallocate() }
         var copied: [(index: Int, digest: SHA256.Digest)] = []
@@ -117,7 +117,7 @@ public enum VerifiedCopy {
                 continue
             }
             let filesCompleted = copied.count
-            let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer) { done in
+            let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer, chunkSize: chunkSize) { done in
                 progress(CopyProgress(name: entry.source.lastPathComponent, stage: .copying,
                                       filesCompleted: filesCompleted, fileCount: count, bytesDone: done,
                                       fileBytes: entry.attributes.st_size))
@@ -141,7 +141,7 @@ public enum VerifiedCopy {
             try Task.checkCancellation()
             let entry = entries[file.index]
             let start = ProcessInfo.processInfo.systemUptime
-            let attributes = try verifyFile(entry, digest: file.digest, stageFD: stageFD, buffer: buffer) { done in
+            let attributes = try verifyFile(entry, digest: file.digest, stageFD: stageFD, buffer: buffer, chunkSize: chunkSize) { done in
                 progress(CopyProgress(name: entry.source.lastPathComponent, stage: .checking, filesCompleted: index,
                                       fileCount: count, bytesDone: done, fileBytes: entry.attributes.st_size))
             }
@@ -352,7 +352,7 @@ public enum VerifiedCopy {
     }
 
     private static func writeFile(
-        _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, report: (Int64) -> Void
+        _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int, report: (Int64) -> Void
     ) throws -> (SHA256.Digest, Double) {
         let input = open(entry.source.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard input >= 0 else { throw posixError("打开源文件") }
@@ -364,7 +364,7 @@ public enum VerifiedCopy {
         let hash: SHA256.Digest
         do {
             hash = try readAndHash(input, output: output, expectedBytes: entry.attributes.st_size,
-                                   buffer: buffer, report: report)
+                                   buffer: buffer, chunkSize: chunkSize, report: report)
             try Task.checkCancellation()
             guard sameFile(input, as: entry.attributes) else { throw EZError("源文件在复制期间有改动。") }
             var timestamps = [entry.attributes.st_atimespec, entry.attributes.st_mtimespec]
@@ -381,7 +381,7 @@ public enum VerifiedCopy {
     }
 
     private static func verifyFile(
-        _ entry: Entry, digest: SHA256.Digest, stageFD: Int32, buffer: UnsafeMutableRawPointer, report: (Int64) -> Void
+        _ entry: Entry, digest: SHA256.Digest, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int, report: (Int64) -> Void
     ) throws -> stat {
         let verification = openat(stageFD, entry.parts.joined(separator: "/"), O_RDONLY | O_NOFOLLOW_ANY | O_NONBLOCK)
         guard verification >= 0 else { throw posixError("重新打开副本") }
@@ -393,7 +393,7 @@ public enum VerifiedCopy {
         }
         _ = fcntl(verification, F_NOCACHE, 1)
         guard try readAndHash(verification, output: nil, expectedBytes: observed.st_size,
-                              buffer: buffer, report: report) == digest,
+                              buffer: buffer, chunkSize: chunkSize, report: report) == digest,
               sameFile(verification, as: observed) else {
             throw EZError("\(entry.source.lastPathComponent) 的 SHA-256 校验失败。")
         }
@@ -417,7 +417,7 @@ public enum VerifiedCopy {
     }
 
     private static func readAndHash(_ input: Int32, output: Int32?, expectedBytes: Int64,
-                                    buffer: UnsafeMutableRawPointer, report: (Int64) -> Void) throws -> SHA256.Digest {
+                                    buffer: UnsafeMutableRawPointer, chunkSize: Int, report: (Int64) -> Void) throws -> SHA256.Digest {
         var digest = SHA256()
         var bytes: Int64 = 0
         var lastReport = ProcessInfo.processInfo.systemUptime
@@ -435,6 +435,7 @@ public enum VerifiedCopy {
             if let output {
                 var consumed = 0
                 while consumed < count {
+                    try Task.checkCancellation()
                     let written = write(output, buffer + consumed, count - consumed)
                     if written < 0 && errno == EINTR { continue }
                     guard written >= 0 else { throw posixError("写入临时副本") }

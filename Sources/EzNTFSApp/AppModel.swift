@@ -23,7 +23,7 @@ final class AppModel: ObservableObject {
     private static let mountNotReadyMessage: InterfaceMessage = "health.mountNotReady"
     enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage }
     enum Preview: String {
-        case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied
+        case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery
     }
     enum LoginStatus { case notRegistered, enabled, requiresApproval }
 
@@ -45,11 +45,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var cancellationRequested = false
     @Published private(set) var receipt: CopyReceipt?
     @Published private(set) var message: InterfaceMessage?
+    @Published private(set) var transferSize = TransferSize.large
     @Published private(set) var language = AppLanguage.system
     @Published private(set) var isError = false
     @Published private(set) var diagnostic: String?
     @Published private(set) var needsDiskPermission = false
     @Published private(set) var needsExtensionApproval = false
+    @Published private(set) var mountRecovery: Mounting.RecoveryStatus?
     @Published private(set) var failedMountID: UInt64?
     @Published private(set) var autoMount = true
     @Published private(set) var loginStatus = LoginStatus.notRegistered
@@ -182,6 +184,7 @@ final class AppModel: ObservableObject {
         self.preview = preview != nil
         self.setup = setup
         bootSession = preview == nil && !setup ? Self.currentBootSession() : nil
+        transferSize = TransferSize.load(from: defaults)
         language = defaults.string(forKey: "interfaceLanguage").flatMap(AppLanguage.init(rawValue:)) ?? .system
         if let preview {
             configurePreview(preview)
@@ -217,7 +220,7 @@ final class AppModel: ObservableObject {
         guard preview != .disconnected else { return }
 
         let path = "/Volumes/ezNTFS Preview"
-        let readOnly = preview == .readOnly || preview == .permissionDenied
+        let readOnly = preview == .readOnly || preview == .permissionDenied || preview == .mountRecovery
         let mount = VolumeMount(path: path, kind: readOnly ? "ntfs" : "macfuse",
                                 readOnly: readOnly, availableCapacity: 497_320_000_000)
         disks = [ExternalVolume(connection: 1, deviceConnection: 2, fingerprint: identity, partition: "disk4s1",
@@ -247,6 +250,10 @@ final class AppModel: ObservableObject {
         }
         if preview == .permissionDenied {
             showMountFailure("Error opening '/dev/disk4s1': Operation not permitted")
+            failedMountID = selection
+        }
+        if preview == .mountRecovery {
+            showMountFailure("\(Mounting.releasePendingMessage)\n\(Mounting.RecoveryStatus.readOnly.rawValue)")
             failedMountID = selection
         }
         if preview == .copying {
@@ -366,6 +373,18 @@ final class AppModel: ObservableObject {
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
+            if let failedMountID {
+                if let target = inventory.first(where: { $0.id == failedMountID }) {
+                    if target.isWritable {
+                        setMessage(InterfaceMessage("notice.mounted", arguments: [target.name]))
+                    } else if mountRecovery == .readOnly,
+                              target.mount?.kind != "ntfs" || target.mount?.readOnly != true {
+                        mountRecovery = nil
+                    }
+                } else {
+                    setMessage(nil)
+                }
+            }
             if autoMount, let target = Disks.automaticCandidates(disks, policy: automaticMountPolicy,
                                                                 attempted: sessionAttempts).first {
                 startMount(target)
@@ -459,6 +478,12 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func setTransferSize(_ size: TransferSize) {
+        guard activity == nil else { return }
+        transferSize = size
+        if !preview { size.save(to: defaults) }
+    }
+
     func setLanguage(_ language: AppLanguage) {
         self.language = language
         if !preview { defaults.set(language.rawValue, forKey: "interfaceLanguage") }
@@ -546,12 +571,12 @@ final class AppModel: ObservableObject {
                     guard let self else { return }
                     self.removeDownloadedInstaller()
                     guard self.awaitingDependency != nil else { return }
-                    await self.checkDependencies()
+                    await self.checkDependencies(installerClosed: true)
                 }
             }
     }
 
-    func checkDependencies(startInstall: Bool = false) async {
+    func checkDependencies(startInstall: Bool = false, installerClosed: Bool = false) async {
         guard !preview, !checkingDependencies, !preparingDependency, !setup || setupArchitectureMatches,
               !startInstall || activity == nil else { return }
         checkingDependencies = true
@@ -566,6 +591,11 @@ final class AppModel: ObservableObject {
         dependencyReport = report
         needsMainInstall = requiresMain
         checkingDependencies = false
+        if installerClosed, awaitingDependency != nil, dependencyStep != nil,
+           !completedDependencyStep(report) {
+            awaitingDependency = nil
+            dependencyNotice = "health.installIncomplete"
+        }
         if startInstall || dependencyStep == nil || completedDependencyStep(report) {
             if setup { defaults.removeObject(forKey: resumeFUSEKey) }
             let continuing = startInstall || awaitingDependency != nil
@@ -742,6 +772,7 @@ final class AppModel: ObservableObject {
             setMessage("error.nigate", error: true)
             return
         }
+        let transferSize = self.transferSize
         sessionAttempts.insert(target.connection)
         activityVolume = target.id
         activity = .mounting
@@ -749,9 +780,7 @@ final class AppModel: ObservableObject {
         Task {
             do {
                 try await Task.detached(priority: .userInitiated) {
-                    try await MountRetry.run(partition: target.partition) {
-                        try MountServiceClient.mount(target)
-                    }
+                    try MountServiceClient.mount(target, transferSize: transferSize)
                 }.value
                 if Self.automaticallyMountsNewDisks, target.fingerprint.canRemember,
                    recognizedVolumes.insert(target.fingerprint).inserted {
@@ -798,7 +827,9 @@ final class AppModel: ObservableObject {
                 setMessage(InterfaceMessage("notice.ejected", arguments: [target.name]))
                 ejectNoticeDevice = target.deviceConnection
             } catch {
-                setMessage(InterfaceMessage("error.eject", arguments: [target.name]),
+                let message: InterfaceMessage = error.localizedDescription.hasPrefix(Disks.ejectPendingMessage)
+                    ? "error.ejectPending" : InterfaceMessage("error.eject", arguments: [target.name])
+                setMessage(message,
                            error: true, diagnostic: error.localizedDescription)
             }
             activityVolume = nil
@@ -833,8 +864,11 @@ final class AppModel: ObservableObject {
     }
 
     private func showMountFailure(_ detail: String) {
-        let lower = detail.lowercased()
-        if lower.contains("system extension blocked") || lower.contains("the system extension required for mounting macfuse")
+        let (cause, recovery) = Mounting.failureParts(detail)
+        let lower = cause.lowercased()
+        if cause.hasPrefix(Mounting.releasePendingMessage) {
+            setMessage("error.mountReleasePending", error: true, diagnostic: detail)
+        } else if lower.contains("system extension blocked") || lower.contains("the system extension required for mounting macfuse")
             || lower.contains("the macfuse kernel extension is not loaded") || lower.contains("allow loading system software") {
             setMessage("error.extensionApproval", error: true, diagnostic: detail, needsExtensionApproval: true)
         } else if lower.contains("operation not permitted") || lower.contains("permission denied") {
@@ -849,6 +883,7 @@ final class AppModel: ObservableObject {
             setMessage("error.mount",
                        error: true, diagnostic: detail)
         }
+        mountRecovery = recovery
     }
 
     func chooseCopy() {
@@ -940,6 +975,7 @@ final class AppModel: ObservableObject {
         if self.diagnostic != diagnostic { self.diagnostic = diagnostic }
         if self.needsDiskPermission != needsDiskPermission { self.needsDiskPermission = needsDiskPermission }
         if self.needsExtensionApproval != needsExtensionApproval { self.needsExtensionApproval = needsExtensionApproval }
+        if mountRecovery != nil { mountRecovery = nil }
         if failedMountID != nil { failedMountID = nil }
     }
 }

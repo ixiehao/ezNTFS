@@ -46,6 +46,10 @@
 "disk.writable" = "Read-Write";
 "error.autoMountOff" = "Turn on Mount on Connection in Settings first.";
 "error.busy" = "The disk is in use. Close windows or files using it, then try again.";
+"error.mountReleasePending" = "macOS is still holding this NTFS partition. Close any apps using it and retry the mount. If it still fails, keep the drive connected and restart your Mac.";
+"error.ejectPending" = "The volume was unmounted, but macOS could not eject the drive. Keep it connected and try again. If it still fails, restart your Mac.";
+"error.mountReadOnlyAvailable" = "You can still open this drive in Finder in read-only mode.";
+"error.mountReadOnlyUnconfirmed" = "macOS has yet to confirm read-only access. Check the drive status before trying again.";
 "error.copyServicePath" = "Copy Service.app Path";
 "error.diskEvents" = "Could not monitor macOS disk events. Refresh the disk status manually.";
 "error.duplicateIdentity" = "Multiple disks share this identifier. Mount this disk manually.";
@@ -83,7 +87,7 @@
 "health.disabled" = "Disabled";
 "health.downloadingFuse" = "Downloading and verifying the official macFUSE installer…";
 "health.awaitingFuse" = "Finish installing macFUSE and approve the extension if prompted. If macOS asks you to restart, reopen this window afterward.";
-"health.awaitingInstaller" = "Finish in macOS Installer. ezNTFS will check again when you return.";
+"health.awaitingInstaller" = "Complete installation in macOS Installer, then return for an automatic check. If it fails, close the failed installer, quit the previous ezNTFS app, wait 5 seconds and reopen the same package to retry once.";
 "health.awaitingService" = "Allow ezNTFS to run in the background in Login Items & Extensions, then return to check again.";
 "health.downloadError" = "Could not download macFUSE from the official source or either mirror. Check your connection and try again.";
 "health.downloadingFuseTsinghua" = "Official download failed. Trying the Tsinghua University mirror…";
@@ -157,3 +161,10 @@
 "health.securitySettings" = "Open Security & Privacy";
 "error.retryMount" = "Retry Mount";
 "health.quitToInstall" = "Quit the running copy of ezNTFS, then return here to continue.";
+"settings.transferSize" = "Read/Write Block Size";
+"settings.transferLarge" = "4 MiB (default)";
+"settings.transferStandard" = "1 MiB";
+"settings.transferDifference" = "This is the amount transferred per request, not the drive cache size. 4 MiB usually writes large files faster; 1 MiB uses smaller requests and less buffer memory.";
+"settings.transferApply" = "No app restart needed. Connected drives keep their current setting. Close files, safely eject, then unplug and reconnect to apply. Copy blocks follow each drive’s actual mount setting.";
+"health.installIncomplete" = "Installation is incomplete. Close Installer, quit the previous ezNTFS app, safely eject external drives and wait 5 seconds. Then choose Install or Repair Dependencies to retry. If it fails again, keep the installer log.";
+"health.installIncompleteTitle" = "Installation incomplete — retry";

@@ -281,6 +281,12 @@ struct WorkspaceView: View {
                     .foregroundStyle(model.needsDiskPermission ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("console-message")
+                if let recovery = model.mountRecovery {
+                    Text(language.text(recovery == .readOnly ? "error.mountReadOnlyAvailable" : "error.mountReadOnlyUnconfirmed"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if model.needsDiskPermission {
                     permissionActions
                 } else {
@@ -312,7 +318,7 @@ struct WorkspaceView: View {
     }
 
     private var canRetryMount: Bool {
-        model.failedMountID.map { id in model.disks.contains { $0.id == id } } ?? false
+        model.failedMountID.map { id in model.disks.contains { $0.id == id && $0.canMountReadWrite } } ?? false
     }
 
     private var permissionActions: some View {
@@ -497,6 +503,23 @@ struct WorkspaceSettingsView: View {
                                   ))
                         .disabled(model.activity != nil || restriction != nil)
                 }
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                Picker(language.text("settings.transferSize"), selection: Binding(
+                    get: { model.transferSize }, set: { model.setTransferSize($0) }
+                )) {
+                    Text(language.text("settings.transferLarge")).tag(TransferSize.large)
+                    Text(language.text("settings.transferStandard")).tag(TransferSize.standard)
+                }
+                .disabled(model.activity != nil)
+                .accessibilityIdentifier("transfer-size")
+                Text(language.text("settings.transferDifference"))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(language.text("settings.transferApply"))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
             Picker(language.text("settings.language"), selection: Binding(

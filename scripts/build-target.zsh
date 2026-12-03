@@ -22,8 +22,12 @@ case "${EZNTFS_MONTEREY:-0}:${EZNTFS_MONTEREY_PREVIEW:-0}" in
     ;;
   *) print -u2 -- "Choose one Monterey build configuration."; exit 2 ;;
 esac
-[[ "$architecture" == arm64 || "$architecture" == x86_64 ]] || {
-  print -u2 -- "Unsupported ezNTFS architecture: $architecture"
-  exit 2
-}
+case "$architecture" in
+  arm64) package_platform=Mac-AppleSilicon ;;
+  x86_64) package_platform=Mac-Intel ;;
+  *)
+    print -u2 -- "Unsupported ezNTFS architecture: $architecture"
+    exit 2
+    ;;
+esac
 export EZNTFS_ARCHITECTURE="$architecture"

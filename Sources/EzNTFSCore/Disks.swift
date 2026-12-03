@@ -33,6 +33,12 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
     public let fileSystemConfirmed: Bool
     public let transport: String
     let testImageOwner: uid_t?
+    let arbitrationMounted: Bool?
+
+    var hasReleasedMount: Bool { mount == nil && arbitrationMounted == false }
+    var hasConfirmedNativeReadOnlyMount: Bool {
+        arbitrationMounted == true && mount?.kind == "ntfs" && mount?.readOnly == true
+    }
 
     public var isWritable: Bool { mount?.kind == "macfuse" && mount?.readOnly == false }
 
@@ -43,7 +49,8 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
 
     public init(connection: UInt64, deviceConnection: UInt64, fingerprint: DiskFingerprint,
                 partition: String, wholeDisk: String, name: String, mount: VolumeMount?,
-                fileSystemConfirmed: Bool, transport: String = "USB", testImageOwner: uid_t? = nil) {
+                fileSystemConfirmed: Bool, transport: String = "USB", testImageOwner: uid_t? = nil,
+                arbitrationMounted: Bool? = nil) {
         self.connection = connection
         self.deviceConnection = deviceConnection
         self.fingerprint = fingerprint
@@ -54,6 +61,7 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
         self.fileSystemConfirmed = fileSystemConfirmed
         self.transport = transport
         self.testImageOwner = testImageOwner
+        self.arbitrationMounted = arbitrationMounted
     }
 }
 
@@ -70,6 +78,7 @@ public enum AutomaticMountPolicy: Sendable {
 }
 
 public enum Disks {
+    public static let ejectPendingMessage = "这个设备仍连接，macOS 未能完成弹出。"
     static let diskutil = "/usr/sbin/diskutil"
     private static let partitionPattern = #"\Adisk[0-9]+(?:s[0-9]+)?\z"#
     private static let wholeDiskPattern = #"\Adisk[0-9]+\z"#
@@ -157,10 +166,19 @@ public enum Disks {
     static func eject(_ volume: ExternalVolume, confirm: (ExternalVolume) throws -> ExternalVolume,
                       run: ([String]) throws -> Void, mountedDevices: () throws -> Set<String>) throws {
         let actual = try confirm(volume)
-        try run(["eject", "/dev/\(actual.wholeDisk)"])
-        guard !(try mountedDevices()).contains(where: {
+        let onThisDisk: (String) -> Bool = {
             $0 == actual.wholeDisk || $0.hasPrefix(actual.wholeDisk + "s")
-        }) else {
+        }
+        do {
+            try run(["eject", "/dev/\(actual.wholeDisk)"])
+        } catch {
+            if let devices = try? mountedDevices(), !devices.contains(where: onThisDisk),
+               (try? confirm(actual)) != nil {
+                throw EZError("\(ejectPendingMessage)\n\(error.localizedDescription)")
+            }
+            throw error
+        }
+        guard !(try mountedDevices()).contains(where: onThisDisk) else {
             throw EZError("硬盘上仍有卷处于挂载状态。请关闭正在使用它的文件后再试。")
         }
     }
@@ -208,7 +226,8 @@ public enum Disks {
         return ExternalVolume(connection: connection, deviceConnection: storage.connection, fingerprint: fingerprint,
                               partition: partition, wholeDisk: storage.wholeDisk, name: name,
                               mount: mount, fileSystemConfirmed: confirmed, transport: storage.transport,
-                              testImageOwner: storage.testImageOwner)
+                              testImageOwner: storage.testImageOwner,
+                              arbitrationMounted: description.map { $0[kDADiskDescriptionVolumePathKey as String] != nil })
     }
 
     private struct StorageIdentity {

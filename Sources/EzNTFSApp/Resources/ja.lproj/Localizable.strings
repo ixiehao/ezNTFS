@@ -46,6 +46,10 @@
 "disk.writable" = "読み書き可";
 "error.autoMountOff" = "先に設定で「接続時に自動マウント」をオンにしてください。";
 "error.busy" = "ディスクは使用中です。このディスクを使用中のウインドウやファイルを閉じてから、やり直してください。";
+"error.mountReleasePending" = "macOS がこの NTFS パーティションを使用中です。使用しているアプリを閉じてから、もう一度マウントしてください。それでも失敗する場合は、ディスクを接続したまま Mac を再起動してください。";
+"error.ejectPending" = "ボリュームのマウントは解除されましたが、macOS がディスクを取り出せませんでした。接続したまま再試行してください。それでも失敗する場合は、Mac を再起動してください。";
+"error.mountReadOnlyAvailable" = "Finder でこのディスクを読み取り専用で開けます。";
+"error.mountReadOnlyUnconfirmed" = "macOS は読み取り専用のマウントをまだ確認していません。ディスクの状態を確認してから再試行してください。";
 "error.copyServicePath" = "Service.app のパスをコピー";
 "error.diskEvents" = "macOS のディスクイベントを監視できません。手動で状態を更新してください。";
 "error.duplicateIdentity" = "複数のディスクが同じ識別子を使用しています。手動でマウントしてください。";
@@ -83,7 +87,7 @@
 "health.disabled" = "無効";
 "health.downloadingFuse" = "macFUSE の公式インストーラをダウンロードして検証しています…";
 "health.awaitingFuse" = "macFUSE のインストールを完了し、求められた場合は機能拡張を許可してください。再起動後はこのウインドウを開き直してください。";
-"health.awaitingInstaller" = "macOS のインストーラでインストールを完了してください。戻ると自動で再確認します。";
+"health.awaitingInstaller" = "macOS インストーラで完了すると自動で再確認します。失敗した場合は画面を閉じ、旧版 ezNTFS を終了し、5 秒待って同じパッケージで一度再試行してください。";
 "health.awaitingService" = "「ログイン項目と機能拡張」で ezNTFS のバックグラウンド実行を許可してください。戻ると自動で再確認します。";
 "health.downloadError" = "公式サイトと 2 つのミラーから macFUSE をダウンロードできませんでした。ネットワークを確認して再試行してください。";
 "health.downloadingFuseTsinghua" = "公式サイトからダウンロードできませんでした。清華大学のミラーを試しています…";
@@ -157,3 +161,10 @@
 "health.securitySettings" = "セキュリティとプライバシーを開く";
 "error.retryMount" = "マウントを再試行";
 "health.quitToInstall" = "動作中の ezNTFS を終了してから、このウインドウに戻って続けてください。";
+"settings.transferSize" = "読み書きブロックサイズ";
+"settings.transferLarge" = "4 MiB（既定）";
+"settings.transferStandard" = "1 MiB";
+"settings.transferDifference" = "1 回に読み書きするデータの大きさで、ディスクのキャッシュ容量ではありません。4 MiB は大きなファイル向きで、1 MiB は要求とメモリバッファが小さくなります。";
+"settings.transferApply" = "アプリの再起動は不要です。接続中のディスクの設定は変わりません。ファイルを閉じ、安全に取り出してから接続し直すと反映されます。コピーも実際のマウント設定に従います。";
+"health.installIncomplete" = "インストールは未完了です。インストーラと旧版 ezNTFS を終了し、外付けディスクを安全に取り出して 5 秒待ち、「依存ツールをインストールまたは修復」で再試行してください。再び失敗した場合はログを保存してください。";
+"health.installIncompleteTitle" = "インストール未完了・再試行できます";

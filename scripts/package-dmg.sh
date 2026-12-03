@@ -3,10 +3,10 @@ set -euo pipefail
 
 cd -- "${0:A:h:h}"
 version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
-architecture="$(/usr/bin/uname -m)"
-name="ezNTFS-$version-$architecture"
+source scripts/build-target.zsh
+name="ezNTFS-$version-$package_platform$artifact_suffix"
 project="$(pwd -P)"
-output="$project/dist/$name"
+output="$project/dist/ezNTFS-$version-$architecture$artifact_suffix"
 app="$output/ezNTFS.app"
 destination="$output/$name.dmg"
 if [[ -L "$project/dist" || -L "$output" || -L "$app" || -e "$destination" || -L "$destination" ]]; then
@@ -52,4 +52,4 @@ for executable in ezNTFS ezntfs-tool; do
 done
 /usr/bin/hdiutil detach "$mountpoint" -quiet
 /usr/bin/python3 scripts/publish-exclusive.py "$staging/$name.dmg" "$destination"
-/usr/bin/shasum -a 256 "$destination"
+(cd -- "$output" && /usr/bin/shasum -a 256 "$name.dmg")

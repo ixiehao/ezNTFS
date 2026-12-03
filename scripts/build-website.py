@@ -30,8 +30,12 @@ if not re.fullmatch(r"\d+\.\d+\.\d+", version):
 last_modified = date.fromisoformat(data["lastModified"]).isoformat()
 release = f"{REPO}/releases/tag/v{version}"
 assets = f"{REPO}/releases/download/v{version}"
-download = f"{assets}/ezNTFS-{version}-arm64-Setup.zip"
-intel_download = f"{assets}/ezNTFS-{version}-x86_64-Monterey-Setup.zip"
+apple_setup = data["setupPackages"]["appleSilicon"]
+intel_setup = data["setupPackages"]["intel"]
+if apple_setup != f"ezNTFS-{version}-Mac-AppleSilicon-Setup.zip" or intel_setup != f"ezNTFS-{version}-Mac-Intel-Monterey-Setup.zip":
+    raise SystemExit("Setup filenames must match the published version and their respective Mac targets.")
+download = f"{assets}/{apple_setup}"
+intel_download = f"{assets}/{intel_setup}"
 intel_guide_paths = {
     "en": "docs/INSTALL-INTEL.md",
     "zh-Hans": "docs/INSTALL-INTEL.zh-CN.md",
