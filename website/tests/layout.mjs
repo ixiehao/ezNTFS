@@ -24,6 +24,7 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = "http://127.0.0.1:" + server.address().port + "/ezNTFS/";
 const site = "https://ixiehao.github.io/ezNTFS/";
 const locales = [["", "en"], ["zh/", "zh-CN"], ["ja/", "ja"]];
+const { languages } = JSON.parse(await readFile(new URL("../content.json", import.meta.url), "utf8"));
 const intelGuides = {
   en: "INSTALL-INTEL.md",
   "zh-CN": "INSTALL-INTEL.zh-CN.md",
@@ -86,14 +87,27 @@ try {
             const version = stable[1];
             assert.equal(await intel.getAttribute("href"),
               `${baseURL}/download/v${version}/ezNTFS-${version}-Mac-Intel-Monterey-Setup.zip`);
-            await page.locator('#download a[href="#release-notes"]').click();
-            assert.equal(page.url(), base + path + "#release-notes");
-            const notes = page.locator("#release-notes");
-            assert(await notes.isVisible());
-            assert.match(await notes.locator("h2").textContent(), new RegExp(`v${version.replaceAll(".", "\\.")}$`));
-            assert.deepEqual(await notes.locator("article").evaluateAll((articles) =>
-              articles.map((article) => article.lang)), ["en", "zh-CN", "ja"]);
-            assert.equal(await notes.locator('a[href*="/releases/tag/"]').getAttribute("href"), `${baseURL}/tag/v${version}`);
+            const notes = page.locator("#download details#release-notes");
+            const notesToggle = notes.locator("summary");
+            const notesBody = notes.locator(".release-notes-content");
+            const notesRelease = notes.locator('a[href*="/releases/tag/"]');
+            const contentLanguage = locale === "zh-CN" ? "zh-Hans" : locale;
+            assert(await notesToggle.isVisible());
+            assert.equal(await notes.getAttribute("open"), null);
+            assert(!(await notesBody.isVisible()));
+            assert(!(await notesRelease.isVisible()));
+            await notesToggle.press("Enter");
+            assert(await notesBody.isVisible());
+            assert.equal(await notesBody.locator("strong").textContent(), languages[contentLanguage].releaseSummary);
+            const notesText = await notesBody.textContent();
+            for (const [language, copy] of Object.entries(languages)) {
+              assert.equal(notesText.includes(copy.releaseSummary), language === contentLanguage);
+            }
+            assert(await notesRelease.isVisible());
+            assert.equal(await notesRelease.getAttribute("href"), `${baseURL}/tag/v${version}`);
+            assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
+            await notesToggle.click();
+            assert(!(await notesBody.isVisible()));
             assert.deepEqual(app.downloadUrl, [zip, await intel.getAttribute("href")]);
             assert.equal(app.softwareVersion, version);
             assert.match(app.operatingSystem, /macOS 14.*Apple Silicon/);
@@ -102,9 +116,8 @@ try {
             assert(await installGuide.isVisible());
             assert.equal(await installGuide.getAttribute("href"),
               `https://github.com/ixiehao/ezNTFS/blob/main/docs/${intelGuides[locale]}`);
-            const screenshotLanguage = locale === "zh-CN" ? "zh-Hans" : locale;
             for (const step of ["mount", "copy", "eject"]) {
-              const screenshot = page.locator(`.step-shot img[src$="/guide/${step}-${screenshotLanguage}.png"]`);
+              const screenshot = page.locator(`.step-shot img[src$="/guide/${step}-${contentLanguage}.png"]`);
               await screenshot.scrollIntoViewIfNeeded();
               await screenshot.evaluate((img) => img.decode());
               assert(await screenshot.getAttribute("alt"));

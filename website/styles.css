@@ -55,11 +55,13 @@ h3 { font-size: 1.15rem; letter-spacing: -.018em; }
 .download-card span { color: #e4edff; font-size: .8rem; }
 .chip-hint { margin: .65rem 0 0; color: var(--muted); font-size: .83rem; }
 .download-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .55rem; }
-.release-notes { padding-top: clamp(2.5rem, 5vw, 4rem); scroll-margin-top: 1rem; }
-.release-notes article { max-width: 48rem; border-bottom: 1px solid var(--line); padding-block: 1.2rem; }
+.release-notes { min-width: 0; scroll-margin-top: 1rem; }
+.release-notes[open] { flex-basis: 100%; }
+.release-notes summary { text-decoration: underline; text-underline-offset: .23em; }
+.release-notes-content { border-left: 2px solid var(--line); margin-top: .65rem; padding-left: .85rem; }
 .release-notes p { color: var(--muted); margin: .55rem 0 0; }
 .release-notes strong { color: var(--ink); }
-.release-notes > a { display: inline-block; margin-top: 1rem; }
+.release-notes-content a { display: inline-block; margin-top: .65rem; }
 .workflow, .questions { padding-block: 4rem; }
 .workflow-steps { margin-top: 1.35rem; }
 .workflow-step { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: center; gap: 1.6rem; border-top: 1px solid var(--line); padding-block: 1.4rem; }

@@ -84,27 +84,6 @@ def language_links(lang):
     )
 
 
-release_notes_html = []
-release_notes_markdown = []
-for lang, tag in LANG_TAGS.items():
-    copy = languages[lang]
-    name = copy["name"]
-    requirements = copy["requirements"]
-    apple = requirements.format(macos=data["minimumMacOS"])
-    intel = requirements.format(macos=data["minimumIntelMacOS"])
-    compatibility = f"{copy['stableChip']} · {apple} / Intel Mac · {intel}"
-    summary = copy["releaseSummary"]
-    install = copy["releaseInstall"].format(fuse=data["macFUSE"])
-    validation = copy["releaseValidation"]
-    release_notes_html.append(
-        f'<article lang="{tag}"><h3>{escape(name)}</h3>'
-        f'<p><strong>{escape(summary)}</strong></p><p>{escape(compatibility)}</p>'
-        f'<p>{escape(install)}</p><p>{escape(validation)}</p></article>'
-    )
-    release_notes_markdown.extend([f"### {name}", "", f"**{summary}**", "", compatibility, "",
-                                   install, "", validation, ""])
-
-
 def render(lang, copy):
     intel_guide = intel_guides[lang]
     screenshot = f"assets/ezntfs-{lang}.png"
@@ -143,6 +122,7 @@ def render(lang, copy):
     heading_first, heading_second = copy["heading"]
     compatibility = (f"{copy['stableChip']} · macOS {data['minimumMacOS']}+ / "
                      f"Intel Mac · macOS {data['minimumIntelMacOS']}+")
+    release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
     document = template.substitute(
         **{
@@ -157,7 +137,8 @@ def render(lang, copy):
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
             "release_url": release, "download_url": download, "checksum_url": checksum,
-            "release_notes": "\n      ".join(release_notes_html),
+            "release_install": escape(release_install),
+            "compatibility": escape(compatibility),
             "intel_download_url": intel_download, "intel_guide_url": intel_guide,
             "intel_requirements": text["requirements"].format(macos=data["minimumIntelMacOS"]),
             "workflow_title": text["workflowTitle"],
@@ -177,7 +158,8 @@ def render(lang, copy):
         f'- Intel Mac · {copy["stableLabel"]} · v{version} · '
         f'{copy["requirements"].format(macos=data["minimumIntelMacOS"])} · [{copy["intelDownload"]}]({intel_download})',
         "", copy["chipHint"], "", f'[{copy["intelGuide"]}]({intel_guide})',
-        "", f'## {copy["release"]} · v{version}', "", *release_notes_markdown,
+        "", f'## {copy["release"]} · v{version}', "", f'**{copy["releaseSummary"]}**', "",
+        compatibility, "", release_install, "", copy["releaseValidation"], "",
         f'[GitHub · v{version}]({release})',
         "", f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
         *workflow_markdown,

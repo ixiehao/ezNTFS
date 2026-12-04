@@ -55,8 +55,17 @@
             </div>
             <p class="chip-hint">$chipHint</p>
             <div class="download-links">
-              <a class="text-link" href="#release-notes">$release</a>
               <a class="text-link" href="#install">$install_title</a>
+              <details class="release-notes" id="release-notes">
+                <summary class="text-link">$release</summary>
+                <div class="release-notes-content">
+                  <p><strong>$releaseSummary</strong></p>
+                  <p>$compatibility</p>
+                  <p>$release_install</p>
+                  <p>$releaseValidation</p>
+                  <a class="text-link" href="$release_url">GitHub · v$version</a>
+                </div>
+              </details>
             </div>
           </section>
         </div>
@@ -65,11 +74,6 @@
           <figcaption>$screenshot_label</figcaption>
         </figure>
       </div>
-    </section>
-    <section class="wrap release-notes" id="release-notes" aria-labelledby="release-notes-title">
-      <h2 id="release-notes-title">$release · v$version</h2>
-      $release_notes
-      <a class="text-link" href="$release_url">GitHub · v$version</a>
     </section>
     <section class="wrap workflow" id="workflow">
       <h2>$workflow_title</h2>
