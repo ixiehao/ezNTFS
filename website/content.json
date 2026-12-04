@@ -1,10 +1,10 @@
 {
-  "version": "0.5.5",
+  "version": "0.5.6",
   "setupPackages": {
-    "appleSilicon": "ezNTFS-0.5.5-Mac-AppleSilicon-Setup.zip",
-    "intel": "ezNTFS-0.5.5-Mac-Intel-Monterey-Setup.zip"
+    "appleSilicon": "ezNTFS-0.5.6-Mac-AppleSilicon-Setup.zip",
+    "intel": "ezNTFS-0.5.6-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-03",
+  "lastModified": "2026-12-04",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",

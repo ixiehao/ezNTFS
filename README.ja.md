@@ -6,14 +6,14 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 よく使うドライブは個別に自動マウントできます。大事なファイルには、コピー先を読み戻して SHA-256 を照合する「コピーして検証」が使えます。NTFS の読み書きには NTFS-3G と macFUSE を使っています。
 
-## 正式版 0.5.5 をダウンロード
+## 正式版 0.5.6 をダウンロード
 
 | Mac | 対応 OS | インストーラ |
 | --- | --- | --- |
-| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.5/ezNTFS-0.5.5-Mac-Intel-Monterey-Setup.zip) |
+| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-Intel-Monterey-Setup.zip) |
 
-[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.5) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
+[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.6) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
 
 <img src="website/assets/ezntfs-ja.png" width="660" alt="3 台のデモ用 NTFS ドライブとマウント状態を表示する ezNTFS">
 
@@ -37,7 +37,7 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 ## 使い方
 
-- 設定で読み書きブロックを 4 MiB（既定）または 1 MiB に変更できます。アプリの再起動は不要です。ファイルを閉じ、安全に取り出して接続し直すと反映されます。
+- 設定で読み書きブロックを 1 MiB、4 MiB（既定）、8 MiB から選べます。ファイルを閉じ、安全に取り出して接続し直すと反映されます。
 - **読み書きでマウント**すると、Finder でドライブに書き込めます。別の NTFS ドライバを使用中の場合は、先にアンマウントしてください。
 - 自動でマウントするには、設定の「接続時に自動マウント」と、対象ドライブの「自動マウント」をオンにします。安定した識別子のないドライブは手動でマウントできます。
 - **コピーして検証**はコピー先を読み戻し、ファイルごとに SHA-256 を照合します。すべて通過すると、新しいフォルダにまとめます。空のファイルやフォルダにも対応します。日付や拡張属性の保持はドライバに依存します。macOS のすべてのアクセス権やハードリンク構造、特殊ファイルは対象外です。
