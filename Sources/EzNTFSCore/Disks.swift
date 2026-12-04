@@ -25,6 +25,7 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
     public var id: UInt64 { connection }
     public let connection: UInt64
     public let deviceConnection: UInt64
+    let storageConnection: UInt64
     public let fingerprint: DiskFingerprint
     public let partition: String
     public let wholeDisk: String
@@ -51,9 +52,10 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
     public init(connection: UInt64, deviceConnection: UInt64, fingerprint: DiskFingerprint,
                 partition: String, wholeDisk: String, name: String, mount: VolumeMount?,
                 fileSystemConfirmed: Bool, transport: String = "USB", testImageOwner: uid_t? = nil,
-                arbitrationMounted: Bool? = nil, volumeUUID: UUID? = nil) {
+                arbitrationMounted: Bool? = nil, volumeUUID: UUID? = nil, storageConnection: UInt64? = nil) {
         self.connection = connection
         self.deviceConnection = deviceConnection
+        self.storageConnection = storageConnection ?? deviceConnection
         self.fingerprint = fingerprint
         self.partition = partition
         self.wholeDisk = wholeDisk
@@ -127,7 +129,7 @@ public enum Disks {
     public static func confirm(_ volume: ExternalVolume) throws -> ExternalVolume {
         let actual = try self.volume(volume.partition, known: [volume.fingerprint])
         guard actual.fingerprint == volume.fingerprint, actual.connection == volume.connection,
-              actual.deviceConnection == volume.deviceConnection, actual.wholeDisk == volume.wholeDisk,
+              actual.storageConnection == volume.storageConnection, actual.wholeDisk == volume.wholeDisk,
               actual.testImageOwner == volume.testImageOwner,
               actual.volumeUUID == nil || volume.volumeUUID == nil || actual.volumeUUID == volume.volumeUUID else {
             throw EZError("设备连接已变化。请重新确认目标盘。")
@@ -191,8 +193,9 @@ public enum Disks {
         guard geteuid() == 0, uid != 0 else { throw EZError(ejectUnconfirmedMessage) }
         // A disappeared disk can still have a failed in-memory session. There
         // is no live disk whose identity can be checked in that case.
-        if !isDeviceConnected(target.deviceConnection) {
-            try DriverSessions.service.status(target.deviceConnection, uid: uid)
+        let sessionConnection = target.storageConnection ?? target.deviceConnection
+        if !isDeviceConnected(sessionConnection) {
+            try DriverSessions.service.status(sessionConnection, uid: uid)
             throw EZError("分区已离线。")
         }
         let actual = try verifiedTarget(target, uid: uid)
@@ -214,8 +217,7 @@ public enum Disks {
 
     private static func verifiedTarget(_ target: MountRequest, uid: uid_t) throws -> ExternalVolume {
         let actual = try volume(target.partition, known: [target.fingerprint])
-        guard actual.connection == target.connection, actual.deviceConnection == target.deviceConnection,
-              actual.fingerprint == target.fingerprint,
+        guard target.matches(actual),
               actual.testImageOwner == nil || actual.testImageOwner == uid else {
             throw EZError(ejectUnconfirmedMessage)
         }
@@ -292,7 +294,8 @@ public enum Disks {
                               mount: mount, fileSystemConfirmed: confirmed, transport: storage.transport,
                               testImageOwner: storage.testImageOwner,
                               arbitrationMounted: description.map { $0[kDADiskDescriptionVolumePathKey as String] != nil },
-                              volumeUUID: observedUUID(description?[kDADiskDescriptionVolumeUUIDKey as String]))
+                              volumeUUID: observedUUID(description?[kDADiskDescriptionVolumeUUIDKey as String]),
+                              storageConnection: storage.storageConnection)
     }
 
     private static func observedUUID(_ value: Any?) -> UUID? {
@@ -305,6 +308,7 @@ public enum Disks {
 
     private struct StorageIdentity {
         let connection: UInt64
+        let storageConnection: UInt64
         let serial: String
         let vendor: UInt16
         let product: UInt16
@@ -342,11 +346,13 @@ public enum Disks {
             }
             if IOObjectConformsTo(current, "IOUSBHostDevice") != 0 {
                 guard transport == "USB", let wholeDisk, let connection = registryID(current) else { return nil }
+                // A transport reset can replace the USB node while the block device and its media stay live.
+                let storageConnection = deviceID ?? connection
                 let serial = usableSerial(property(current, "USB Serial Number") as? String)
-                    ?? "connection:\(connection)"
+                    ?? "connection:\(storageConnection)"
                 let vendor = (property(current, "idVendor") as? NSNumber)?.uint16Value ?? 0
                 let product = (property(current, "idProduct") as? NSNumber)?.uint16Value ?? 0
-                return StorageIdentity(connection: connection, serial: serial, vendor: vendor,
+                return StorageIdentity(connection: connection, storageConnection: storageConnection, serial: serial, vendor: vendor,
                                        product: product, wholeDisk: wholeDisk, transport: "USB")
             }
             var parent: io_registry_entry_t = 0
@@ -357,7 +363,7 @@ public enum Disks {
         guard let wholeDisk, let deviceID, let transport, transport != "USB",
               transport != "Virtual Interface" else { return nil }
         let serial = usableSerial(deviceSerial).map { "\(transport):" + $0 } ?? "connection:\(deviceID)"
-        return StorageIdentity(connection: deviceID, serial: serial, vendor: 0, product: 0,
+        return StorageIdentity(connection: deviceID, storageConnection: deviceID, serial: serial, vendor: 0, product: 0,
                                wholeDisk: wholeDisk, transport: transport)
     }
 
@@ -371,7 +377,7 @@ public enum Disks {
               let path = imagePath(attributes["Virtual Interface Location Path"]),
               path.hasPrefix("/"), let connection = registryID(entry),
               let image = PreviewTestImage.identity(of: URL(fileURLWithPath: path)) else { return nil }
-        return StorageIdentity(connection: connection, serial: image.fingerprint.serial,
+        return StorageIdentity(connection: connection, storageConnection: connection, serial: image.fingerprint.serial,
                                vendor: 0, product: 0, wholeDisk: wholeDisk, transport: "Test Image",
                                testImageOwner: image.owner)
     }

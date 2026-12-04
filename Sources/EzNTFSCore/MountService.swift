@@ -31,6 +31,7 @@ public struct MountRequest: Codable, Sendable {
     public let partition: String
     public let connection: UInt64
     public let deviceConnection: UInt64
+    let storageConnection: UInt64?
     public let fingerprint: DiskFingerprint
     public let transferSize: TransferSize?
 
@@ -39,7 +40,15 @@ public struct MountRequest: Codable, Sendable {
         partition = volume.partition
         connection = volume.connection
         deviceConnection = volume.deviceConnection
+        storageConnection = volume.storageConnection
         fingerprint = volume.fingerprint
+    }
+
+    func matches(_ volume: ExternalVolume) -> Bool {
+        let sameDevice = storageConnection.map { $0 == volume.storageConnection }
+            ?? (deviceConnection == volume.deviceConnection)
+        return partition == volume.partition && connection == volume.connection
+            && sameDevice && fingerprint == volume.fingerprint
     }
 }
 

@@ -116,10 +116,7 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
         perform(reply) { uid, gid in
             let target = try Self.target(request)
             try SystemDriver.withMountLock {
-                try Mounting.privilegedMount(partition: target.partition, connection: target.connection,
-                                             deviceConnection: target.deviceConnection,
-                                             fingerprint: target.fingerprint, uid: uid, gid: gid,
-                                             transferSize: target.transferSize ?? .large)
+                try Mounting.privilegedMount(target, uid: uid, gid: gid)
             }
         }
     }

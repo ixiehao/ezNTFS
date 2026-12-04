@@ -8,9 +8,18 @@ struct RecoveryGate {
         let version: UUID
         let boot: UUID
         let deviceConnection: UInt64
+        let storageConnection: UInt64?
         let connection: UInt64
         let fingerprint: DiskFingerprint
         let volumeUUID: UUID?
+
+        var sessionConnection: UInt64 { storageConnection ?? deviceConnection }
+
+        func isFromCurrentConnection(_ target: ExternalVolume, boot: UUID) -> Bool {
+            guard self.boot == boot else { return false }
+            return storageConnection.map { $0 == target.storageConnection }
+                ?? (deviceConnection == target.deviceConnection)
+        }
 
         func matches(_ target: ExternalVolume, wholeDisk: Bool) -> Bool {
             let attached = target.fingerprint
@@ -45,7 +54,7 @@ struct RecoveryGate {
         fileprivate let records: [Record]
         fileprivate let boot: UUID
         fileprivate let connection: UInt64
-        fileprivate let deviceConnection: UInt64
+        fileprivate let storageConnection: UInt64
     }
 
     struct Snapshot {
@@ -87,6 +96,7 @@ struct RecoveryGate {
     func arm(_ target: ExternalVolume, boot: UUID) throws -> Record {
         try validateDirectory()
         let record = Record(version: UUID(), boot: boot, deviceConnection: target.deviceConnection,
+                            storageConnection: target.storageConnection,
                             connection: target.connection, fingerprint: target.fingerprint, volumeUUID: target.volumeUUID)
         let staged = path(".recovery-stage-\(record.version.uuidString)")
         let fd = open(staged, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0o600)
@@ -116,7 +126,7 @@ struct RecoveryGate {
         guard !state.hasLegacyEntries, trusting.allSatisfy(state.records.contains),
               !state.records.contains(where: { record in
                   !trusting.contains(record)
-                      && ((record.boot == boot && record.deviceConnection == target.deviceConnection)
+                      && (record.isFromCurrentConnection(target, boot: boot)
                           || record.matches(target, wholeDisk: wholeDisk))
               }) else { throw pending }
     }
@@ -126,9 +136,9 @@ struct RecoveryGate {
         let matching = state.records.filter { $0.matches(target, wholeDisk: false) }
             .sorted { $0.version.uuidString < $1.version.uuidString }
         guard target.hasConfirmedNativeReadOnlyMount, !state.hasLegacyEntries, !matching.isEmpty,
-              matching.allSatisfy({ $0.canVerify(target) && ($0.boot != boot || $0.deviceConnection != target.deviceConnection) })
+              matching.allSatisfy({ $0.canVerify(target) && !$0.isFromCurrentConnection(target, boot: boot) })
         else { throw pending }
-        return Review(records: matching, boot: boot, connection: target.connection, deviceConnection: target.deviceConnection)
+        return Review(records: matching, boot: boot, connection: target.connection, storageConnection: target.storageConnection)
     }
 
     // The verifier is an internal service capability. Neither a successful

@@ -50,15 +50,15 @@ final class DriverSessions: @unchecked Sendable {
             let state = try recovery.snapshot()
             let boot = try bootID()
             let expected = Set(group.map(\.recoveryRecord.version))
-            let current = Set(state.records.filter { $0.boot == boot && $0.deviceConnection == id }.map(\.version))
+            let current = Set(state.records.filter { $0.boot == boot && $0.sessionConnection == id }.map(\.version))
             guard !state.hasLegacyEntries, expected == current else { throw EZError(Disks.pendingRecoveryMessage) }
         }
     }
 
     func status(_ target: ExternalVolume, uid: uid_t) throws {
         try lock.withLock {
-            let group = try checked(target.deviceConnection, uid: uid)
-            try reapExited(except: target.deviceConnection)
+            let group = try checked(target.storageConnection, uid: uid)
+            try reapExited(except: target.storageConnection)
             try recovery.check(target, boot: bootID(), trusting: group.map(\.recoveryRecord))
             if target.isWritable, let mount = target.mount {
                 guard group.contains(where: {
@@ -69,18 +69,18 @@ final class DriverSessions: @unchecked Sendable {
     }
 
     private func retire(_ session: Session) throws {
-        let id = session.target.deviceConnection
+        let id = session.target.storageConnection
         guard var group = active[id], group.contains(where: { $0.process === session.process }) else { throw unknown }
         try recovery.retire(session.recoveryRecord)
         group.removeAll { $0.process === session.process }
         active[id] = group.isEmpty ? nil : group
     }
 
-    private func reapExited(except deviceConnection: UInt64) throws {
+    private func reapExited(except storageConnection: UInt64) throws {
         // Finder can unmount outside ezNTFS. Retire only drivers whose complete
         // protocol and exit status prove a clean close or that no writer opened.
         let exited = active.values.flatMap { $0 }.filter {
-            $0.target.deviceConnection != deviceConnection && $0.process.hasExited
+            $0.target.storageConnection != storageConnection && $0.process.hasExited
         }
         for session in exited where session.process.confirmedUnopened || (try? verifyExit(session.process)) != nil {
             try retire(session)
@@ -97,7 +97,7 @@ final class DriverSessions: @unchecked Sendable {
     func launch(_ target: ExternalVolume, uid: uid_t, path: String,
                 start: () throws -> DriverSupervisor) throws -> DriverSupervisor {
         try lock.withLock {
-            let id = target.deviceConnection
+            let id = target.storageConnection
             let previous = try checked(id, uid: uid)
             let boot = try bootID()
             try reapExited(except: id)
@@ -123,14 +123,14 @@ final class DriverSessions: @unchecked Sendable {
     func unopened(_ target: ExternalVolume, process: DriverSupervisor) throws {
         try lock.withLock {
             guard process.confirmedUnopened,
-                  let old = active[target.deviceConnection]?.first(where: { $0.process === process }) else { throw unknown }
+                  let old = active[target.storageConnection]?.first(where: { $0.process === process }) else { throw unknown }
             try retire(old)
         }
     }
 
     func bind(_ target: ExternalVolume, process: DriverSupervisor, mount: VolumeMount) throws {
         try lock.withLock {
-            let id = target.deviceConnection
+            let id = target.storageConnection
             guard let i = active[id]?.firstIndex(where: { $0.process === process && $0.path == mount.path }),
                   mount.kind == "macfuse", let fsid = mount.fileSystemID, process.isReady else { throw unknown }
             active[id]?[i].fileSystemID = fsid
@@ -142,7 +142,7 @@ final class DriverSessions: @unchecked Sendable {
     func eject(_ target: ExternalVolume, uid: uid_t, mounts: () throws -> [String: VolumeMount],
                unmount: () throws -> Void, ejectDisk: () throws -> Void) throws {
         try lock.withLock {
-            let id = target.deviceConnection
+            let id = target.storageConnection
             let group = try checked(id, uid: uid)
             try reapExited(except: id)
             try recovery.check(target, boot: bootID(), trusting: group.map(\.recoveryRecord), wholeDisk: true)

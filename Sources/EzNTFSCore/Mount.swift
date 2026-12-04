@@ -29,13 +29,12 @@ public enum Mounting {
         return (lines[..<index].joined(separator: "\n"), RecoveryStatus(rawValue: lines[index]))
     }
 
-    public static func privilegedMount(partition: String, connection: UInt64, deviceConnection: UInt64,
-                                       fingerprint: DiskFingerprint, uid: UInt32, gid: UInt32,
-                                       transferSize: TransferSize = .large) throws {
+    public static func privilegedMount(_ target: MountRequest, uid: UInt32, gid: UInt32) throws {
         guard geteuid() == 0, uid != 0 else { throw EZError("读写挂载需要 ezNTFS 系统服务。") }
-        let candidate = try Disks.volume(partition, known: [fingerprint])
-        guard candidate.connection == connection, candidate.deviceConnection == deviceConnection,
-              candidate.fingerprint == fingerprint,
+        let partition = target.partition
+        let transferSize = target.transferSize ?? .large
+        let candidate = try Disks.volume(partition, known: [target.fingerprint])
+        guard target.matches(candidate),
               candidate.testImageOwner == nil || candidate.testImageOwner == uid else {
             throw EZError("授权期间磁盘已变化，已取消操作。")
         }

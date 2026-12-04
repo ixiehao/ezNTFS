@@ -149,6 +149,62 @@ struct RecoveryGateTests {
         }
     }
 
+    @Test func usbResetPreservesOnlyTheOriginalLiveStorageSession() throws {
+        try withDirectory { directory in
+            let sessions = DriverSessions(directory: directory, boot: boot)
+            var mount = VolumeMount(path: "/unused", kind: "macfuse", readOnly: false)
+            mount.fileSystemID = Data([1, 2, 3, 4])
+            let fingerprint = volume(1, uuid: uuid).fingerprint
+            func attached(usb: UInt64, storage: UInt64, partition: UInt64 = 1,
+                          mounted: VolumeMount? = nil) -> ExternalVolume {
+                ExternalVolume(connection: partition, deviceConnection: usb, fingerprint: fingerprint,
+                               partition: "disk99s1", wholeDisk: "disk99", name: "Fixture", mount: mounted ?? mount,
+                               fileSystemConfirmed: true, volumeUUID: uuid, storageConnection: storage)
+            }
+            let original = attached(usb: 10, storage: 20)
+            let reset = attached(usb: 11, storage: 20)
+            let reconnect = attached(usb: 12, storage: 21, partition: 2)
+            #expect(MountRequest(original).matches(reset))
+            #expect(!MountRequest(original).matches(reconnect))
+            #expect(!MountRequest(original).matches(attached(usb: 11, storage: 20, partition: 2)))
+
+            let fail = directory.appendingPathComponent("fail")
+            let driver = try sessions.launch(original, uid: getuid(), path: mount.path) {
+                try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
+                    echo 'EZNTFS/1 READY'
+                    for i in $(/usr/bin/jot 100); do
+                        if [ -e "$1" ]; then echo 'EZNTFS/1 ERROR'; exit 1; fi
+                        /bin/sleep 0.05
+                    done
+                    exit 2
+                    """, "driver", fail.path])
+            }
+            defer {
+                if !driver.hasExited {
+                    try? Data().write(to: fail)
+                    try? driver.waitForCleanExit()
+                }
+            }
+            let deadline = ProcessInfo.processInfo.systemUptime + 2
+            while !driver.isReady && ProcessInfo.processInfo.systemUptime < deadline {
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+            try sessions.bind(original, process: driver, mount: mount)
+            try sessions.status(reset, uid: getuid())
+            expectBlocked { try sessions.status(reconnect, uid: getuid()) }
+            var differentMount = mount
+            differentMount.fileSystemID = Data([5, 6, 7, 8])
+            expectBlocked(Disks.ejectUnconfirmedMessage) {
+                try sessions.status(attached(usb: 11, storage: 20, mounted: differentMount), uid: getuid())
+            }
+
+            try Data().write(to: fail)
+            #expect(throws: EZError.self) { try driver.waitForCleanExit() }
+            expectBlocked(Disks.ejectWriteFailureMessage) { try sessions.status(reset, uid: getuid()) }
+            expectBlocked { try sessions.status(reconnect, uid: getuid()) }
+        }
+    }
+
     @Test func weakAndChangedHardwareCanBlockButCannotClearRecovery() throws {
         try withDirectory { directory in
             let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
