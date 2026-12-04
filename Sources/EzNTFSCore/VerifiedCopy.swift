@@ -63,13 +63,18 @@ public enum VerifiedCopy {
                            validateBeforePublish: @Sendable () throws -> Void,
                            progress: @Sendable (CopyProgress) -> Void) throws -> CopyReceipt {
         guard !sources.isEmpty else { throw EZError("请选择要复制的文件或文件夹。") }
+        func matchesMount(at path: String) throws -> Bool {
+            // The live service has already supplied the capability for this filesystem.
+            // A later statfs only provides the filesystem identity and local transfer size.
+            try MountedDisk.at(path, batchBytes: expectedMount.batchBytes) == expectedMount
+        }
         guard !expectedMount.readOnly, expectedMount.kind == "macfuse",
-              try MountedDisk.at(expectedMount.path) == expectedMount else {
+              try matchesMount(at: expectedMount.path) else {
             throw EZError("目标 NTFS 卷已离线或不可写。")
         }
         let target = URL(fileURLWithPath: try canonicalPath(directory.path), isDirectory: true)
         guard contains(target.path, within: expectedMount.path),
-              try MountedDisk.at(target.path) == expectedMount else {
+              try matchesMount(at: target.path) else {
             throw EZError("请选择目标 NTFS 卷上的文件夹。")
         }
 
@@ -176,7 +181,7 @@ public enum VerifiedCopy {
             }
         }
         try Task.checkCancellation()
-        guard try MountedDisk.at(target.path) == expectedMount,
+        guard try matchesMount(at: target.path),
               sameDirectory(parentFD, at: AT_FDCWD, path: target.path),
               sameDirectory(stageFD, at: parentFD, path: staging) else {
             throw EZError("目标文件夹或卷在复制期间发生变化，副本没有交付。")

@@ -132,11 +132,13 @@ public struct MountedDisk: Sendable, Equatable {
     public let device: dev_t
     public let transferSize: TransferSize
     public let batchBytes: Int64
+    let fileSystemID: Data?
 
     public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t,
-                transferSize: TransferSize = .large, batchBytes: Int64 = 0) {
+                transferSize: TransferSize = .large, batchBytes: Int64 = 0, fileSystemID: Data? = nil) {
         self.transferSize = transferSize
         self.batchBytes = batchBytes
+        self.fileSystemID = fileSystemID
         self.source = source
         self.path = path
         self.kind = kind
@@ -148,8 +150,8 @@ public struct MountedDisk: Sendable, Equatable {
                           matchingFileSystemID: Data? = nil) throws -> MountedDisk {
         var fs = statfs()
         guard statfs(path, &fs) == 0 else { throw posixError("读取挂载状态") }
-        if let matchingFileSystemID,
-           withUnsafeBytes(of: fs.f_fsid, { Data($0) }) != matchingFileSystemID {
+        let fileSystemID = withUnsafeBytes(of: fs.f_fsid) { Data($0) }
+        if let matchingFileSystemID, fileSystemID != matchingFileSystemID {
             throw EZError("目标 NTFS 卷已离线或不可写。")
         }
         var attributes = stat()
@@ -157,7 +159,8 @@ public struct MountedDisk: Sendable, Equatable {
         let settings = MountedTransferSize.settings(for: fs)
         return MountedDisk(source: fileSystemString(fs.f_mntfromname), path: fileSystemString(fs.f_mntonname),
                            kind: fileSystemString(fs.f_fstypename), readOnly: (fs.f_flags & UInt32(MNT_RDONLY)) != 0,
-                           device: attributes.st_dev, transferSize: settings.size, batchBytes: batchBytes ?? settings.batchBytes)
+                           device: attributes.st_dev, transferSize: settings.size,
+                           batchBytes: batchBytes ?? settings.batchBytes, fileSystemID: fileSystemID)
     }
 
     public func attached(to partition: String) -> Bool {
