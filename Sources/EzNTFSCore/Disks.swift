@@ -153,9 +153,12 @@ public enum Disks {
 
     public static func copyMount(for volume: ExternalVolume) throws -> MountedDisk {
         let actual = try confirm(volume)
-        try MountServiceClient.status(actual)
-        guard actual.isWritable, let path = actual.mount?.path else { throw EZError("目标卷未以 macFUSE 读写挂载。") }
-        let mount = try MountedDisk.at(path)
+        let batchBytes = try MountServiceClient.batchBytes(for: actual)
+        guard actual.isWritable, let volumeMount = actual.mount, let id = volumeMount.fileSystemID else {
+            throw EZError("目标卷未以 macFUSE 读写挂载。")
+        }
+        let path = volumeMount.path
+        let mount = try MountedDisk.at(path, batchBytes: batchBytes, matchingFileSystemID: id)
         guard mount.kind == "macfuse", !mount.readOnly, mount.path == path, mount.attached(to: actual.partition) else {
             throw EZError("目标 NTFS 卷已离线或不可写。")
         }
@@ -189,7 +192,7 @@ public enum Disks {
         try systemEject(volume)
     }
 
-    public static func privilegedStatus(_ target: MountRequest, uid: uid_t) throws {
+    public static func privilegedStatus(_ target: MountRequest, uid: uid_t) throws -> Int64 {
         guard geteuid() == 0, uid != 0 else { throw EZError(ejectUnconfirmedMessage) }
         // A disappeared disk can still have a failed in-memory session. There
         // is no live disk whose identity can be checked in that case.
@@ -199,7 +202,10 @@ public enum Disks {
             throw EZError("分区已离线。")
         }
         let actual = try verifiedTarget(target, uid: uid)
-        try DriverSessions.service.status(actual, uid: uid)
+        if let expected = target.fileSystemID, actual.mount?.fileSystemID != expected {
+            throw EZError(ejectUnconfirmedMessage)
+        }
+        return try DriverSessions.service.status(actual, uid: uid)
     }
 
     public static func privilegedEject(_ target: MountRequest, uid: uid_t) throws {

@@ -149,7 +149,8 @@ struct RecoveryGateTests {
         }
     }
 
-    @Test func usbResetPreservesOnlyTheOriginalLiveStorageSession() throws {
+    @Test(arguments: [false, true])
+    func usbResetPreservesOnlyTheOriginalLiveStorageSession(hasBatchDeclaration: Bool) throws {
         try withDirectory { directory in
             let sessions = DriverSessions(directory: directory, boot: boot)
             var mount = VolumeMount(path: "/unused", kind: "macfuse", readOnly: false)
@@ -169,15 +170,17 @@ struct RecoveryGateTests {
             #expect(!MountRequest(original).matches(attached(usb: 11, storage: 20, partition: 2)))
 
             let fail = directory.appendingPathComponent("fail")
+            let ready = hasBatchDeclaration ? "EZNTFS/1 READY 536870912" : "EZNTFS/1 READY"
             let driver = try sessions.launch(original, uid: getuid(), path: mount.path) {
                 try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
-                    echo 'EZNTFS/1 READY'
+                    test "$EZNTFS_STATUS_BATCH_BYTES" = 1 || exit 3
+                    echo '\(ready)'
                     for i in $(/usr/bin/jot 100); do
                         if [ -e "$1" ]; then echo 'EZNTFS/1 ERROR'; exit 1; fi
                         /bin/sleep 0.05
                     done
                     exit 2
-                    """, "driver", fail.path])
+                    """, "driver", fail.path], batchAllocation: true)
             }
             defer {
                 if !driver.hasExited {
@@ -190,7 +193,7 @@ struct RecoveryGateTests {
                 Thread.sleep(forTimeInterval: 0.01)
             }
             try sessions.bind(original, process: driver, mount: mount)
-            try sessions.status(reset, uid: getuid())
+            #expect(try sessions.status(reset, uid: getuid()) == (hasBatchDeclaration ? 536_870_912 : VerifiedCopy.legacyBatchBytes))
             expectBlocked { try sessions.status(reconnect, uid: getuid()) }
             var differentMount = mount
             differentMount.fileSystemID = Data([5, 6, 7, 8])

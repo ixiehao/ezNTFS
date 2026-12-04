@@ -7,7 +7,7 @@ import Foundation
 enum MountedTransferSize {
     struct Settings {
         let size: TransferSize
-        let batchAllocation: Bool
+        let batchBytes: Int64
     }
 
     private final class State: @unchecked Sendable {
@@ -40,18 +40,18 @@ enum MountedTransferSize {
             if boot != nil {
                 if let saved = defaults?.dictionary(forKey: "mountedIOSettings")?[key] as? [String: Any],
                    let raw = saved["transferSize"] as? Int, let size = TransferSize(rawValue: raw) {
-                    return Settings(size: size, batchAllocation: saved["batchAllocation"] as? Bool == true)
+                    return Settings(size: size, batchBytes: 0)
                 }
                 if let raw = defaults?.dictionary(forKey: "mountedTransferSizes")?[key] as? Int,
                    let size = TransferSize(rawValue: raw) {
-                    return Settings(size: size, batchAllocation: false)
+                    return Settings(size: size, batchBytes: 0)
                 }
             }
-            return Settings(size: .standard, batchAllocation: false)
+            return Settings(size: .standard, batchBytes: 0)
         }
     }
 
-    static func record(_ size: TransferSize, batchAllocation: Bool = false, at mount: MountedDisk, persist: Bool) throws {
+    static func record(_ size: TransferSize, batchBytes: Int64 = 0, at mount: MountedDisk, persist: Bool) throws {
         var fs = statfs()
         guard statfs(mount.path, &fs) == 0,
               fileSystemString(fs.f_mntfromname) == mount.source,
@@ -60,11 +60,11 @@ enum MountedTransferSize {
         }
         state.lock.withLock {
             let key = key(fs)
-            state.mounts[key] = Settings(size: size, batchAllocation: batchAllocation)
+            state.mounts[key] = Settings(size: size, batchBytes: batchBytes)
             if persist, boot != nil {
                 var saved = defaults?.dictionary(forKey: "mountedIOSettings") ?? [:]
                 if saved.count >= 64 { saved.removeAll() }
-                saved[key] = ["transferSize": size.rawValue, "batchAllocation": batchAllocation]
+                saved[key] = ["transferSize": size.rawValue]
                 defaults?.set(saved, forKey: "mountedIOSettings")
             }
         }

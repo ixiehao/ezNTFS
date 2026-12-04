@@ -22,12 +22,13 @@ struct EjectReplyTests {
             let request = Data([failed ? 1 : 0])
             let status = MountServiceClient.Reply()
             let eject = MountServiceClient.Reply()
-            proxy.status(request: request, reply: status.finish)
+            proxy.status(request: request, reply: status.finishStatus)
             proxy.eject(request: request, reply: eject.finish)
             for (reply, detail) in [(status, Disks.ejectWriteFailureMessage), (eject, Disks.ejectUnconfirmedMessage)] {
                 do {
-                    try reply.wait(timeout: 5)
+                    let bytes = try reply.wait(timeout: 5)
                     #expect(!failed)
+                    #expect(bytes == (reply === status ? 536_870_912 : 0))
                 } catch {
                     #expect(failed && error.localizedDescription == detail)
                 }
@@ -67,8 +68,12 @@ private final class TestService: NSObject, NSXPCListenerDelegate, EzNTFSMountSer
         return true
     }
 
-    func status(request: Data, reply: @escaping @Sendable (String?) -> Void) {
-        reply(request == Data([0]) ? nil : Disks.ejectWriteFailureMessage)
+    func status(request: Data, reply: @escaping @Sendable (String?, Int64) -> Void) {
+        if request == Data([0]) {
+            reply(nil, 536_870_912)
+        } else {
+            reply(Disks.ejectWriteFailureMessage, 0)
+        }
     }
     func eject(request: Data, reply: @escaping @Sendable (String?) -> Void) {
         reply(request == Data([0]) ? nil : Disks.ejectUnconfirmedMessage)

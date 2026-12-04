@@ -58,14 +58,15 @@ struct CopyImageTests {
         _ = try Tool.run("/bin/cp", ["-c", fixture, image.path])
         try Mounting.startDriver(driver, source: image.path, destination: mount, label: "EZNTFS-BATCH-QA",
                                  uid: getuid(), gid: getgid(), batchAllocation: true)
-        let mounted = try MountedDisk.at(mount.path)
-        #expect(mounted.batchAllocation)
+        let batchMiB = Int(environment["EZNTFS_TEST_BATCH_MIB"] ?? "64")
+        try #require(batchMiB == 64 || batchMiB == 512)
+        let batch = try #require(batchMiB) * 1_048_576
+        let mounted = try MountedDisk.at(mount.path, batchBytes: Int64(batch))
         let stage = mount.appendingPathComponent(".ezntfs-\(UUID().uuidString.lowercased()).partial")
         try fs.createDirectory(at: stage, withIntermediateDirectories: false)
         let stageFile = stage.appendingPathComponent("probe.bin")
         let fd = open(stageFile.path, O_CREAT | O_EXCL | O_RDWR, 0o600)
         try #require(fd >= 0)
-        let batch = 64 * 1_048_576
         do {
             defer { _ = close(fd) }
             try #require(ftruncate(fd, off_t(batch)) == 0)

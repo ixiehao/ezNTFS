@@ -9,6 +9,7 @@ final class DriverSupervisor: @unchecked Sendable {
     private let completion = DispatchGroup()
     private let process = Process()
     private let onFailure: @Sendable () -> Void
+    private let batchAllocation: Bool
 
     // Confined to queue. The exit handler and the two EOFs can arrive in any order.
     private var pending = Data()
@@ -17,10 +18,13 @@ final class DriverSupervisor: @unchecked Sendable {
     private var exitCode: Int32?
     private var signalled = false
     private var notified = false
+    private var batchBytes: Int64 = 0
 
     init(executable: String, arguments: [String], environment: [String: String] = [:],
+         batchAllocation: Bool = false,
          onFailure: @escaping @Sendable () -> Void = {}) throws {
         self.onFailure = onFailure
+        self.batchAllocation = batchAllocation
         let records = Pipe(), diagnostics = Pipe()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
@@ -30,6 +34,7 @@ final class DriverSupervisor: @unchecked Sendable {
         var env = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": NSHomeDirectory(), "LANG": "en_US.UTF-8"]
         env.merge(environment) { _, override in override }
         env["EZNTFS_STATUS"] = "1"
+        if batchAllocation { env["EZNTFS_STATUS_BATCH_BYTES"] = "1" }
         process.environment = env
         for pipe in [records, diagnostics] {
             let fd = pipe.fileHandleForReading.fileDescriptor
@@ -62,6 +67,7 @@ final class DriverSupervisor: @unchecked Sendable {
         queue.sync { hasExited && !signalled && exitCode != 0 && status == .unopened }
     }
     var isReady: Bool { queue.sync { status == .ready && exitCode == nil } }
+    var liveBatchBytes: Int64? { queue.sync { status == .ready && exitCode == nil ? batchBytes : nil } }
     var reportedIOFailure: Bool { queue.sync { status == .ioError } }
     var diagnostic: String {
         queue.sync { String(decoding: errors, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -108,12 +114,22 @@ final class DriverSupervisor: @unchecked Sendable {
         for byte in data {
             guard status != .ioError, status != .invalid else { return }
             if byte != 10 {
-                guard pending.count < 32 else { invalidate(); return }
+                guard pending.count < 48 else { invalidate(); return }
                 pending.append(byte)
                 continue
             }
-            switch (status, String(decoding: pending, as: UTF8.self)) {
-            case (.initial, "EZNTFS/1 READY"): status = .ready
+            let record = String(decoding: pending, as: UTF8.self)
+            let readyPrefix = "EZNTFS/1 READY "
+            switch (status, record) {
+            case (.initial, "EZNTFS/1 READY"):
+                batchBytes = batchAllocation ? VerifiedCopy.legacyBatchBytes : 0
+                status = .ready
+            case (.initial, let value) where batchAllocation && value.hasPrefix(readyPrefix):
+                let digits = value.dropFirst(readyPrefix.count)
+                guard !digits.isEmpty, digits.utf8.allSatisfy({ (48...57).contains($0) }),
+                      let bytes = Int64(digits), bytes > 0 else { invalidate(); return }
+                batchBytes = bytes
+                status = .ready
             case (.ready, "EZNTFS/1 DONE"): status = .done
             case (.ready, "EZNTFS/1 UNOPENED"): status = .unopened
             case (_, "EZNTFS/1 ERROR"): status = .ioError; notifyFailure()

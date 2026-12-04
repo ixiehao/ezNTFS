@@ -52,8 +52,6 @@ public enum SystemDriver {
         return try PropertyListDecoder().decode(Receipt.self, from: Data(contentsOf: driverReceipt))
     }
 
-    static var supportsBatchAllocation: Bool { (try? loadReceipt().batchAllocationProtocol) == 1 }
-
     static func inspectDriver(requireStatus: Bool = false) throws ->
         (path: String, version: String, batchAllocation: Bool, directIO: Bool) {
         let receipt = try loadReceipt()

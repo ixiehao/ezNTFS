@@ -1,6 +1,6 @@
 --- a/libntfs-3g/unix_io.c
 +++ b/libntfs-3g/unix_io.c
-@@ -65,6 +65,92 @@
+@@ -65,6 +65,99 @@
  #include "misc.h"
  
  #define DEV_FD(dev)	(*(int *)dev->d_private)
@@ -24,7 +24,7 @@
 +	errno = saved;
 +}
 +
-+int ezntfs_begin(int foreground)
++int ezntfs_begin(int foreground, long long batch_bytes)
 +{
 +	struct stat st;
 +	const char *mode = getenv("EZNTFS_STATUS");
@@ -40,7 +40,14 @@
 +	    || dup2(STDERR_FILENO,STDOUT_FILENO) < 0
 +	    || (S_ISFIFO(st.st_mode) && fcntl(STDOUT_FILENO,F_SETNOSIGPIPE,1)))
 +		return -1;
-+	ez_emit("EZNTFS/1 READY\n");
++	if (getenv("EZNTFS_STATUS_BATCH_BYTES")) {
++		char ready[48];
++		int n = snprintf(ready, sizeof(ready), "EZNTFS/1 READY %lld\n", batch_bytes);
++		if (n < 0 || (size_t)n >= sizeof(ready))
++			return -1;
++		ez_emit(ready);
++	} else
++		ez_emit("EZNTFS/1 READY\n");
 +	return ez_failed ? -1 : 0;
 +}
 +
@@ -93,7 +100,7 @@
  
  /* Define to nothing if not present on this system. */
  #ifndef O_EXCL
-@@ -91,8 +177,9 @@
+@@ -91,8 +184,9 @@
  	 * To force a synchronization of disk contents, we use a Mac OS X
  	 * specific fcntl, F_FULLFSYNC. 
  	 */
@@ -105,7 +112,7 @@
  		/* 
  		 * If we are not on a file system that supports this,
  		 * then fall back to a plain fsync. 
-@@ -102,6 +189,7 @@
+@@ -102,6 +196,7 @@
  #else
  	ret = fsync(fildes);
  #endif
@@ -113,7 +120,7 @@
  	return ret;
  }
  
-@@ -128,6 +216,13 @@
+@@ -128,6 +223,13 @@
  		ntfs_log_perror("Failed to access '%s'", dev->d_name);
  		return -1;
  	}
@@ -127,7 +134,7 @@
  	if (S_ISBLK(sbuf.st_mode))
  		NDevSetBlock(dev);
  	
-@@ -183,6 +278,16 @@
+@@ -183,6 +285,16 @@
  		goto err_out;
  	}
  	
@@ -144,7 +151,7 @@
  	NDevSetOpen(dev);
  	return 0;
  err_out:
-@@ -221,7 +326,10 @@
+@@ -221,7 +333,10 @@
  	flk.l_start = flk.l_len = 0LL;
  	if (fcntl(DEV_FD(dev), F_SETLK, &flk))
  		ntfs_log_perror("Could not unlock %s", dev->d_name);
@@ -155,7 +162,7 @@
  		ntfs_log_perror("Failed to close device %s", dev->d_name);
  		return -1;
  	}
-@@ -281,7 +389,10 @@
+@@ -281,7 +396,10 @@
  		return -1;
  	}
  	NDevSetDirty(dev);
@@ -167,7 +174,7 @@
  }
  
  /**
-@@ -320,7 +431,10 @@
+@@ -320,7 +438,10 @@
  		return -1;
  	}
  	NDevSetDirty(dev);
@@ -201,19 +208,20 @@
  
 --- a/src/ntfs-3g.c
 +++ b/src/ntfs-3g.c
-@@ -1644,6 +1644,11 @@
+@@ -1644,6 +1644,12 @@
  	return res;
  }
  
 +/* ezNTFS changes, 2026-12-03. GPL-2.0-or-later as above. */
-+extern int ezntfs_begin(int foreground);
++#define EZNTFS_BATCH_BYTES (512LL * 1024 * 1024)
++extern int ezntfs_begin(int foreground, long long batch_bytes);
 +extern void ezntfs_error(void);
 +extern int ezntfs_finish(int rc);
 +
  static int ntfs_fuse_write(const char *org_path, const char *buf, size_t size,
  		off_t offset, struct fuse_file_info *fi __attribute__((unused)))
  {
-@@ -1652,6 +1657,7 @@
+@@ -1652,6 +1658,7 @@
  	char *path = NULL;
  	ntfschar *stream_name;
  	int stream_name_len, res, total = 0;
@@ -221,7 +229,7 @@
  
  	stream_name_len = ntfs_fuse_parse_path(org_path, &path, &stream_name);
  	if (stream_name_len < 0) {
-@@ -1710,12 +1716,13 @@
+@@ -1710,12 +1717,13 @@
  		ntfs_attr_close(na);
  	if (res > 0)
  		set_archive(ni);
@@ -237,7 +245,7 @@
  	return res;
  }
  
-@@ -1794,6 +1801,7 @@
+@@ -1794,6 +1802,7 @@
  	if (stream_name_len)
  		free(stream_name);
  out:	
@@ -245,7 +253,7 @@
  	return res;
  }
  
-@@ -2910,8 +2918,10 @@
+@@ -2910,8 +2919,10 @@
  
  		/* sync the full device */
  	ret = ntfs_device_sync(ctx->vol->dev);
@@ -258,7 +266,7 @@
  	return (ret);
  }
  
-@@ -3931,8 +3941,10 @@
+@@ -3931,8 +3942,10 @@
  		ntfs_destroy_security_context(&security);
  	}
  	
@@ -270,16 +278,16 @@
  	
  	ctx->vol = NULL;
  }
-@@ -4376,6 +4388,8 @@
+@@ -4376,6 +4389,8 @@
  		err = NTFS_VOLUME_SYNTAX_ERROR;
  		goto err_out;
  	}
-+	if (ezntfs_begin(ctx->no_detach))
++	if (ezntfs_begin(ctx->no_detach, EZNTFS_BATCH_BYTES))
 +		return NTFS_VOLUME_FUSE_ERROR;
  	if (!ntfs_check_if_mounted(opts.device,&existing_mount)
  	    && (existing_mount & NTFS_MF_MOUNTED)
  		/* accept multiple read-only mounts */
-@@ -4576,9 +4590,7 @@
+@@ -4576,9 +4591,7 @@
  	    && !ctx->uid && ctx->gid)
  		ntfs_log_error("Warning : using problematic uid==0 and gid!=0\n");
  	
@@ -290,7 +298,7 @@
  
  	fuse_unmount(opts.mnt_point, ctx->fc);
  	fuse_destroy(fh);
-@@ -4598,5 +4610,5 @@
+@@ -4598,5 +4611,5 @@
  	free(parsed_options);
  	free(opts.options);
  	free(opts.device);

@@ -60,7 +60,7 @@ enum Service {
                     if operation == "eject" {
                         operationHandler.eject(request: request, reply: reply.send)
                     } else if operation == "status" {
-                        operationHandler.status(request: request, reply: reply.send)
+                        operationHandler.status(request: request, reply: reply.sendStatus)
                     } else {
                         operationHandler.mount(request: request, reply: reply.send)
                     }
@@ -84,6 +84,11 @@ private struct LegacyReply: @unchecked Sendable {
         xpc_dictionary_set_bool(response, "ok", error == nil)
         if let error { xpc_dictionary_set_string(response, "error", error) }
         xpc_connection_send_message(peer, response)
+    }
+
+    func sendStatus(_ error: String?, _ batchBytes: Int64) {
+        xpc_dictionary_set_int64(response, "batchBytes", batchBytes)
+        send(error)
     }
 }
 
@@ -128,10 +133,10 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
         }
     }
 
-    func status(request: Data, reply: @escaping @Sendable (String?) -> Void) {
-        perform(reply) { uid, _ in
+    func status(request: Data, reply: @escaping @Sendable (String?, Int64) -> Void) {
+        perform({ error, bytes in reply(error, bytes ?? 0) }) { uid, _ in
             let target = try Self.target(request)
-            try SystemDriver.withMountLock { try Disks.privilegedStatus(target, uid: uid) }
+            return try SystemDriver.withMountLock { try Disks.privilegedStatus(target, uid: uid) }
         }
     }
 
@@ -142,6 +147,11 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
 
     private func perform(_ reply: @escaping @Sendable (String?) -> Void,
                          operation: @escaping @Sendable (uid_t, gid_t) throws -> Void) {
+        perform({ error, _ in reply(error) }, operation: operation)
+    }
+
+    private func perform<T: Sendable>(_ reply: @escaping @Sendable (String?, T?) -> Void,
+                                      operation: @escaping @Sendable (uid_t, gid_t) throws -> T) {
         queue.async { [user] in
             do {
                 var uid: uid_t = 0
@@ -150,10 +160,9 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
                       account as String != "loginwindow", uid == user else {
                     throw EZError("只有当前在这台 Mac 上登录的用户可以管理外置盘。")
                 }
-                try operation(uid, gid)
-                reply(nil)
+                reply(nil, try operation(uid, gid))
             } catch {
-                reply(error.localizedDescription)
+                reply(error.localizedDescription, nil)
             }
         }
     }

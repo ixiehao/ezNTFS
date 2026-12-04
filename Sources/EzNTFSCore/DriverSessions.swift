@@ -55,16 +55,19 @@ final class DriverSessions: @unchecked Sendable {
         }
     }
 
-    func status(_ target: ExternalVolume, uid: uid_t) throws {
+    @discardableResult
+    func status(_ target: ExternalVolume, uid: uid_t) throws -> Int64 {
         try lock.withLock {
             let group = try checked(target.storageConnection, uid: uid)
             try reapExited(except: target.storageConnection)
             try recovery.check(target, boot: bootID(), trusting: group.map(\.recoveryRecord))
             if target.isWritable, let mount = target.mount {
-                guard group.contains(where: {
+                guard let session = group.first(where: {
                     $0.target.partition == target.partition && $0.target.connection == target.connection && $0.manages(mount)
-                }) else { throw unknown }
+                }), let batchBytes = session.process.liveBatchBytes else { throw unknown }
+                return batchBytes
             }
+            return 0
         }
     }
 

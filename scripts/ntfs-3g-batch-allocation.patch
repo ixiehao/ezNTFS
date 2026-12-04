@@ -1,13 +1,12 @@
 --- a/src/ntfs-3g.c
 +++ b/src/ntfs-3g.c
-@@ -1804,7 +1804,60 @@
+@@ -1804,7 +1804,59 @@
  	if (res) ezntfs_error();
  	return res;
  }
 +
 +/* ezNTFS private copy staging. GPL-2.0-or-later.
 + * Grow only the next chunk of an ordinary, sequential staging file. */
-+#define EZNTFS_BATCH_BYTES (64LL * 1024 * 1024)
  
 +static BOOL ezntfs_staged_file(const char *path)
 +{
@@ -61,7 +60,7 @@
  /*
   *	Common part for truncate() and ftruncate()
   */
-@@ -1823,6 +1876,7 @@
+@@ -1823,6 +1875,7 @@
  	ntfschar *stream_name;
  	int stream_name_len;
  	s64 oldsize;
@@ -69,7 +68,7 @@
  #if !KERNELPERMS | (POSIXACLS & !KERNELACLS)
  	struct SECURITY_CONTEXT security;
  #endif
-@@ -1880,7 +1934,16 @@
+@@ -1880,7 +1933,16 @@
  		 * zero, which is optimized as creating a hole when possible. 
  		 */
  	oldsize = na->data_size;
@@ -87,7 +86,7 @@
  	    && (size > na->initialized_size)) {
  		char zero = 0;
  		if (ntfs_attr_pwrite(na, size - 1, 1, &zero) <= 0)
-@@ -1904,6 +1967,8 @@
+@@ -1904,6 +1966,8 @@
  	free(path);
  	if (stream_name_len)
  		free(stream_name);

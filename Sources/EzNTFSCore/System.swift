@@ -131,12 +131,12 @@ public struct MountedDisk: Sendable, Equatable {
     public let readOnly: Bool
     public let device: dev_t
     public let transferSize: TransferSize
-    public let batchAllocation: Bool
+    public let batchBytes: Int64
 
     public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t,
-                transferSize: TransferSize = .large, batchAllocation: Bool = false) {
+                transferSize: TransferSize = .large, batchBytes: Int64 = 0) {
         self.transferSize = transferSize
-        self.batchAllocation = batchAllocation
+        self.batchBytes = batchBytes
         self.source = source
         self.path = path
         self.kind = kind
@@ -144,15 +144,20 @@ public struct MountedDisk: Sendable, Equatable {
         self.device = device
     }
 
-    public static func at(_ path: String) throws -> MountedDisk {
+    public static func at(_ path: String, batchBytes: Int64? = nil,
+                          matchingFileSystemID: Data? = nil) throws -> MountedDisk {
         var fs = statfs()
         guard statfs(path, &fs) == 0 else { throw posixError("读取挂载状态") }
+        if let matchingFileSystemID,
+           withUnsafeBytes(of: fs.f_fsid, { Data($0) }) != matchingFileSystemID {
+            throw EZError("目标 NTFS 卷已离线或不可写。")
+        }
         var attributes = stat()
         guard lstat(path, &attributes) == 0 else { throw posixError("读取目录状态") }
         let settings = MountedTransferSize.settings(for: fs)
         return MountedDisk(source: fileSystemString(fs.f_mntfromname), path: fileSystemString(fs.f_mntonname),
                            kind: fileSystemString(fs.f_fstypename), readOnly: (fs.f_flags & UInt32(MNT_RDONLY)) != 0,
-                           device: attributes.st_dev, transferSize: settings.size, batchAllocation: settings.batchAllocation)
+                           device: attributes.st_dev, transferSize: settings.size, batchBytes: batchBytes ?? settings.batchBytes)
     }
 
     public func attached(to partition: String) -> Bool {

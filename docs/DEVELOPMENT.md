@@ -52,7 +52,7 @@ App 文案位于 `Sources/EzNTFSApp/Resources/*.lproj`，安装器文案位于 `
 - 管理员通过系统安装器安装按需启动的 launchd 服务。XPC 核对 App 和服务的代码签名身份，服务重新确认外置 NTFS 分区及当前登录用户，从受保护的绝对路径运行已校验的驱动。挂载使用 `norecover` 并保留 Windows 兼容文件名约束。macFUSE 的 `iosize=4194304` 与复制块大小一致，最终交付仍经过逐文件同步和整批 SHA‑256 回读。
 - 带 `directIOProtocol=1` 的驱动可对已确认的外置物理 NTFS 卷使用扇区直写和 64 KiB 写穿缓存。挂载服务在释放原挂载后读取逻辑扇区大小和 NTFS 卷序列号。驱动复核外置存储属性、IOMedia 实例、设备节点、容量与引导扇区，并独占打开对应原始设备。512 B 和 4096 B 逻辑扇区可进入此路径。普通镜像和其他逻辑扇区使用缓冲路径。
 - 复制在待交付位置独占创建批次暂存目录。所有写入和元数据操作结束后再逐个读回校验，只有整批通过才交付。遇到存在同名冲突的独立 AppleDouble 伴随文件时会拒绝该批，避免无声丢失。普通失败会尝试清理本次暂存。意外拔盘后如留下 `.ezntfs-….partial`，可在重新连接并确认无复制任务时处理该批次。
-- 支持批量分配的驱动在安装清单中声明 `batchAllocationProtocol`，应用在确认读写挂载后按文件系统 ID 保存该能力。「复制并校验」对已知长度且至少 64 MiB 的普通文件，每次最多为私有暂存副本预留 64 MiB，末批以实际文件长度为止。驱动只在私有暂存目录中对顺序增长的普通无名数据流做连续批量分配。暂存 EOF 可先于写入进度，内容仍须刷盘并完成 SHA-256 回读才能交付。
+- 支持批量分配的驱动在安装清单中声明 `batchAllocationProtocol`，新版驱动还在私有状态通道报告每批上限。服务只对对应的活动驱动和挂载文件系统 ID 返回该值。旧版批量驱动的上限为 64 MiB。「复制并校验」对已知长度且至少 64 MiB 的普通文件，按驱动限额和应用的 512 MiB 上限取较小值，末批以实际文件长度为止。驱动只在私有暂存目录中对顺序增长的普通无名数据流做实分配。暂存 EOF 可先于写入进度，内容仍须刷盘并完成 SHA-256 回读才能交付。
 
 设置可选择 1 MiB、4 MiB（默认）或 8 MiB 传输块。选择会跨启动保存，通过受限枚举传给挂载服务，其他大小的请求会被拒绝。选项在卷重新挂载后生效。成功挂载后按启动会话、文件系统 ID、设备与路径记录该卷的传输块配置。切换偏好不改动这些记录，重挂会获得新的文件系统身份。内置复制使用本次挂载的已确认配置，未记录的挂载回退到 1 MiB，复制与校验在整个任务中固定使用对应块大小。
 
@@ -85,7 +85,7 @@ EZNTFS_TEST_IMAGE="$fixture_dir/fixture.img" swift test
 
 未设置 `EZNTFS_TEST_IMAGE` 时镜像集成测试会跳过。安装前验证本地构建的驱动时，可指定 `EZNTFS_TEST_DRIVER`，或者给 `verify-image` 传入 `--driver <路径>`。测试完成后可删除自己创建的临时目录。
 
-将 `EZNTFS_TEST_DRIVER` 指向支持批量分配的本地驱动，设置 `EZNTFS_TEST_BATCH_ALLOCATION=1` 并运行 `swift test --filter copiesFileAcrossAllocationBatches`，可核对实际分配空间、未写范围和跨批次复制结果。
+将 `EZNTFS_TEST_DRIVER` 指向支持批量分配的本地驱动，设置 `EZNTFS_TEST_BATCH_ALLOCATION=1` 并运行 `swift test --filter copiesFileAcrossAllocationBatches`，可核对实际分配空间、未写范围和跨批次复制结果。验证 512 MiB 限额时，另外设置 `EZNTFS_TEST_BATCH_MIB=512`，使用至少有 1 GiB 可用空间的合成 NTFS 镜像。
 
 弹出状态测试使用 `EZNTFS_STATUS_DRIVER` 指向带状态协议的驱动，`EZNTFS_STATUS_FIXTURES` 指向存放两份空白 NTFS 镜像 `512.img` 和 `4096.img` 的目录。文件名对应实际逻辑扇区大小。运行 `swift test --filter DriverSessionTests`。测试复制普通文件镜像并执行真实挂载和卸载，模拟最后的整盘弹出。仅隔离故障构建可设置 `EZNTFS_STATUS_FAULTS=1`。安装包禁止包含故障注入开关。
 

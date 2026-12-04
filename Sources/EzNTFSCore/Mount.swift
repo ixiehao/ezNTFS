@@ -237,7 +237,7 @@ public enum Mounting {
                 try DriverSupervisor(executable: driver,
                     arguments: ["-o", options + (partition == nil ? ",no_detach,nobrowse" : ",no_detach"),
                                 sourcePath, destinationPath],
-                    environment: environment,
+                    environment: environment, batchAllocation: batchAllocation,
                     onFailure: {
                         guard partition != nil else { return }
                         // A hint only. The app fetches verified status over authenticated XPC.
@@ -276,7 +276,8 @@ public enum Mounting {
                 if observed.readOnly {
                     throw DriverReadOnlyFallback(diagnostic: diagnostic.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
-                try MountedTransferSize.record(transferSize, batchAllocation: batchAllocation, at: observed, persist: false)
+                let fixtureBatchBytes = batchAllocation && process == nil ? VerifiedCopy.legacyBatchBytes : 0
+                try MountedTransferSize.record(transferSize, batchBytes: fixtureBatchBytes, at: observed, persist: false)
                 return
             }
             Thread.sleep(forTimeInterval: 0.12)

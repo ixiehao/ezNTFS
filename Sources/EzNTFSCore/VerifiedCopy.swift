@@ -43,7 +43,8 @@ public struct CopyReceipt: Sendable {
 }
 
 public enum VerifiedCopy {
-    private static let allocationBatch: Int64 = 64 * 1_048_576
+    static let legacyBatchBytes: Int64 = 64 * 1_048_576
+    private static let preferredBatchBytes: Int64 = 512 * 1_048_576
 
     private struct Entry {
         let source: URL
@@ -126,7 +127,7 @@ public enum VerifiedCopy {
             }
             let filesCompleted = copied.count
             let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer,
-                                                  chunkSize: chunkSize, batchAllocation: expectedMount.batchAllocation) { done in
+                                                  chunkSize: chunkSize, batchBytes: expectedMount.batchBytes) { done in
                 progress(CopyProgress(name: entry.source.lastPathComponent, stage: .copying,
                                       filesCompleted: filesCompleted, fileCount: count, bytesDone: done,
                                       fileBytes: entry.attributes.st_size))
@@ -374,7 +375,7 @@ public enum VerifiedCopy {
 
     private static func writeFile(
         _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int,
-        batchAllocation: Bool, report: (Int64) -> Void
+        batchBytes: Int64, report: (Int64) -> Void
     ) throws -> (SHA256.Digest, Double) {
         let input = open(entry.source.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard input >= 0 else { throw posixError("打开源文件") }
@@ -386,7 +387,7 @@ public enum VerifiedCopy {
         let hash: SHA256.Digest
         do {
             hash = try readAndHash(input, output: output, expectedBytes: entry.attributes.st_size,
-                                   buffer: buffer, chunkSize: chunkSize, batchAllocation: batchAllocation, report: report)
+                                   buffer: buffer, chunkSize: chunkSize, batchBytes: batchBytes, report: report)
             try Task.checkCancellation()
             guard sameFile(input, as: entry.attributes) else { throw EZError("源文件在复制期间有改动。") }
             var timestamps = [entry.attributes.st_atimespec, entry.attributes.st_mtimespec]
@@ -439,17 +440,18 @@ public enum VerifiedCopy {
     }
 
     private static func readAndHash(_ input: Int32, output: Int32?, expectedBytes: Int64,
-                                    buffer: UnsafeMutableRawPointer, chunkSize: Int, batchAllocation: Bool = false,
+                                    buffer: UnsafeMutableRawPointer, chunkSize: Int, batchBytes: Int64 = 0,
                                     report: (Int64) -> Void) throws -> SHA256.Digest {
         var digest = SHA256()
         var bytes: Int64 = 0
-        var reservedThrough = batchAllocation && output != nil && expectedBytes >= allocationBatch ? 0 : expectedBytes
+        let batch = min(batchBytes, preferredBatchBytes)
+        var reservedThrough = batch > 0 && output != nil && expectedBytes >= legacyBatchBytes ? 0 : expectedBytes
         var lastReport = ProcessInfo.processInfo.systemUptime
         report(0)
         while bytes < expectedBytes {
             try Task.checkCancellation()
             if let output, bytes == reservedThrough {
-                reservedThrough += min(allocationBatch, expectedBytes - reservedThrough)
+                reservedThrough += min(batch, expectedBytes - reservedThrough)
                 guard ftruncate(output, reservedThrough) == 0 else { throw destinationFailure("预分配副本空间") }
             }
             let requested = Int(min(Int64(chunkSize), reservedThrough - bytes))
