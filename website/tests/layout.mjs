@@ -86,7 +86,14 @@ try {
             const version = stable[1];
             assert.equal(await intel.getAttribute("href"),
               `${baseURL}/download/v${version}/ezNTFS-${version}-Mac-Intel-Monterey-Setup.zip`);
-            assert.equal(await page.locator('#download a[href*="/releases/tag/"]').getAttribute("href"), `${baseURL}/tag/v${version}`);
+            await page.locator('#download a[href="#release-notes"]').click();
+            assert.equal(page.url(), base + path + "#release-notes");
+            const notes = page.locator("#release-notes");
+            assert(await notes.isVisible());
+            assert.match(await notes.locator("h2").textContent(), new RegExp(`v${version.replaceAll(".", "\\.")}$`));
+            assert.deepEqual(await notes.locator("article").evaluateAll((articles) =>
+              articles.map((article) => article.lang)), ["en", "zh-CN", "ja"]);
+            assert.equal(await notes.locator('a[href*="/releases/tag/"]').getAttribute("href"), `${baseURL}/tag/v${version}`);
             assert.deepEqual(app.downloadUrl, [zip, await intel.getAttribute("href")]);
             assert.equal(app.softwareVersion, version);
             assert.match(app.operatingSystem, /macOS 14.*Apple Silicon/);
