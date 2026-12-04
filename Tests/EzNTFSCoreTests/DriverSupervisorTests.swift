@@ -7,6 +7,22 @@ struct DriverSupervisorTests {
         try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", script], onFailure: onFailure)
     }
 
+    private func receivedFailure(_ stream: AsyncStream<Void>) async -> Bool {
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                var events = stream.makeAsyncIterator()
+                return await events.next() != nil
+            }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(5))
+                return false
+            }
+            let received = await group.next() ?? false
+            group.cancelAll()
+            return received
+        }
+    }
+
     @Test func cleanExitDrainsBothPipesAndIgnoresDiagnosticRecords() throws {
         let driver = try child("""
             test "$EZNTFS_STATUS" = 1 || exit 3
@@ -48,11 +64,11 @@ struct DriverSupervisorTests {
         #expect(driver.confirmedUnopened && !driver.reportedIOFailure)
     }
 
-    @Test func errorRemainsVisibleEvenAfterDoneAndSuccessfulExit() throws {
-        let notice = DispatchSemaphore(value: 0)
+    @Test func errorRemainsVisibleEvenAfterDoneAndSuccessfulExit() async throws {
+        let (notices, sender) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let driver = try child("echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 ERROR'; echo 'EZNTFS/1 DONE'",
-                               onFailure: { notice.signal() })
-        #expect(notice.wait(timeout: .now() + 5) == .success)
+                               onFailure: { sender.yield(()) })
+        #expect(await receivedFailure(notices))
         #expect(throws: EZError.self) { try driver.waitForCleanExit() }
         #expect(driver.reportedIOFailure && !driver.confirmedUnopened)
     }
@@ -63,12 +79,12 @@ struct DriverSupervisorTests {
         try driver.waitForCleanExit()
     }
 
-    @Test func oneLiveMountCannotSupplyAnotherMountsSuccessRecord() throws {
-        let notice = DispatchSemaphore(value: 0)
+    @Test func oneLiveMountCannotSupplyAnotherMountsSuccessRecord() async throws {
+        let (notices, sender) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         let bad = try child("echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 ERROR'; sleep 0.5; exit 1",
-                            onFailure: { notice.signal() })
+                            onFailure: { sender.yield(()) })
         let good = try child("echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 DONE'")
-        #expect(notice.wait(timeout: .now() + 5) == .success)
+        #expect(await receivedFailure(notices))
         #expect(bad.reportedIOFailure && !bad.isReady)
         try good.waitForCleanExit()
         #expect(throws: EZError.self) { try bad.waitForCleanExit() }
