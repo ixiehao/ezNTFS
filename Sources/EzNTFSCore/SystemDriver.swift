@@ -15,6 +15,9 @@ public enum SystemDriver {
     public static let installLock = support.appendingPathComponent("service.lock")
 
     struct Receipt: Decodable {
+        let statusProtocol: Int?
+        let batchAllocationProtocol: Int?
+        let directIOProtocol: Int?
         let build: String
         let version: String
         let macFUSEVersion: String
@@ -44,9 +47,19 @@ public enum SystemDriver {
         return try mount()
     }
 
-    static func inspectDriver() throws -> (path: String, version: String) {
+    private static func loadReceipt() throws -> Receipt {
         try protectedPath(driverReceipt)
-        let receipt = try PropertyListDecoder().decode(Receipt.self, from: Data(contentsOf: driverReceipt))
+        return try PropertyListDecoder().decode(Receipt.self, from: Data(contentsOf: driverReceipt))
+    }
+
+    static var supportsBatchAllocation: Bool { (try? loadReceipt().batchAllocationProtocol) == 1 }
+
+    static func inspectDriver(requireStatus: Bool = false) throws ->
+        (path: String, version: String, batchAllocation: Bool, directIO: Bool) {
+        let receipt = try loadReceipt()
+        if requireStatus && receipt.statusProtocol != 1 {
+            throw EZError("驱动无法报告写入和退出状态。请用新版安装包更新驱动和服务。")
+        }
         guard receipt.build.range(of: #"\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z"#, options: .regularExpression) != nil,
               Set(receipt.files.keys) == ["bin/ntfs-3g", "lib/libfuse.2.dylib"] else {
             throw EZError("系统驱动清单无效，请重新安装读写组件。")
@@ -64,7 +77,7 @@ public enum SystemDriver {
         }
         let driver = receipt.directory.appendingPathComponent("bin/ntfs-3g")
         guard access(driver.path, X_OK) == 0 else { throw EZError("系统驱动不可执行。") }
-        return (driver.path, receipt.version)
+        return (driver.path, receipt.version, receipt.batchAllocationProtocol == 1, receipt.directIOProtocol == 1)
     }
 
     static func inspectFUSE() throws -> String {

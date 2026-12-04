@@ -49,6 +49,13 @@ fi
 [[ "$(/usr/bin/xcrun vtool -show-build "$driver/bin/ntfs-3g" | /usr/bin/awk '$1 == "minos" { print $2 }')" == "$deployment_target" ]]
 /usr/bin/codesign --verify --strict --arch "$architecture" "$driver/bin/ntfs-3g"
 build="$(/usr/libexec/PlistBuddy -c 'Print :build' "$driver/candidate.plist")"
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :statusProtocol' "$driver/candidate.plist")" == 1 ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :batchAllocationProtocol' "$driver/candidate.plist")" == 1 ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :directIOProtocol' "$driver/candidate.plist")" == 1 ]]
+/usr/bin/cmp scripts/ntfs-3g-status.patch "$driver/source/ntfs-3g-status.patch"
+/usr/bin/cmp scripts/ntfs-3g-batch-allocation.patch "$driver/source/ntfs-3g-batch-allocation.patch"
+/usr/bin/cmp scripts/ntfs-3g-direct-io.patch "$driver/source/ntfs-3g-direct-io.patch"
+/usr/bin/diff -qr scripts/direct-io "$driver/source/direct-io"
 fuse="$(/usr/libexec/PlistBuddy -c 'Print :macFUSEVersion' "$driver/candidate.plist")"
 [[ "$fuse" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' ]]
 hash_file() { /usr/bin/shasum -a 256 "$1" | /usr/bin/cut -d ' ' -f 1; }

@@ -32,6 +32,7 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
     public let mount: VolumeMount?
     public let fileSystemConfirmed: Bool
     public let transport: String
+    public let volumeUUID: UUID?
     let testImageOwner: uid_t?
     let arbitrationMounted: Bool?
 
@@ -50,7 +51,7 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
     public init(connection: UInt64, deviceConnection: UInt64, fingerprint: DiskFingerprint,
                 partition: String, wholeDisk: String, name: String, mount: VolumeMount?,
                 fileSystemConfirmed: Bool, transport: String = "USB", testImageOwner: uid_t? = nil,
-                arbitrationMounted: Bool? = nil) {
+                arbitrationMounted: Bool? = nil, volumeUUID: UUID? = nil) {
         self.connection = connection
         self.deviceConnection = deviceConnection
         self.fingerprint = fingerprint
@@ -60,6 +61,7 @@ public struct ExternalVolume: Identifiable, Sendable, Equatable {
         self.mount = mount
         self.fileSystemConfirmed = fileSystemConfirmed
         self.transport = transport
+        self.volumeUUID = volumeUUID
         self.testImageOwner = testImageOwner
         self.arbitrationMounted = arbitrationMounted
     }
@@ -79,6 +81,9 @@ public enum AutomaticMountPolicy: Sendable {
 
 public enum Disks {
     public static let ejectPendingMessage = "这个设备仍连接，macOS 未能完成弹出。"
+    public static let ejectWriteFailureMessage = "写入或同步失败，无法确认数据已保存。"
+    public static let ejectUnconfirmedMessage = "无法确认驱动正常结束或数据已保存。"
+    public static let pendingRecoveryMessage = "上次写入结果未确认，需先进行只读核验。"
     static let diskutil = "/usr/sbin/diskutil"
     private static let partitionPattern = #"\Adisk[0-9]+(?:s[0-9]+)?\z"#
     private static let wholeDiskPattern = #"\Adisk[0-9]+\z"#
@@ -123,14 +128,30 @@ public enum Disks {
         let actual = try self.volume(volume.partition, known: [volume.fingerprint])
         guard actual.fingerprint == volume.fingerprint, actual.connection == volume.connection,
               actual.deviceConnection == volume.deviceConnection, actual.wholeDisk == volume.wholeDisk,
-              actual.testImageOwner == volume.testImageOwner else {
+              actual.testImageOwner == volume.testImageOwner,
+              actual.volumeUUID == nil || volume.volumeUUID == nil || actual.volumeUUID == volume.volumeUUID else {
             throw EZError("设备连接已变化。请重新确认目标盘。")
         }
         return actual
     }
 
+    static func directIOSectorSize(for volume: ExternalVolume) throws -> Int? {
+        let media = IOServiceGetMatchingService(kIOMainPortDefault,
+            IOBSDNameMatching(kIOMainPortDefault, 0, volume.partition))
+        guard media != IO_OBJECT_NULL else { throw EZError("分区已离线。") }
+        defer { IOObjectRelease(media) }
+        guard registryID(media) == volume.connection,
+              (property(media, "Size") as? NSNumber)?.uint64Value == volume.fingerprint.partitionBytes else {
+            throw EZError("设备连接已变化。请重新确认目标盘。")
+        }
+        guard let size = (property(media, "Preferred Block Size") as? NSNumber)?.intValue,
+              size == 512 || size == 4096 else { return nil }
+        return size
+    }
+
     public static func copyMount(for volume: ExternalVolume) throws -> MountedDisk {
         let actual = try confirm(volume)
+        try MountServiceClient.status(actual)
         guard actual.isWritable, let path = actual.mount?.path else { throw EZError("目标卷未以 macFUSE 读写挂载。") }
         let mount = try MountedDisk.at(path)
         guard mount.kind == "macfuse", !mount.readOnly, mount.path == path, mount.attached(to: actual.partition) else {
@@ -159,6 +180,49 @@ public enum Disks {
     }
 
     public static func eject(_ volume: ExternalVolume) throws {
+        // Only the native, user-owned preview fixture can bypass the service.
+        guard volume.testImageOwner == getuid(), try confirm(volume).hasConfirmedNativeReadOnlyMount else {
+            throw EZError(ejectUnconfirmedMessage)
+        }
+        try systemEject(volume)
+    }
+
+    public static func privilegedStatus(_ target: MountRequest, uid: uid_t) throws {
+        guard geteuid() == 0, uid != 0 else { throw EZError(ejectUnconfirmedMessage) }
+        // A disappeared disk can still have a failed in-memory session. There
+        // is no live disk whose identity can be checked in that case.
+        if !isDeviceConnected(target.deviceConnection) {
+            try DriverSessions.service.status(target.deviceConnection, uid: uid)
+            throw EZError("分区已离线。")
+        }
+        let actual = try verifiedTarget(target, uid: uid)
+        try DriverSessions.service.status(actual, uid: uid)
+    }
+
+    public static func privilegedEject(_ target: MountRequest, uid: uid_t) throws {
+        guard geteuid() == 0, uid != 0 else { throw EZError(ejectUnconfirmedMessage) }
+        let actual = try verifiedTarget(target, uid: uid)
+        try DriverSessions.service.eject(actual, uid: uid, mounts: {
+            try VolumeMount.snapshot(checking: actual.wholeDisk)
+        }, unmount: {
+            _ = try confirm(actual)
+            _ = try Tool.run(diskutil, ["unmountDisk", "/dev/\(actual.wholeDisk)"])
+        }, ejectDisk: {
+            try systemEject(actual)
+        })
+    }
+
+    private static func verifiedTarget(_ target: MountRequest, uid: uid_t) throws -> ExternalVolume {
+        let actual = try volume(target.partition, known: [target.fingerprint])
+        guard actual.connection == target.connection, actual.deviceConnection == target.deviceConnection,
+              actual.fingerprint == target.fingerprint,
+              actual.testImageOwner == nil || actual.testImageOwner == uid else {
+            throw EZError(ejectUnconfirmedMessage)
+        }
+        return actual
+    }
+
+    private static func systemEject(_ volume: ExternalVolume) throws {
         try eject(volume, confirm: confirm, run: { arguments in _ = try Tool.run(diskutil, arguments) },
                   mountedDevices: { Set(try VolumeMount.snapshot().keys) })
     }
@@ -227,7 +291,16 @@ public enum Disks {
                               partition: partition, wholeDisk: storage.wholeDisk, name: name,
                               mount: mount, fileSystemConfirmed: confirmed, transport: storage.transport,
                               testImageOwner: storage.testImageOwner,
-                              arbitrationMounted: description.map { $0[kDADiskDescriptionVolumePathKey as String] != nil })
+                              arbitrationMounted: description.map { $0[kDADiskDescriptionVolumePathKey as String] != nil },
+                              volumeUUID: observedUUID(description?[kDADiskDescriptionVolumeUUIDKey as String]))
+    }
+
+    private static func observedUUID(_ value: Any?) -> UUID? {
+        guard let value else { return nil }
+        let object = value as CFTypeRef
+        guard CFGetTypeID(object) == CFUUIDGetTypeID() else { return nil }
+        let uuid = object as! CFUUID
+        return (CFUUIDCreateString(nil, uuid) as String?).flatMap(UUID.init(uuidString:))
     }
 
     private struct StorageIdentity {

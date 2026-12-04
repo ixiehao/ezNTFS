@@ -175,14 +175,14 @@ extension IdentityTests {
     @Test func acceptsTheMatchingRawDeviceWithoutRelaxingImageVerification() {
         let raw = MountedDisk(source: "/dev/rdisk4s1", path: "/Volumes/Fixture",
                               kind: "macfuse", readOnly: false, device: 1)
-        #expect(Mounting.matchesWritableMount(raw, source: "/dev/disk4s1", path: raw.path, partition: "disk4s1"))
-        #expect(!Mounting.matchesWritableMount(raw, source: "/dev/disk4s2", path: raw.path, partition: "disk4s2"))
-        #expect(!Mounting.matchesWritableMount(raw, source: raw.source, path: "/Volumes/Other", partition: "disk4s1"))
+        #expect(Mounting.matchesDriverMount(raw, source: "/dev/disk4s1", path: raw.path, partition: "disk4s1"))
+        #expect(!Mounting.matchesDriverMount(raw, source: "/dev/disk4s2", path: raw.path, partition: "disk4s2"))
+        #expect(!Mounting.matchesDriverMount(raw, source: raw.source, path: "/Volumes/Other", partition: "disk4s1"))
         let image = MountedDisk(source: "/private/tmp/fixture.img", path: "/Volumes/Fixture",
                                 kind: "macfuse", readOnly: false, device: 2)
-        #expect(Mounting.matchesWritableMount(image, source: image.source, path: image.path, partition: nil))
-        #expect(!Mounting.matchesWritableMount(image, source: "/private/tmp/other.img", path: image.path, partition: nil))
+        #expect(Mounting.matchesDriverMount(image, source: image.source, path: image.path, partition: nil))
+        #expect(!Mounting.matchesDriverMount(image, source: "/private/tmp/other.img", path: image.path, partition: nil))
         let readOnly = MountedDisk(source: raw.source, path: raw.path, kind: "macfuse", readOnly: true, device: 1)
-        #expect(!Mounting.matchesWritableMount(readOnly, source: "/dev/disk4s1", path: raw.path, partition: "disk4s1"))
+        #expect(Mounting.matchesDriverMount(readOnly, source: "/dev/disk4s1", path: raw.path, partition: "disk4s1"))
     }
 }

@@ -76,12 +76,12 @@ public enum Dependencies {
             return (SystemDriver.fuseBundle.path, version)
         }
         let driver = status(at: SystemDriver.driverReceipt) {
-            let installed = try SystemDriver.inspectDriver()
+            let installed = try SystemDriver.inspectDriver(requireStatus: true)
             let output = try Tool.run(installed.path, ["--version"], queryTimeout: 5, includeStandardError: true)
             guard String(decoding: output, as: UTF8.self).contains("ntfs-3g \(installed.version)") else {
                 throw EZError("NTFS-3G 版本检查未通过，请重新安装读写组件。")
             }
-            return installed
+            return (path: installed.path, version: installed.version)
         }
         let service = inspectService(fromSetup: fromSetup)
         return DependencyReport(macFUSE: fuse, ntfs3g: driver, service: service)

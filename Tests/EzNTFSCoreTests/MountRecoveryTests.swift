@@ -111,6 +111,25 @@ struct MountRecoveryTests {
         }
     }
 
+    @Test func retainsConfirmedDriverReadOnlyMountAndReportsStartupDetails() throws {
+        var observations = [volume(mount: native, arbitration: true), volume()]
+        let fallback = Mounting.DriverReadOnlyFallback(diagnostic: "Metadata kept in Windows cache, refused to mount.")
+        do {
+            try Mounting.mountAfterRelease(partition: partition,
+                                          confirm: { observations.removeFirst() },
+                                          unmount: {}, restore: { Issue.record("Unexpected restore") },
+                                          wait: { _ in Issue.record("Unexpected wait") },
+                                          start: { throw fallback })
+            Issue.record("Driver read-only fallback was reported as a read-write mount")
+        } catch {
+            let parts = Mounting.failureParts(error.localizedDescription)
+            #expect(parts.cause.hasPrefix(Mounting.driverReadOnlyMessage))
+            #expect(parts.cause.contains(fallback.diagnostic))
+            #expect(parts.recovery == .driverReadOnly)
+        }
+        #expect(observations.isEmpty)
+    }
+
     @Test func disconnectDuringReadOnlyRecoveryStopsWaiting() throws {
         var unmounted = false
         var restores = 0

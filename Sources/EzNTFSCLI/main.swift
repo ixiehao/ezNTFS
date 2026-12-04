@@ -38,14 +38,16 @@ enum CLI {
             try MountServiceClient.mount(Disks.volume(args[1], known: RememberedDisks.load(preferences)))
             print("macFUSE 已确认读写挂载。")
         case "eject" where args.count == 2:
-            try Disks.eject(Disks.volume(args[1], known: RememberedDisks.load(preferences)))
+            try MountServiceClient.eject(Disks.volume(args[1], known: RememberedDisks.load(preferences)))
             print("系统已安全弹出。")
         case "copy" where args.count >= 4:
             let volume = try Disks.volume(args[1], known: RememberedDisks.load(preferences))
             let current = try Disks.copyMount(for: volume)
             let target = URL(fileURLWithPath: args[2], isDirectory: true)
             let sources = args.dropFirst(3).map { URL(fileURLWithPath: $0).standardizedFileURL }
-            report(try VerifiedCopy.run(sources: sources, directory: target, expectedMount: current))
+            report(try VerifiedCopy.run(sources: sources, directory: target, expectedMount: current,
+                                        validateBeforePublish: { try MountServiceClient.status(volume) },
+                                        progress: { _ in }))
         case "verify-image" where args.count == 2:
             try verifyImage(URL(fileURLWithPath: args[1]))
         case "verify-image" where args.count == 4 && args[2] == "--driver":

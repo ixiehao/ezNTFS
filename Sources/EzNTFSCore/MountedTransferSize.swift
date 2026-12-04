@@ -5,13 +5,22 @@ import Foundation
 // A macFUSE statfs recommendation need not equal its negotiated iosize.
 // Remember successful mounts by boot and filesystem identity, never by label alone.
 enum MountedTransferSize {
+    struct Settings {
+        let size: TransferSize
+        let batchAllocation: Bool
+    }
+
     private final class State: @unchecked Sendable {
         let lock = NSLock()
-        var sizes: [String: TransferSize] = [:]
+        var mounts: [String: Settings] = [:]
     }
     private static let state = State()
-    private static var defaults: UserDefaults? { UserDefaults(suiteName: "local.ezntfs.app") }
-    private static let boot: String? = {
+    private static var defaults: UserDefaults? {
+        let domain = "local.ezntfs.app"
+        if Bundle.main.bundleIdentifier == domain { return .standard }
+        return UserDefaults(suiteName: domain)
+    }
+    static let boot: String? = {
         var bytes = [CChar](repeating: 0, count: 128)
         var count = bytes.count
         guard sysctlbyname("kern.bootsessionuuid", &bytes, &count, nil, 0) == 0 else { return nil }
@@ -24,17 +33,25 @@ enum MountedTransferSize {
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func size(for fs: statfs) -> TransferSize {
+    static func settings(for fs: statfs) -> Settings {
         state.lock.withLock {
             let key = key(fs)
-            if let size = state.sizes[key] { return size }
-            if boot != nil, let raw = defaults?.dictionary(forKey: "mountedTransferSizes")?[key] as? Int,
-               let size = TransferSize(rawValue: raw) { return size }
-            return .standard
+            if let settings = state.mounts[key] { return settings }
+            if boot != nil {
+                if let saved = defaults?.dictionary(forKey: "mountedIOSettings")?[key] as? [String: Any],
+                   let raw = saved["transferSize"] as? Int, let size = TransferSize(rawValue: raw) {
+                    return Settings(size: size, batchAllocation: saved["batchAllocation"] as? Bool == true)
+                }
+                if let raw = defaults?.dictionary(forKey: "mountedTransferSizes")?[key] as? Int,
+                   let size = TransferSize(rawValue: raw) {
+                    return Settings(size: size, batchAllocation: false)
+                }
+            }
+            return Settings(size: .standard, batchAllocation: false)
         }
     }
 
-    static func record(_ size: TransferSize, at mount: MountedDisk, persist: Bool) throws {
+    static func record(_ size: TransferSize, batchAllocation: Bool = false, at mount: MountedDisk, persist: Bool) throws {
         var fs = statfs()
         guard statfs(mount.path, &fs) == 0,
               fileSystemString(fs.f_mntfromname) == mount.source,
@@ -43,12 +60,12 @@ enum MountedTransferSize {
         }
         state.lock.withLock {
             let key = key(fs)
-            state.sizes[key] = size
+            state.mounts[key] = Settings(size: size, batchAllocation: batchAllocation)
             if persist, boot != nil {
-                var saved = defaults?.dictionary(forKey: "mountedTransferSizes") ?? [:]
+                var saved = defaults?.dictionary(forKey: "mountedIOSettings") ?? [:]
                 if saved.count >= 64 { saved.removeAll() }
-                saved[key] = size.rawValue
-                defaults?.set(saved, forKey: "mountedTransferSizes")
+                saved[key] = ["transferSize": size.rawValue, "batchAllocation": batchAllocation]
+                defaults?.set(saved, forKey: "mountedIOSettings")
             }
         }
     }

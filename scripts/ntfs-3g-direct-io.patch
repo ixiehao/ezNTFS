@@ -1,0 +1,163 @@
+--- a/libntfs-3g/unix_io.c
++++ b/libntfs-3g/unix_io.c
+@@ -504,3 +504,7 @@
+ 	.stat		= ntfs_device_unix_io_stat,
+ 	.ioctl		= ntfs_device_unix_io_ioctl,
+ };
++
++#if defined(__APPLE__)
++#include "ezntfs-direct-io/raw.inc"
++#endif
+--- a/include/ntfs-3g/device_io.h
++++ b/include/ntfs-3g/device_io.h
+@@ -78,9 +78,15 @@
+ 
+ 
+ /* Forward declaration. */
++struct ntfs_device;
+ struct ntfs_device_operations;
+ 
+ extern struct ntfs_device_operations ntfs_device_default_io_ops;
++#if defined(__APPLE__)
++extern struct ntfs_device_operations *ezntfs_mount_device_ops(void);
++extern int ezntfs_io_begin(struct ntfs_device *dev);
++extern int ezntfs_io_result(struct ntfs_device *dev, int result);
++#endif
+ 
+ #endif /* NO_NTFS_DEVICE_DEFAULT_IO_OPS */
+ 
+--- a/libntfs-3g/volume.c
++++ b/libntfs-3g/volume.c
+@@ -1419,7 +1419,11 @@
+ 	ntfs_volume *vol;
+ 
+ 	/* Allocate an ntfs_device structure. */
++#if defined(__APPLE__)
++	dev = ntfs_device_alloc(name, 0, ezntfs_mount_device_ops(), NULL);
++#else
+ 	dev = ntfs_device_alloc(name, 0, &ntfs_device_default_io_ops, NULL);
++#endif
+ 	if (!dev)
+ 		return NULL;
+ 	/* Call ntfs_device_mount() to do the actual mount. */
+--- a/src/ntfs-3g.c
++++ b/src/ntfs-3g.c
+@@ -1421,7 +1421,14 @@
+ 		res = -errno;
+ 	return res;
+ }
++
++#endif
+ 
++#if defined(__APPLE__)
++#include "device_io.h"
++#else
++static inline int ezntfs_io_begin(struct ntfs_device *dev __attribute__((unused))) { return 0; }
++static inline int ezntfs_io_result(struct ntfs_device *dev __attribute__((unused)), int result) { return result; }
+ #endif
+ 
+ static int ntfs_fuse_readdir(const char *path, void *buf,
+@@ -1433,6 +1440,9 @@
+ 	s64 pos = 0;
+ 	int err = 0;
+ 
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
++
+ 	fill_ctx.filler = filler;
+ 	fill_ctx.buf = buf;
+ 	ni = ntfs_pathname_to_inode(ctx->vol, NULL, path);
+@@ -1457,7 +1467,7 @@
+ 	ntfs_fuse_update_times(ni, NTFS_UPDATE_ATIME);
+ 	if (ntfs_inode_close(ni))
+ 		set_fuse_error(&err);
+-	return err;
++	return ezntfs_io_result(ctx->vol->dev, err);
+ }
+ 
+ static int ntfs_fuse_open(const char *org_path,
+@@ -1564,8 +1574,10 @@
+ 	s64 total = 0;
+ 	s64 max_read;
+ 
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
+ 	if (!size)
+-		return 0;
++		return ezntfs_io_result(ctx->vol->dev, 0);
+ 
+ 	stream_name_len = ntfs_fuse_parse_path(org_path, &path, &stream_name);
+ 	if (stream_name_len < 0)
+@@ -1641,7 +1653,7 @@
+ 	free(path);
+ 	if (stream_name_len)
+ 		free(stream_name);
+-	return res;
++	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+ 
+ /* ezNTFS changes, 2026-12-03. GPL-2.0-or-later as above. */
+@@ -1659,6 +1671,9 @@
+ 	int stream_name_len, res, total = 0;
+ 	size_t requested = size;
+ 
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
++
+ 	stream_name_len = ntfs_fuse_parse_path(org_path, &path, &stream_name);
+ 	if (stream_name_len < 0) {
+ 		res = stream_name_len;
+@@ -1723,7 +1738,7 @@
+ 		free(stream_name);
+ out:	
+ 	if (res < 0 || (size_t)res != requested) ezntfs_error();
+-	return res;
++	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+ 
+ static int ntfs_fuse_release(const char *org_path,
+@@ -1802,7 +1817,7 @@
+ 		free(stream_name);
+ out:	
+ 	if (res) ezntfs_error();
+-	return res;
++	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+ 
+ /* ezNTFS private copy staging. GPL-2.0-or-later.
+@@ -1881,6 +1896,8 @@
+ 	struct SECURITY_CONTEXT security;
+ #endif
+ 
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
+ 	stream_name_len = ntfs_fuse_parse_path(org_path, &path, &stream_name);
+ 	if (stream_name_len < 0)
+ 		return stream_name_len;
+@@ -1969,7 +1986,7 @@
+ 		free(stream_name);
+ 	if (staged_growth && res && res != -ENOSPC)
+ 		ezntfs_error();
+-	return res;
++	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+ 
+ static int ntfs_fuse_truncate(const char *org_path, off_t size)
+@@ -2981,13 +2998,16 @@
+ {
+ 	int ret;
+ 
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
++
+ 		/* sync the full device */
+ 	ret = ntfs_device_sync(ctx->vol->dev);
+ 	if (ret) {
+ 		ezntfs_error();
+ 		ret = errno ? -errno : -EIO;
+ 	}
+-	return (ret);
++	return ezntfs_io_result(ctx->vol->dev, ret);
+ }
+ 
+ #if defined(FUSE_INTERNAL) || (FUSE_VERSION >= 28)

@@ -28,11 +28,16 @@ trap 'rm -rf -- "$work"' EXIT
 # Build the NTFS code into the driver and omit gettext from its runtime dependencies.
 original_script="${0:A}"
 cd "$work/ntfs-3g-$version"
+/usr/bin/patch --fuzz=0 -p1 < "${original_script:h}/ntfs-3g-status.patch"
+/usr/bin/patch --fuzz=0 -p1 < "${original_script:h}/ntfs-3g-batch-allocation.patch"
+/usr/bin/patch --fuzz=0 -p1 < "${original_script:h}/ntfs-3g-direct-io.patch"
+/bin/cp -R -- "${original_script:h}/direct-io" libntfs-3g/ezntfs-direct-io
 export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
 # Autoconf may find Homebrew's libintl.h even with NLS disabled.
 CC=/usr/bin/clang \
 ac_cv_header_libintl_h=no \
-CFLAGS="-arch $cpu -g -O2" LDFLAGS="-arch $cpu -Wl,-headerpad_max_install_names" \
+CFLAGS="-arch $cpu -g -O2 -UEZNTFS_IMAGE_FAULTS" \
+LDFLAGS="-arch $cpu -Wl,-headerpad_max_install_names -framework IOKit -framework CoreFoundation" \
 FUSE_CFLAGS="-I/usr/local/include/fuse -D_FILE_OFFSET_BITS=64" \
 FUSE_LIBS="$fuse_lib" \
 ./configure --with-fuse=external --enable-static --disable-shared --disable-nls --disable-plugins
@@ -65,7 +70,8 @@ fi
 /usr/bin/codesign --force --sign "$identity" "${sign_options[@]}" --identifier local.ezntfs.ntfs3g "$output/bin/ntfs-3g"
 /usr/bin/codesign --verify --strict "$output/bin/ntfs-3g"
 /usr/bin/install -m 644 "$archive" "$output/source/ntfs-3g-$version.tgz"
-/usr/bin/install -m 644 COPYING COPYING.LIB "$original_script" "${original_script:h}/"{NTFS3G.entitlements,build-target.zsh} "$output/source"
+/usr/bin/install -m 644 COPYING COPYING.LIB "$original_script" "${original_script:h}/"{NTFS3G.entitlements,build-target.zsh,ntfs-3g-status.patch,ntfs-3g-batch-allocation.patch,ntfs-3g-direct-io.patch} "$output/source"
+/bin/cp -R -- "${original_script:h}/direct-io" "$output/source/direct-io"
 /usr/bin/python3 - "$output" "$version" "$fuse_version" "$cpu" <<'PY'
 import hashlib
 import plistlib
@@ -76,6 +82,10 @@ from pathlib import Path
 output, version, fuse, architecture = sys.argv[1:]
 root = Path(output)
 driver = root / "bin/ntfs-3g"
+image = driver.read_bytes()
+if (b"EZNTFS/1 READY" not in image or b"ezNTFS direct I/O active" not in image
+        or any(name in image for name in (b"fail-write", b"fail-sync", b"fail-close"))):
+    raise SystemExit("Expected the NTFS-3G direct I/O and status build without fault injection")
 lib = root / "lib/libfuse.2.dylib"
 fuse_path = "@loader_path/../lib/libfuse.2.dylib"
 fuse_framework = "/Library/Filesystems/macfuse.fs/Contents/Frameworks/MFMount.framework/Versions/A/MFMount"
@@ -93,6 +103,7 @@ files = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdiges
          for path in (driver, lib)}
 with (root / "candidate.plist").open("wb") as stream:
     plistlib.dump({"build": f"{version}-{files['bin/ntfs-3g'][:12]}", "version": version,
-                   "macFUSEVersion": fuse, "files": files}, stream)
+                   "macFUSEVersion": fuse, "files": files, "statusProtocol": 1,
+                   "batchAllocationProtocol": 1, "directIOProtocol": 1}, stream)
 PY
 "$output/bin/ntfs-3g" --version

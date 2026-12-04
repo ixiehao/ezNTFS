@@ -10,6 +10,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
     private var window: NSWindow!
     private var statusItem: NSStatusItem?
     private var languageObserver: AnyCancellable?
+    private var warningObserver: AnyCancellable?
     private let settingsItem = NSToolbarItem.Identifier("ezNTFS.settings")
     private let settingsPopover = NSPopover()
     private let updates = AppUpdates()
@@ -48,14 +49,19 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             window.toolbar = toolbar
             window.toolbarStyle = .unifiedCompact
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            if let image = IconTemplate.image(named: "menu-drive-mark")?.copy() as? NSImage {
-                image.size = NSSize(width: 19, height: 15)
-                image.isTemplate = true
-                item.button?.image = image
-            } else {
-                item.button?.title = "NTFS"
+            warningObserver = model.$driverWarnings.map { !$0.isEmpty }.removeDuplicates().sink { [weak self] warning in
+                let name = warning ? TablerIcon.error.rawValue : "menu-drive-mark"
+                if let image = IconTemplate.image(named: name)?.copy() as? NSImage {
+                    image.size = NSSize(width: warning ? 15 : 19, height: 15)
+                    image.isTemplate = true
+                    item.button?.image = image
+                    item.button?.title = ""
+                } else {
+                    item.button?.image = nil
+                    item.button?.title = warning ? "NTFS !" : "NTFS"
+                }
+                item.button?.setAccessibilityLabel(warning ? self?.language.text("disk.attention") : "ezNTFS")
             }
-            item.button?.setAccessibilityLabel("ezNTFS")
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
@@ -119,6 +125,9 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         menu.addItem(item(language.text("menu.open"), #selector(showWorkspace)))
+        if let warning = model.driverWarnings.first {
+            menu.addItem(item(language.text(warning.titleKey), #selector(showWorkspace)))
+        }
         menu.addItem(.separator())
         if model.disks.isEmpty {
             menu.addItem(NSMenuItem(title: language.text("menu.noVolumes"), action: nil, keyEquivalent: ""))
@@ -129,7 +138,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             actions.autoenablesItems = false
             let mount = item(language.text("disk.mount"), #selector(mountDisk(_:)))
             mount.representedObject = NSNumber(value: disk.id)
-            mount.isEnabled = disk.canMountReadWrite && model.activity == nil
+            mount.isEnabled = disk.canMountReadWrite && !model.isPaused(disk) && model.activity == nil
             actions.addItem(mount)
             let eject = item(language.text("disk.eject"), #selector(ejectDisk(_:)))
             eject.representedObject = NSNumber(value: disk.id)

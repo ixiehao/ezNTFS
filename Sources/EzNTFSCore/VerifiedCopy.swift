@@ -43,6 +43,7 @@ public struct CopyReceipt: Sendable {
 }
 
 public enum VerifiedCopy {
+    private static let allocationBatch: Int64 = 64 * 1_048_576
 
     private struct Entry {
         let source: URL
@@ -53,6 +54,13 @@ public enum VerifiedCopy {
 
     public static func run(sources: [URL], directory: URL, expectedMount: MountedDisk,
                            progress: @Sendable (CopyProgress) -> Void = { _ in }) throws -> CopyReceipt {
+        try run(sources: sources, directory: directory, expectedMount: expectedMount,
+                validateBeforePublish: {}, progress: progress)
+    }
+
+    public static func run(sources: [URL], directory: URL, expectedMount: MountedDisk,
+                           validateBeforePublish: @Sendable () throws -> Void,
+                           progress: @Sendable (CopyProgress) -> Void) throws -> CopyReceipt {
         guard !sources.isEmpty else { throw EZError("请选择要复制的文件或文件夹。") }
         guard !expectedMount.readOnly, expectedMount.kind == "macfuse",
               try MountedDisk.at(expectedMount.path) == expectedMount else {
@@ -117,7 +125,8 @@ public enum VerifiedCopy {
                 continue
             }
             let filesCompleted = copied.count
-            let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer, chunkSize: chunkSize) { done in
+            let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer,
+                                                  chunkSize: chunkSize, batchAllocation: expectedMount.batchAllocation) { done in
                 progress(CopyProgress(name: entry.source.lastPathComponent, stage: .copying,
                                       filesCompleted: filesCompleted, fileCount: count, bytesDone: done,
                                       fileBytes: entry.attributes.st_size))
@@ -173,15 +182,19 @@ public enum VerifiedCopy {
         }
         let date = Date.now.formatted(.iso8601.year().month().day().dateSeparator(.dash))
         let published = "ezNTFS \(date) \(token.prefix(8))"
-        try Task.checkCancellation()
-        let destination = try publish(staging, as: published, parentFD: parentFD, target: target)
+        let destination = try publish(staging, as: published, parentFD: parentFD, target: target) {
+            try validateBeforePublish()
+            try Task.checkCancellation()
+        }
         committed = true
         return CopyReceipt(destination: destination, files: count, bytes: bytes,
                            writeSeconds: writeSeconds, verificationSeconds: verifySeconds)
     }
 
-    private static func publish(_ staging: String, as name: String, parentFD: Int32, target: URL) throws -> URL {
+    private static func publish(_ staging: String, as name: String, parentFD: Int32, target: URL,
+                                validate: () throws -> Void) throws -> URL {
         let folder = target.appendingPathComponent(name, isDirectory: true)
+        try validate()
         if renameatx_np(parentFD, staging, parentFD, name, UInt32(RENAME_EXCL)) == 0 { return folder }
         let error = errno
         guard error == ENOSYS || error == ENOTSUP else {
@@ -197,8 +210,11 @@ public enum VerifiedCopy {
         defer { _ = close(resultFD) }
         let child = "已校验文件"
         var existing = stat()
-        guard fstatat(resultFD, child, &existing, AT_SYMLINK_NOFOLLOW) != 0 && errno == ENOENT,
-              renameat(parentFD, staging, resultFD, child) == 0 else { throw posixError("移入已校验副本") }
+        guard fstatat(resultFD, child, &existing, AT_SYMLINK_NOFOLLOW) != 0 && errno == ENOENT else {
+            throw posixError("移入已校验副本")
+        }
+        try validate()
+        guard renameat(parentFD, staging, resultFD, child) == 0 else { throw posixError("移入已校验副本") }
         published = true
         return folder.appendingPathComponent(child, isDirectory: true)
     }
@@ -341,7 +357,7 @@ public enum VerifiedCopy {
         try copyExtendedAttributes(input, to: output)
         var timestamps = [entry.attributes.st_atimespec, entry.attributes.st_mtimespec]
         guard futimens(output, &timestamps) == 0 else { throw posixError("保留文件夹日期") }
-        guard fsync(output) == 0 else { throw posixError("同步副本文件夹") }
+        guard fsync(output) == 0 else { throw destinationFailure("同步副本文件夹") }
     }
 
     private static func copyExtendedAttributes(_ input: Int32, to output: Int32) throws {
@@ -351,8 +367,14 @@ public enum VerifiedCopy {
         }
     }
 
+    private static func destinationFailure(_ operation: String) -> EZError {
+        let detail = posixError(operation)
+        return EZError(Disks.ejectWriteFailureMessage + "\n" + detail.message)
+    }
+
     private static func writeFile(
-        _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int, report: (Int64) -> Void
+        _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int,
+        batchAllocation: Bool, report: (Int64) -> Void
     ) throws -> (SHA256.Digest, Double) {
         let input = open(entry.source.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard input >= 0 else { throw posixError("打开源文件") }
@@ -364,19 +386,19 @@ public enum VerifiedCopy {
         let hash: SHA256.Digest
         do {
             hash = try readAndHash(input, output: output, expectedBytes: entry.attributes.st_size,
-                                   buffer: buffer, chunkSize: chunkSize, report: report)
+                                   buffer: buffer, chunkSize: chunkSize, batchAllocation: batchAllocation, report: report)
             try Task.checkCancellation()
             guard sameFile(input, as: entry.attributes) else { throw EZError("源文件在复制期间有改动。") }
             var timestamps = [entry.attributes.st_atimespec, entry.attributes.st_mtimespec]
             guard futimens(output, &timestamps) == 0 else { throw posixError("保留文件日期") }
             try copyExtendedAttributes(input, to: output)
             guard sameFile(input, as: entry.attributes) else { throw EZError("源文件在复制期间有改动。") }
-            guard fsync(output) == 0 else { throw posixError("同步副本") }
+            guard fsync(output) == 0 else { throw destinationFailure("同步副本") }
         } catch {
-            _ = close(output)
+            guard close(output) == 0 else { throw destinationFailure("关闭副本") }
             throw error
         }
-        guard close(output) == 0 else { throw posixError("关闭副本") }
+        guard close(output) == 0 else { throw destinationFailure("关闭副本") }
         return (hash, ProcessInfo.processInfo.systemUptime - start)
     }
 
@@ -417,14 +439,20 @@ public enum VerifiedCopy {
     }
 
     private static func readAndHash(_ input: Int32, output: Int32?, expectedBytes: Int64,
-                                    buffer: UnsafeMutableRawPointer, chunkSize: Int, report: (Int64) -> Void) throws -> SHA256.Digest {
+                                    buffer: UnsafeMutableRawPointer, chunkSize: Int, batchAllocation: Bool = false,
+                                    report: (Int64) -> Void) throws -> SHA256.Digest {
         var digest = SHA256()
         var bytes: Int64 = 0
+        var reservedThrough = batchAllocation && output != nil && expectedBytes >= allocationBatch ? 0 : expectedBytes
         var lastReport = ProcessInfo.processInfo.systemUptime
         report(0)
         while bytes < expectedBytes {
             try Task.checkCancellation()
-            let requested = Int(min(Int64(chunkSize), expectedBytes - bytes))
+            if let output, bytes == reservedThrough {
+                reservedThrough += min(allocationBatch, expectedBytes - reservedThrough)
+                guard ftruncate(output, reservedThrough) == 0 else { throw destinationFailure("预分配副本空间") }
+            }
+            let requested = Int(min(Int64(chunkSize), reservedThrough - bytes))
             let count = read(input, buffer, requested)
             if count < 0 {
                 if errno == EINTR { continue }
@@ -438,8 +466,8 @@ public enum VerifiedCopy {
                     try Task.checkCancellation()
                     let written = write(output, buffer + consumed, count - consumed)
                     if written < 0 && errno == EINTR { continue }
-                    guard written >= 0 else { throw posixError("写入临时副本") }
-                    guard written > 0 else { throw EZError("写入临时副本时没有进展。") }
+                    guard written >= 0 else { throw destinationFailure("写入临时副本") }
+                    guard written > 0 else { throw EZError(Disks.ejectWriteFailureMessage) }
                     consumed += written
                 }
             }

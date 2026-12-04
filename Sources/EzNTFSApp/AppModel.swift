@@ -23,7 +23,8 @@ final class AppModel: ObservableObject {
     private static let mountNotReadyMessage: InterfaceMessage = "health.mountNotReady"
     enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage }
     enum Preview: String {
-        case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery
+        case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery, writeFailure
+        case pendingRecovery
     }
     enum LoginStatus { case notRegistered, enabled, requiresApproval }
 
@@ -80,6 +81,26 @@ final class AppModel: ObservableObject {
     private var refreshInProgress = false
     private var displayingScanError = false
     private var ejectNoticeDevice: UInt64?
+    struct DriverWarning: Equatable {
+        enum Scope: Hashable {
+            case device(UInt64)
+            case volume(UInt64)
+        }
+
+        let device: UInt64
+        let scope: Scope
+        let message: InterfaceMessage
+        let detail: String
+        var writeFailed: Bool { message.key == "error.ejectWrite" }
+        var needsVerification: Bool { message.key == "error.pendingRecovery" }
+        var titleKey: String { needsVerification ? "disk.recoveryPending" : "disk.attention" }
+    }
+    // Stay visible across scans, disconnects, and actions on other disks.
+    @Published private(set) var driverWarnings: [DriverWarning] = []
+    @Published private var pausedTargets: [DriverWarning.Scope: DriverWarning] = [:]
+    private var driverObserver: AnyCancellable?
+    private var checkingDriver = false
+    private var pendingChecks: [UInt64: ExternalVolume] = [:]
     private var diskEvents: DiskEvents?
     private var nigateExitObserver: AnyCancellable?
     private var activationObserver: AnyCancellable?
@@ -221,6 +242,7 @@ final class AppModel: ObservableObject {
 
         let path = "/Volumes/ezNTFS Preview"
         let readOnly = preview == .readOnly || preview == .permissionDenied || preview == .mountRecovery
+            || preview == .pendingRecovery
         let mount = VolumeMount(path: path, kind: readOnly ? "ntfs" : "macfuse",
                                 readOnly: readOnly, availableCapacity: 497_320_000_000)
         disks = [ExternalVolume(connection: 1, deviceConnection: 2, fingerprint: identity, partition: "disk4s1",
@@ -243,6 +265,12 @@ final class AppModel: ObservableObject {
             disks.append(ExternalVolume(connection: 5, deviceConnection: 6, fingerprint: third, partition: "disk6s2",
                                         wholeDisk: "disk6", name: "Seagate Backup Plus Drive", mount: native, fileSystemConfirmed: true))
         }
+        if preview == .writeFailure {
+            warnDriver(disks[0], detail: Disks.ejectWriteFailureMessage)
+        }
+        if preview == .pendingRecovery {
+            warnDriver(disks[0], detail: Disks.pendingRecoveryMessage)
+        }
         if preview == .ready {
             receiptVolume = 1
             receipt = CopyReceipt(destination: URL(fileURLWithPath: path + "/Example Copy"),
@@ -264,10 +292,10 @@ final class AppModel: ObservableObject {
     }
 
     var selected: ExternalVolume? { disks.first { $0.id == selection } }
-    var waitingToDisconnect: Bool { disks.isEmpty && !ejectedDevices.isEmpty }
+    var waitingToDisconnect: Bool { disks.isEmpty && driverWarnings.isEmpty && pausedTargets.isEmpty && !ejectedDevices.isEmpty }
 
     var visibleReceipt: CopyReceipt? {
-        guard let selected, selected.connection == receiptVolume, let receipt, let mount = selected.mount,
+        guard let selected, !isPaused(selected), selected.connection == receiptVolume, let receipt, let mount = selected.mount,
               receipt.destination.path.hasPrefix(mount.path + "/") else { return nil }
         return receipt
     }
@@ -296,6 +324,17 @@ final class AppModel: ObservableObject {
                 }
         }
         observeDependencyReturn()
+        // Untrusted notification. Ignore its payload; query only the signed
+        // service for identities we already know. Never trigger a disk scan.
+        driverObserver = DistributedNotificationCenter.default()
+            .publisher(for: Notification.Name("local.ezntfs.driverAttention"))
+            .throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.checkDriverStatus(self.disks.filter { $0.mount?.kind == "macfuse" })
+                }
+            }
         diskEvents = DiskEvents(onChange: { [weak self] in self?.scheduleRefresh() },
                                 onSleep: { [weak self] in self?.prepareForSleep() },
                                 onWake: { [weak self] in self?.refreshAfterWake() })
@@ -370,26 +409,32 @@ final class AppModel: ObservableObject {
 
         switch result {
         case let .success(inventory):
+            // Probe once on arrival and on driver events. Previous macFUSE
+            // volumes also need a status check when their device disappears.
+            let knownConnections = Set(disks.map(\.connection))
+            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" }
+                + inventory.filter { !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse" })
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
             if let failedMountID {
                 if let target = inventory.first(where: { $0.id == failedMountID }) {
-                    if target.isWritable {
-                        setMessage(InterfaceMessage("notice.mounted", arguments: [target.name]))
-                    } else if mountRecovery == .readOnly,
-                              target.mount?.kind != "ntfs" || target.mount?.readOnly != true {
-                        mountRecovery = nil
+                    if !target.isWritable, let recovery = mountRecovery, recovery != .unconfirmed {
+                        let kind = recovery == .driverReadOnly ? "macfuse" : "ntfs"
+                        if target.mount?.kind != kind || target.mount?.readOnly != true {
+                            mountRecovery = nil
+                        }
                     }
                 } else {
                     setMessage(nil)
                 }
             }
-            if autoMount, let target = Disks.automaticCandidates(disks, policy: automaticMountPolicy,
+            if autoMount, let target = Disks.automaticCandidates(disks.filter { !isPaused($0) }, policy: automaticMountPolicy,
                                                                 attempted: sessionAttempts).first {
                 startMount(target)
             }
         case let .failure(error):
+            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" })
             disks = []
             selection = nil
             if !displayingScanError || diagnostic != error.localizedDescription {
@@ -760,6 +805,7 @@ final class AppModel: ObservableObject {
 
     private func startMount(_ target: ExternalVolume, userInitiated: Bool = false) {
         guard !preview, activity == nil, !preparingDependency, awaitingDependency == nil, target.canMountReadWrite else { return }
+        guard !isPaused(target) else { return }
         guard let report = dependencyReport else {
             if userInitiated { setMessage(Self.checkingMountMessage) }
             return
@@ -790,13 +836,83 @@ final class AppModel: ObservableObject {
                 setMessage(InterfaceMessage("notice.mounted", arguments: [target.name]))
             } catch {
                 logger.error("Read-write mount failed: \(error.localizedDescription, privacy: .public)")
-                showMountFailure(error.localizedDescription)
-                failedMountID = target.id
+                if driverIssueKey(error.localizedDescription) != nil {
+                    warnDriver(target, detail: error.localizedDescription)
+                } else {
+                    showMountFailure(error.localizedDescription)
+                    failedMountID = target.id
+                }
             }
             activityVolume = nil
             activity = nil
             await refresh()
         }
+    }
+
+    func isPaused(_ volume: ExternalVolume) -> Bool {
+        pausedTargets[.device(volume.deviceConnection)] != nil || needsRecoveryVerification(volume)
+    }
+
+    func needsRecoveryVerification(_ volume: ExternalVolume) -> Bool {
+        pausedTargets[.volume(volume.connection)]?.needsVerification == true
+    }
+
+    private func driverIssueKey(_ detail: String) -> String? {
+        if detail.hasPrefix(Disks.ejectWriteFailureMessage) { return "error.ejectWrite" }
+        if detail.hasPrefix(Disks.ejectUnconfirmedMessage) { return "error.ejectUnconfirmed" }
+        if detail.hasPrefix(Disks.pendingRecoveryMessage) { return "error.pendingRecovery" }
+        return nil
+    }
+
+    private func checkDriverStatus(_ volumes: [ExternalVolume]) {
+        for volume in volumes where !ejectedDevices.contains(volume.deviceConnection) {
+            pendingChecks[volume.connection] = volume
+        }
+        guard !checkingDriver, !pendingChecks.isEmpty, !sleeping else { return }
+        checkingDriver = true
+        Task {
+            defer { checkingDriver = false }
+            while !sleeping, let (_, disk) = pendingChecks.popFirst() {
+                do {
+                    try await Task.detached(priority: .utility) { try MountServiceClient.status(disk) }.value
+                    if !sleeping, activity == nil, disk.isWritable, failedMountID == disk.id,
+                       let current = disks.first(where: { $0.id == disk.id }),
+                       current.isWritable, !isPaused(current) {
+                        setMessage(InterfaceMessage("notice.mounted", arguments: [current.name]))
+                    }
+                } catch {
+                    let detail = error.localizedDescription
+                    guard !ejectedDevices.contains(disk.deviceConnection), driverIssueKey(detail) != nil else { continue }
+                    warnDriver(disk, detail: detail)
+                }
+            }
+        }
+    }
+
+    private func warnDriver(_ disk: ExternalVolume, detail: String, repeated: Bool = false) {
+        let device = disk.deviceConnection
+        let key = driverIssueKey(detail) ?? "error.ejectUnconfirmed"
+        let scope: DriverWarning.Scope = key == "error.pendingRecovery" ? .volume(disk.connection) : .device(device)
+        let warning = DriverWarning(device: device, scope: scope,
+                                    message: InterfaceMessage(key, arguments: [diskLabel(disk)]), detail: detail)
+        if let old = pausedTargets[scope] {
+            if old.writeFailed || old == warning {
+                if repeated { presentDriverWarning(old, first: true) }
+                return
+            }
+        }
+        pausedTargets[scope] = warning
+        presentDriverWarning(warning, first: repeated)
+    }
+
+    private func presentDriverWarning(_ warning: DriverWarning, first: Bool) {
+        driverWarnings.removeAll { $0.scope == warning.scope }
+        driverWarnings.insert(warning, at: first ? 0 : driverWarnings.endIndex)
+        if selected?.deviceConnection == warning.device { setMessage(nil) }
+    }
+
+    func acknowledgeDriverWarning() {
+        if !driverWarnings.isEmpty { driverWarnings.removeFirst() }
     }
 
     func eject() {
@@ -807,6 +923,10 @@ final class AppModel: ObservableObject {
     func eject(diskID: UInt64) {
         guard !preview, activity == nil, let target = disks.first(where: { $0.id == diskID }) else { return }
         select(diskID)
+        if let warning = blockingEjectWarning(target) {
+            presentDriverWarning(warning, first: true)
+            return
+        }
         // If eject leaves another partition on this disk unmounted, keep it eligible for a manual retry.
         sessionAttempts.formUnion(disks.lazy.filter { $0.deviceConnection == target.deviceConnection }.map(\.connection))
         activityVolume = target.id
@@ -814,28 +934,45 @@ final class AppModel: ObservableObject {
         setMessage(InterfaceMessage("notice.ejecting", arguments: [target.name]))
         Task {
             do {
-                try await Task.detached(priority: .userInitiated) { try Disks.eject(target) }.value
-                saveEjections(ejectedDevices.union([target.deviceConnection]))
-                if let receiptVolume, disks.contains(where: {
-                    $0.id == receiptVolume && $0.deviceConnection == target.deviceConnection
-                }) {
-                    self.receiptVolume = nil
-                    receipt = nil
-                }
-                disks.removeAll { $0.deviceConnection == target.deviceConnection }
-                selection = disks.first?.id
-                setMessage(InterfaceMessage("notice.ejected", arguments: [target.name]))
-                ejectNoticeDevice = target.deviceConnection
+                try await Task.detached(priority: .userInitiated) { try MountServiceClient.eject(target) }.value
+                try confirmEjection(target)
             } catch {
-                let message: InterfaceMessage = error.localizedDescription.hasPrefix(Disks.ejectPendingMessage)
-                    ? "error.ejectPending" : InterfaceMessage("error.eject", arguments: [target.name])
-                setMessage(message,
-                           error: true, diagnostic: error.localizedDescription)
+                let detail = error.localizedDescription
+                if detail.hasPrefix(Disks.ejectPendingMessage) {
+                    setMessage("error.ejectPending", error: true, diagnostic: detail)
+                } else if detail.hasPrefix(Disks.pendingRecoveryMessage) {
+                    setMessage("error.pendingRecoveryEject", error: true, diagnostic: detail)
+                    checkDriverStatus(disks.filter { $0.deviceConnection == target.deviceConnection })
+                } else {
+                    warnDriver(target, detail: detail, repeated: true)
+                }
             }
             activityVolume = nil
             activity = nil
             await refresh()
         }
+    }
+
+    private func confirmEjection(_ target: ExternalVolume) throws {
+        if let warning = blockingEjectWarning(target) { throw EZError(warning.detail) }
+        pausedTargets.removeValue(forKey: .device(target.deviceConnection))
+        driverWarnings.removeAll { $0.device == target.deviceConnection }
+        saveEjections(ejectedDevices.union([target.deviceConnection]))
+        if let receiptVolume, disks.contains(where: {
+            $0.id == receiptVolume && $0.deviceConnection == target.deviceConnection
+        }) {
+            self.receiptVolume = nil
+            receipt = nil
+        }
+        disks.removeAll { $0.deviceConnection == target.deviceConnection }
+        selection = disks.first?.id
+        setMessage(InterfaceMessage("notice.ejected", arguments: [target.name]))
+        ejectNoticeDevice = target.deviceConnection
+    }
+
+    private func blockingEjectWarning(_ target: ExternalVolume) -> DriverWarning? {
+        if let fault = pausedTargets[.device(target.deviceConnection)], fault.writeFailed { return fault }
+        return pausedTargets.values.first { $0.device == target.deviceConnection && $0.needsVerification }
     }
 
     func openDiskPermission() {
@@ -868,6 +1005,8 @@ final class AppModel: ObservableObject {
         let lower = cause.lowercased()
         if cause.hasPrefix(Mounting.releasePendingMessage) {
             setMessage("error.mountReleasePending", error: true, diagnostic: detail)
+        } else if recovery == .driverReadOnly {
+            setMessage("error.driverReadOnly", error: true, diagnostic: detail)
         } else if lower.contains("system extension blocked") || lower.contains("the system extension required for mounting macfuse")
             || lower.contains("the macfuse kernel extension is not loaded") || lower.contains("allow loading system software") {
             setMessage("error.extensionApproval", error: true, diagnostic: detail, needsExtensionApproval: true)
@@ -888,7 +1027,7 @@ final class AppModel: ObservableObject {
 
     func chooseCopy() {
         guard !preview else { return }
-        guard activity == nil, let selected, let mount = selected.mount, selected.isWritable else { return }
+        guard activity == nil, let selected, let mount = selected.mount, selected.isWritable, !isPaused(selected) else { return }
         activity = .choosingCopy
         Task {
             defer { if activity == .choosingCopy { activity = nil } }
@@ -909,14 +1048,19 @@ final class AppModel: ObservableObject {
             destination.canChooseDirectories = true
             destination.canCreateDirectories = false
             guard await destination.begin() == .OK, let directory = destination.url else { return }
+            guard !isPaused(selected) else { return }
             copy(sources, to: directory, on: selected)
         }
     }
 
     func showVolume() {
-        guard !preview else { return }
-        guard let path = selected?.mount?.path else { return }
-        NSWorkspace.shared.open(URL(fileURLWithPath: path, isDirectory: true))
+        guard !preview, let selected, let mount = selected.mount, canOpenInFinder(selected) else { return }
+        NSWorkspace.shared.open(URL(fileURLWithPath: mount.path, isDirectory: true))
+    }
+
+    func canOpenInFinder(_ volume: ExternalVolume) -> Bool {
+        guard let mount = volume.mount else { return false }
+        return mount.readOnly || !isPaused(volume)
     }
 
     func revealReceipt() {
@@ -941,7 +1085,8 @@ final class AppModel: ObservableObject {
         let worker = Task.detached(priority: .userInitiated) {
             defer { updatesSink.finish() }
             let mount = try Disks.copyMount(for: volume)
-            return try VerifiedCopy.run(sources: sources, directory: directory, expectedMount: mount) {
+            return try VerifiedCopy.run(sources: sources, directory: directory, expectedMount: mount,
+                                        validateBeforePublish: { try MountServiceClient.status(volume) }) {
                 updatesSink.yield($0)
             }
         }
@@ -956,7 +1101,11 @@ final class AppModel: ObservableObject {
             } catch is CancellationError {
                 setMessage("copy.cancelled")
             } catch {
-                setMessage("copy.failed", error: true, diagnostic: error.localizedDescription)
+                if driverIssueKey(error.localizedDescription) != nil {
+                    warnDriver(volume, detail: error.localizedDescription, repeated: true)
+                } else {
+                    setMessage("copy.failed", error: true, diagnostic: error.localizedDescription)
+                }
             }
             copyWorker = nil
             cancellationRequested = false

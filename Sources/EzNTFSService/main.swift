@@ -50,13 +50,20 @@ enum Service {
                 switch operation {
                 case "check":
                     operationHandler.check(reply: reply.send)
-                case "mount":
+                case "mount", "eject", "status":
                     var size = 0
                     guard let bytes = xpc_dictionary_get_data(message, "request", &size), (1...4096).contains(size) else {
                         reply.send("挂载请求数据无效。")
                         return
                     }
-                    operationHandler.mount(request: Data(bytes: bytes, count: size), reply: reply.send)
+                    let request = Data(bytes: bytes, count: size)
+                    if operation == "eject" {
+                        operationHandler.eject(request: request, reply: reply.send)
+                    } else if operation == "status" {
+                        operationHandler.status(request: request, reply: reply.send)
+                    } else {
+                        operationHandler.mount(request: request, reply: reply.send)
+                    }
                 default:
                     reply.send("挂载请求类型无效。")
                 }
@@ -107,8 +114,7 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
 
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void) {
         perform(reply) { uid, gid in
-            guard request.count <= 4096 else { throw EZError("挂载请求数据过长。") }
-            let target = try JSONDecoder().decode(MountRequest.self, from: request)
+            let target = try Self.target(request)
             try SystemDriver.withMountLock {
                 try Mounting.privilegedMount(partition: target.partition, connection: target.connection,
                                              deviceConnection: target.deviceConnection,
@@ -116,6 +122,25 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
                                              transferSize: target.transferSize ?? .large)
             }
         }
+    }
+
+    func eject(request: Data, reply: @escaping @Sendable (String?) -> Void) {
+        perform(reply) { uid, _ in
+            let target = try Self.target(request)
+            try SystemDriver.withMountLock { try Disks.privilegedEject(target, uid: uid) }
+        }
+    }
+
+    func status(request: Data, reply: @escaping @Sendable (String?) -> Void) {
+        perform(reply) { uid, _ in
+            let target = try Self.target(request)
+            try SystemDriver.withMountLock { try Disks.privilegedStatus(target, uid: uid) }
+        }
+    }
+
+    private static func target(_ data: Data) throws -> MountRequest {
+        guard (1...4096).contains(data.count) else { throw EZError("设备请求数据无效。") }
+        return try JSONDecoder().decode(MountRequest.self, from: data)
     }
 
     private func perform(_ reply: @escaping @Sendable (String?) -> Void,
@@ -126,7 +151,7 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
                 var gid: gid_t = 0
                 guard let account = SCDynamicStoreCopyConsoleUser(nil, &uid, &gid),
                       account as String != "loginwindow", uid == user else {
-                    throw EZError("只有当前在这台 Mac 上登录的用户可以挂载外置盘。")
+                    throw EZError("只有当前在这台 Mac 上登录的用户可以管理外置盘。")
                 }
                 try operation(uid, gid)
                 reply(nil)

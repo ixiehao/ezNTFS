@@ -164,6 +164,9 @@ struct EzNTFSApp: App {
     private var statusMenu: some Scene {
         MenuBarExtra(isInserted: .constant(!model.setup)) {
             Button(model.language.text("menu.open"), action: showWorkspace)
+            if let warning = model.driverWarnings.first {
+                Button(model.language.text(warning.titleKey), action: showWorkspace)
+            }
             Divider()
             if model.disks.isEmpty {
                 Text(model.language.text("menu.noVolumes"))
@@ -171,7 +174,7 @@ struct EzNTFSApp: App {
             ForEach(model.disks) { disk in
                 Menu(model.diskLabel(disk)) {
                     Button(model.language.text("disk.mount")) { model.startMount(diskID: disk.id) }
-                        .disabled(!disk.canMountReadWrite || model.activity != nil)
+                        .disabled(!disk.canMountReadWrite || model.isPaused(disk) || model.activity != nil)
                     Button(model.language.text("disk.eject")) { model.eject(diskID: disk.id) }
                         .disabled(model.activity != nil)
                 }
@@ -183,12 +186,9 @@ struct EzNTFSApp: App {
             Button(model.language.text("menu.quit")) { NSApp.terminate(nil) }
                 .disabled(model.activity != nil)
         } label: {
-            Image("menu-drive-mark", bundle: .main)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 19, height: 15)
-                .accessibilityLabel("ezNTFS")
+            IconTemplate.view(named: model.driverWarnings.isEmpty ? "menu-drive-mark" : TablerIcon.error.rawValue,
+                              width: 19, height: 15)
+                .accessibilityLabel(model.driverWarnings.first.map { model.language.text($0.titleKey) } ?? "ezNTFS")
         }
         .menuBarExtraStyle(.menu)
     }

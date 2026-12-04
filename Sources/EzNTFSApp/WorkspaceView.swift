@@ -17,7 +17,11 @@ struct WorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if showsError, let message = model.message.map(language.resolve) {
+            if let warning = model.driverWarnings.first {
+                errorBanner(language.resolve(warning.message), warning: warning)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 14)
+            } else if showsError, let message = model.message.map(language.resolve) {
                 errorBanner(message)
                     .padding(.horizontal, 22)
                     .padding(.top, 14)
@@ -37,7 +41,7 @@ struct WorkspaceView: View {
                     }
                     if model.activity == .copying { copyProgress }
                     if let receipt = model.visibleReceipt { receiptRow(receipt) }
-                    if !showsError, let message = model.message.map(language.resolve),
+                    if !showsError, model.driverWarnings.isEmpty, let message = model.message.map(language.resolve),
                        model.activity != .copying || (model.progress != nil && model.cancellationRequested) {
                         notice(message)
                     }
@@ -149,6 +153,13 @@ struct WorkspaceView: View {
                 capacityUsage(total: totalBytes, available: available)
             }
 
+            if model.needsRecoveryVerification(disk), model.driverWarnings.first?.scope != .volume(disk.connection) {
+                Text(language.text("disk.recoveryHelp"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Divider()
 
             if #available(macOS 13.0, *) {
@@ -177,14 +188,14 @@ struct WorkspaceView: View {
             action(language.text("disk.mount"), icon: .mount, prominent: true,
                    identifier: "mount-\(disk.partition)", minLabelWidth: 98) {
                 model.startMount(diskID: disk.id)
-            }.disabled(busy || !disk.canMountReadWrite)
+            }.disabled(busy || model.isPaused(disk) || !disk.canMountReadWrite)
         }
         action(language.text("disk.finder"), icon: .folder, prominent: disk.isWritable,
                identifier: "finder-\(disk.partition)", minLabelWidth: disk.isWritable ? 98 : nil) {
             model.select(disk.id); model.showVolume()
-        }.disabled(busy || disk.mount == nil)
+        }.disabled(busy || !model.canOpenInFinder(disk))
         if disk.isWritable {
-            writableDiskAction(disk, busy: busy)
+            writableDiskAction(disk, busy: busy || model.isPaused(disk))
         }
         if horizontal { Spacer(minLength: 8) }
         action(language.text("disk.eject"), icon: .eject, identifier: "eject-\(disk.partition)") {
@@ -259,19 +270,23 @@ struct WorkspaceView: View {
     private func diskState(_ disk: ExternalVolume) -> (label: String, color: Color) {
         if model.activityVolume == disk.id, model.activity == .mounting { return (language.text("disk.mounting"), .secondary) }
         if model.activityVolume == disk.id, model.activity == .ejecting { return (language.text("disk.ejecting"), .secondary) }
+        if model.needsRecoveryVerification(disk) { return (language.text("disk.recoveryPending"), .orange) }
+        if model.isPaused(disk) { return (language.text("disk.attention"), .red) }
         if disk.isWritable { return (language.text("disk.writable"), readyColor) }
         guard let mount = disk.mount else { return (language.text("disk.unmounted"), .secondary) }
         let caution = scheme == .dark ? Color.yellow : Color(red: 0.56, green: 0.32, blue: 0.04)
         return (mount.readOnly ? language.text("disk.readOnly") : language.text("disk.otherDriver"), caution)
     }
 
-    private func errorBanner(_ message: String) -> some View {
+    private func errorBanner(_ message: String, warning: AppModel.DriverWarning? = nil) -> some View {
         HStack(alignment: .top, spacing: 10) {
             TablerIcon.error.view(size: 19)
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
-                if model.needsDiskPermission {
+                if let warning {
+                    Text(language.text(warning.titleKey)).font(.headline).accessibilityAddTraits(.isHeader)
+                } else if model.needsDiskPermission {
                     Text(language.text("error.permissionTitle"))
                         .font(.headline)
                         .accessibilityAddTraits(.isHeader)
@@ -281,13 +296,20 @@ struct WorkspaceView: View {
                     .foregroundStyle(model.needsDiskPermission ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("console-message")
-                if let recovery = model.mountRecovery {
-                    Text(language.text(recovery == .readOnly ? "error.mountReadOnlyAvailable" : "error.mountReadOnlyUnconfirmed"))
+                if warning == nil, let recovery = model.mountRecovery {
+                    Text(language.text(recovery == .unconfirmed ? "error.mountReadOnlyUnconfirmed" : "error.mountReadOnlyAvailable"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if model.needsDiskPermission {
+                if let warning {
+                    HStack(spacing: 8) {
+                        Button(language.text(warning.needsVerification ? "button.dismissNotice" : "button.ok"),
+                               action: model.acknowledgeDriverWarning)
+                        technicalDetails(warning.detail)
+                    }
+                    .controlSize(.small)
+                } else if model.needsDiskPermission {
                     permissionActions
                 } else {
                     if model.needsExtensionApproval {
@@ -509,6 +531,7 @@ struct WorkspaceSettingsView: View {
                 Picker(language.text("settings.transferSize"), selection: Binding(
                     get: { model.transferSize }, set: { model.setTransferSize($0) }
                 )) {
+                    Text(language.text("settings.transferExtraLarge")).tag(TransferSize.extraLarge)
                     Text(language.text("settings.transferLarge")).tag(TransferSize.large)
                     Text(language.text("settings.transferStandard")).tag(TransferSize.standard)
                 }

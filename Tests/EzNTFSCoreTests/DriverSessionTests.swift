@@ -1,0 +1,153 @@
+@testable import EzNTFSCore
+import Darwin
+import Foundation
+import Testing
+
+@Suite(.serialized)
+struct DriverSessionTests {
+    private let env = ProcessInfo.processInfo.environment
+    private let boot = UUID()
+    private let fm = FileManager.default
+    private func target(_ n: UInt64) -> ExternalVolume {
+        ExternalVolume(connection: n, deviceConnection: 1000,
+            fingerprint: DiskFingerprint(serial: "image", vendor: 0, product: 0, partitionOffset: n, partitionBytes: 0),
+            partition: "disk999s\(n)", wholeDisk: "disk999", name: "Test", mount: nil, fileSystemConfirmed: true)
+    }
+    private func directory() throws -> URL {
+        let root = URL(fileURLWithPath: "/private/tmp/ezsector.\(UUID().uuidString)", isDirectory: true)
+        try fm.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        return root
+    }
+
+    @Test func siblingFailureAndRestartCannotAuthorizeEject() throws {
+        let root = try directory()
+        defer { try? fm.removeItem(at: root) }
+        let sessions = DriverSessions(directory: root, boot: boot)
+        for n: UInt64 in [1,2] {
+            let child = try sessions.launch(target(n), uid: getuid(), path: "mock") {
+                try DriverSupervisor(executable: "/bin/sh", arguments: ["-c",
+                    "echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 \(n == 1 ? "DONE" : "ERROR")'"])
+            }
+            _ = try? child.waitForCleanExit()
+        }
+        for manager in [sessions, DriverSessions(directory: root, boot: boot)] {
+            #expect(throws: EZError.self) {
+                try manager.eject(target(1), uid: getuid(), mounts: { [:] },
+                                  unmount: { Issue.record("Unexpected unmount") },
+                                  ejectDisk: { Issue.record("Unexpected eject") })
+            }
+        }
+    }
+
+    @Test func unmanagedSiblingIsRejected() throws {
+        let root = try directory()
+        defer { try? fm.removeItem(at: root) }
+        #expect(throws: EZError.self) {
+            try DriverSessions(directory: root, boot: boot).eject(target(1), uid: getuid(), mounts: {
+                ["disk999s2": VolumeMount(path: "mock", kind: "macfuse", readOnly: false)]
+            }, unmount: { Issue.record("Unexpected unmount") }, ejectDisk: { Issue.record("Unexpected eject") })
+        }
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_STATUS_DRIVER"] != nil),
+          arguments: [512,4096])
+    func supervisedImages(sector: Int) throws {
+        let modes = env["EZNTFS_STATUS_FAULTS"] == "1" ? ["healthy", "write", "sync", "late", "close"] : ["healthy"]
+        for mode in modes { try exercise(sector, mode) }
+    }
+
+    private func exercise(_ sector: Int, _ mode: String) throws {
+        try #require(geteuid() != 0)
+        let driver = try #require(env["EZNTFS_STATUS_DRIVER"])
+        let templates = try #require(env["EZNTFS_STATUS_FIXTURES"])
+        let root = try directory()
+        let image = root.appendingPathComponent("\(sector).img")
+        let path = root.appendingPathComponent("mount", isDirectory: true)
+        let template = URL(fileURLWithPath: templates).appendingPathComponent(image.lastPathComponent)
+        try #require(try fm.attributesOfItem(atPath: template.path)[.type] as? FileAttributeType == .typeRegular)
+        try fm.copyItem(at: template, to: image)
+        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: image.path)
+        try fm.createDirectory(at: path, withIntermediateDirectories: false)
+        let sessions = DriverSessions(directory: root, boot: boot)
+        let v = target(1)
+        func mounted() throws -> [String: VolumeMount] {
+            let current = try MountedDisk.at(path.path)
+            if current.source != image.path { return [:] }
+            return [v.partition: try current.sessionMount()]
+        }
+        func release() throws {
+            // System workers may briefly hold a private fixture. Recheck its
+            // source before each ordinary unmount. Never retry I/O failures.
+            for attempt in 0...5 {
+                try #require(try mounted().count == 1)
+                do {
+                    _ = try Tool.run("/sbin/umount", [path.path])
+                    return
+                } catch let error as EZError where attempt < 5 && error.message.contains("Resource busy") {
+                    Thread.sleep(forTimeInterval: 0.3)
+                }
+            }
+        }
+        // Never recursively remove a path while it could be mounted.
+        defer {
+            if (try? mounted().count) == 1 { try? release() }
+            if rmdir(path.path) == 0 { try? fm.removeItem(at: root) }
+        }
+        func start() throws {
+            try Mounting.startDriver(driver, source: image.path, destination: path, label: "EZGATE",
+                                      uid: getuid(), gid: getgid(), target: v, sessions: sessions)
+        }
+        try start()
+        let payload = Data(repeating: 0x79, count: 4_194_311)
+        let file = path.appendingPathComponent("payload.bin")
+        let fd = open(file.path, O_CREAT | O_EXCL | O_RDWR, 0o600)
+        try #require(fd >= 0)
+        func trigger(_ name: String) throws { try Data().write(to: root.appendingPathComponent("fail-" + name)) }
+        do {
+            defer { _ = close(fd) }
+            if mode == "write" { try trigger("write") }
+            let written = payload.withUnsafeBytes { pwrite(fd, $0.baseAddress!, $0.count, 0) }
+            if mode == "write" { #expect(written < payload.count) }
+            else { try #require(written == payload.count) }
+            if mode == "sync" { try trigger("sync") }
+            let rc = fsync(fd)
+            if mode == "sync" { #expect(rc != 0) }
+            if mode == "healthy" || mode == "late" || mode == "close" { try #require(rc == 0) }
+        }
+        if mode == "late" { try trigger("sync") }
+        if mode == "close" { try trigger("close") }
+        var unmountOK = false
+        var physicalEjectRequested = false
+        func eject() throws {
+            try sessions.eject(v, uid: getuid(), mounts: mounted, unmount: {
+                try release()
+                unmountOK = true
+            }, ejectDisk: { physicalEjectRequested = true })
+        }
+        if mode == "healthy" {
+            var replaced = try mounted()
+            replaced[v.partition]?.fileSystemID = Data()
+            #expect(throws: EZError.self) {
+                try sessions.eject(v, uid: getuid(), mounts: { replaced },
+                    unmount: { Issue.record("Wrong filesystem") }, ejectDisk: { Issue.record("Wrong filesystem") })
+            }
+            #expect(throws: EZError.self) {
+                try sessions.eject(v, uid: getuid(), mounts: mounted,
+                    unmount: { throw EZError("busy") }, ejectDisk: { Issue.record("Volume busy") })
+            }
+            try eject()
+            #expect(unmountOK && physicalEjectRequested)
+            try start()
+            #expect(try Data(contentsOf: file) == payload)
+            try eject()
+        } else {
+            do { try eject(); Issue.record("Fault was acknowledged as successful") }
+            catch { #expect(error.localizedDescription.hasPrefix(Disks.ejectWriteFailureMessage)) }
+            #expect(!physicalEjectRequested)
+            if mode == "late" || mode == "close" { #expect(unmountOK) }
+            #expect(throws: EZError.self) { try sessions.status(v.deviceConnection, uid: getuid()) }
+            #expect(throws: EZError.self) { try DriverSessions(directory: root, boot: boot).status(v.deviceConnection, uid: getuid()) }
+        }
+        print("image \(sector) \(mode) unmounted=\(unmountOK) ejectAllowed=\(physicalEjectRequested)")
+    }
+}

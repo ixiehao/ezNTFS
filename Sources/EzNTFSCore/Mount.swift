@@ -3,10 +3,22 @@ import Foundation
 
 public enum Mounting {
     public static let releasePendingMessage = "macOS 尚未释放这个 NTFS 分区。"
+    public static let driverReadOnlyMessage = "NTFS-3G 只以只读模式打开了这个卷。"
 
     public enum RecoveryStatus: String, Sendable {
         case readOnly = "已确认原生只读挂载。"
+        case driverReadOnly = "已确认 NTFS-3G 只读挂载。"
         case unconfirmed = "未能确认只读挂载已恢复。"
+    }
+
+    struct DriverReadOnlyFallback: LocalizedError {
+        let diagnostic: String
+
+        var errorDescription: String? {
+            [driverReadOnlyMessage, diagnostic, RecoveryStatus.driverReadOnly.rawValue]
+                .filter { !$0.isEmpty }
+                .joined(separator: "\n")
+        }
     }
 
     public static func failureParts(_ message: String) -> (cause: String, recovery: RecoveryStatus?) {
@@ -27,13 +39,15 @@ public enum Mounting {
               candidate.testImageOwner == nil || candidate.testImageOwner == uid else {
             throw EZError("授权期间磁盘已变化，已取消操作。")
         }
+        try DriverSessions.service.status(candidate, uid: uid)
         if candidate.isWritable { return }
         try checkMountCandidate(candidate)
         guard candidate.fileSystemConfirmed else { throw EZError("macOS 尚未确认该卷为 NTFS。") }
-        let driver = try SystemDriver.requireDriver()
+        let driver = try SystemDriver.inspectDriver(requireStatus: true)
 
         // Dependency discovery runs an executable. Recheck the original connection before unmounting.
         let actual = try Disks.confirm(candidate)
+        try DriverSessions.service.status(actual, uid: uid)
         if actual.isWritable { return }
         try checkMountCandidate(actual)
         let name = actual.name
@@ -43,7 +57,11 @@ public enum Mounting {
         let source = "/dev/\(partition)"
         var staging: URL?
         defer { if let staging { _ = rmdir(staging.path) } }
-        try mountAfterRelease(partition: partition, confirm: { try Disks.confirm(actual) },
+        try mountAfterRelease(partition: partition, confirm: {
+            let current = try Disks.confirm(actual)
+            try DriverSessions.service.status(current, uid: uid)
+            return current
+        },
                               unmount: { _ = try Tool.run(Disks.diskutil, ["unmount", source]) },
                               restore: {
             if let path = staging?.path, rmdir(path) == 0 { staging = nil }
@@ -54,13 +72,48 @@ public enum Mounting {
             guard let destination = staging, try Disks.confirm(actual).hasReleasedMount else {
                 throw EZError(releasePendingMessage)
             }
-            try startDriver(driver, source: source, destination: destination, label: label,
-                            uid: uid, gid: gid, partition: partition, transferSize: transferSize)
+            let environment = driver.directIO ? try directIOEnvironment(for: actual, source: source) : [:]
+            try startDriver(driver.path, source: source, destination: destination, label: label,
+                            uid: uid, gid: gid, target: actual, transferSize: transferSize,
+                            batchAllocation: driver.batchAllocation, environment: environment)
             staging = nil
             guard try Disks.confirm(actual).isWritable else {
                 throw EZError("系统尚未确认目标卷可写。")
             }
         }
+    }
+
+    private static func directIOEnvironment(for volume: ExternalVolume, source: String) throws -> [String: String] {
+        guard volume.testImageOwner == nil,
+              let sectorSize = try Disks.directIOSectorSize(for: volume) else { return [:] }
+        let bytes = volume.fingerprint.partitionBytes
+        guard bytes >= 4096, bytes <= UInt64(Int64.max), bytes % UInt64(sectorSize) == 0 else { return [:] }
+
+        let fd = open(source, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else {
+            if errno == EBUSY || errno == EAGAIN { throw EZError(releasePendingMessage) }
+            throw posixError("核对 NTFS 卷身份")
+        }
+        defer { _ = close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0 else { throw posixError("核对 NTFS 设备") }
+        guard info.st_mode & S_IFMT == S_IFBLK else { throw EZError("NTFS 设备节点已变化。") }
+
+        let boot = UnsafeMutableRawPointer.allocate(byteCount: sectorSize, alignment: 16_384)
+        defer { boot.deallocate() }
+        let readBytes = pread(fd, boot, sectorSize, 0)
+        if readBytes < 0 { throw posixError("读取 NTFS 引导扇区") }
+        let header = UnsafeRawBufferPointer(start: boot, count: sectorSize)
+        guard readBytes == sectorSize, header[3..<11].elementsEqual("NTFS    ".utf8),
+              Int(header[11]) | (Int(header[12]) << 8) == sectorSize,
+              header[510] == 0x55, header[511] == 0xaa else {
+            throw EZError("NTFS 引导扇区与所选设备不匹配。")
+        }
+        let serial = header[72..<80].reversed().map { String(format: "%02x", $0) }.joined()
+        guard serial != "0000000000000000" else { return [:] }
+        guard try Disks.confirm(volume).hasReleasedMount else { throw EZError(releasePendingMessage) }
+        return ["EZ_MEDIA_ID": String(volume.connection), "EZ_SIZE": String(bytes),
+                "EZ_SECTOR": String(sectorSize), "EZ_SERIAL": serial]
     }
 
     // The mount table, Disk Arbitration and the driver's device lock can clear at
@@ -105,6 +158,13 @@ public enum Mounting {
                 }
             }
             throw EZError([releasePendingMessage, lastBusyDetail].compactMap { $0 }.joined(separator: "\n"))
+        } catch let error as EZError where error.message.hasPrefix(Disks.ejectUnconfirmedMessage)
+                || error.message.hasPrefix(Disks.ejectWriteFailureMessage) {
+            // Never adopt or remount an unverified, possibly still running driver.
+            throw error
+        } catch let readOnly as DriverReadOnlyFallback {
+            // The driver already mounted the requested volume safely in read-only mode.
+            throw readOnly
         } catch let mountError {
             guard unmountedHere, let current = try? confirm() else { throw mountError }
             if current.isWritable { return }
@@ -149,39 +209,85 @@ public enum Mounting {
                                   transferSize: TransferSize = .large) throws {
         guard geteuid() != 0 else { throw EZError("镜像测试只能由普通用户运行。") }
         if let driver {
-            try startDriver(driver, source: source, destination: destination, label: label, uid: getuid(), gid: getgid(), transferSize: transferSize)
+            try startDriver(driver, source: source, destination: destination, label: label, uid: getuid(), gid: getgid(),
+                            transferSize: transferSize)
         } else {
             try SystemDriver.withMountLock {
-                try startDriver(SystemDriver.requireDriver(), source: source, destination: destination, label: label,
-                                uid: getuid(), gid: getgid(), transferSize: transferSize)
+                let installed = try SystemDriver.inspectDriver()
+                try startDriver(installed.path, source: source, destination: destination, label: label,
+                                uid: getuid(), gid: getgid(), transferSize: transferSize,
+                                batchAllocation: installed.batchAllocation)
             }
         }
     }
 
-    private static func startDriver(_ driver: String, source: String, destination: URL, label: String,
-                                    uid: UInt32, gid: UInt32, partition: String? = nil,
-                                    transferSize: TransferSize = .large) throws {
+    static func startDriver(_ driver: String, source: String, destination: URL, label: String,
+                            uid: UInt32, gid: UInt32, target: ExternalVolume? = nil,
+                            transferSize: TransferSize = .large, batchAllocation: Bool = false,
+                            environment: [String: String] = [:], sessions: DriverSessions = .service) throws {
         guard !label.contains(","), !label.contains("\n") else { throw EZError("卷标包含不可用字符。") }
         let destinationPath = try canonicalPath(destination.path)
         let sourcePath = try canonicalPath(source)
         let options = ["local", "auto_xattr", "norecover", "windows_names", "noatime", "iosize=\(transferSize.rawValue)",
                        "uid=\(uid)", "gid=\(gid)", "volname=\(label)"].joined(separator: ",")
-        _ = try Tool.run(driver, ["-o", options, sourcePath, destinationPath])
+        let partition = sourcePath.hasPrefix("/dev/") ? target?.partition : nil
+        var process: DriverSupervisor?
+        var diagnostic = ""
+        if let target {
+            process = try sessions.launch(target, uid: uid, path: destinationPath) {
+                try DriverSupervisor(executable: driver,
+                    arguments: ["-o", options + (partition == nil ? ",no_detach,nobrowse" : ",no_detach"),
+                                sourcePath, destinationPath],
+                    environment: environment,
+                    onFailure: {
+                        guard partition != nil else { return }
+                        // A hint only. The app fetches verified status over authenticated XPC.
+                        DistributedNotificationCenter.default().postNotificationName(
+                            .init("local.ezntfs.driverAttention"), object: nil, userInfo: nil,
+                            options: [.deliverImmediately, .postToAllSessions])
+                    })
+            }
+        } else {
+            let output = try Tool.run(driver, ["-o", options, sourcePath, destinationPath], includeStandardError: true)
+            diagnostic = String(decoding: output.prefix(1800), as: UTF8.self)
+        }
         let deadline = DispatchTime.now() + .seconds(7)
         while DispatchTime.now() < deadline {
+            if let process, let target {
+                if process.reportedIOFailure { throw EZError(Disks.ejectWriteFailureMessage) }
+                if process.hasExited {
+                    if process.confirmedUnopened {
+                        try sessions.unopened(target, process: process)
+                        throw EZError(process.diagnostic)
+                    }
+                    throw EZError(Disks.ejectUnconfirmedMessage + "\n" + process.diagnostic)
+                }
+                guard process.isReady else {
+                    Thread.sleep(forTimeInterval: 0.05)
+                    continue
+                }
+            }
             if let observed = try? MountedDisk.at(destinationPath),
-               matchesWritableMount(observed, source: sourcePath, path: destinationPath, partition: partition) {
-                try MountedTransferSize.record(transferSize, at: observed, persist: false)
+               matchesDriverMount(observed, source: sourcePath, path: destinationPath, partition: partition) {
+                if let process, let target {
+                    let snapshot = try observed.sessionMount()
+                    try sessions.bind(target, process: process, mount: snapshot)
+                    diagnostic = process.diagnostic
+                }
+                if observed.readOnly {
+                    throw DriverReadOnlyFallback(diagnostic: diagnostic.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+                try MountedTransferSize.record(transferSize, batchAllocation: batchAllocation, at: observed, persist: false)
                 return
             }
             Thread.sleep(forTimeInterval: 0.12)
         }
-        throw EZError("系统没有确认 NTFS 读写挂载。")
+        throw EZError(process == nil ? "系统没有确认 NTFS 读写挂载。" : Disks.ejectUnconfirmedMessage)
     }
 
-    static func matchesWritableMount(_ observed: MountedDisk, source: String, path: String,
-                                     partition: String?) -> Bool {
-        guard observed.path == path, observed.kind == "macfuse", !observed.readOnly else { return false }
+    static func matchesDriverMount(_ observed: MountedDisk, source: String, path: String,
+                                   partition: String?) -> Bool {
+        guard observed.path == path, observed.kind == "macfuse" else { return false }
         if let partition { return observed.attached(to: partition) }
         return observed.source == source
     }

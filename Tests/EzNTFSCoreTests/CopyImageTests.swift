@@ -37,6 +37,55 @@ struct CopyImageTests {
     }
     #endif
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_BATCH_ALLOCATION"] == "1"))
+    func copiesFileAcrossAllocationBatches() throws {
+        let environment = ProcessInfo.processInfo.environment
+        let driver = try #require(environment["EZNTFS_TEST_DRIVER"])
+        let fixture = try #require(environment["EZNTFS_TEST_IMAGE"])
+        let base = URL(fileURLWithPath: try canonicalPath(FileManager.default.temporaryDirectory.path))
+        let root = base.appendingPathComponent("ezntfs-batch-" + UUID().uuidString)
+        let image = root.appendingPathComponent("fixture.img")
+        let mount = root.appendingPathComponent("mount")
+        let fs = FileManager.default
+        try fs.createDirectory(at: mount, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let backing = try MountedDisk.at(root.path)
+        defer {
+            do {
+                try unmountTestImage(image, at: mount, backing: backing)
+                try fs.removeItem(at: root)
+            } catch { Issue.record("Batch fixture cleanup failed: \(error.localizedDescription)") }
+        }
+        _ = try Tool.run("/bin/cp", ["-c", fixture, image.path])
+        try Mounting.startDriver(driver, source: image.path, destination: mount, label: "EZNTFS-BATCH-QA",
+                                 uid: getuid(), gid: getgid(), batchAllocation: true)
+        let mounted = try MountedDisk.at(mount.path)
+        #expect(mounted.batchAllocation)
+        let stage = mount.appendingPathComponent(".ezntfs-\(UUID().uuidString.lowercased()).partial")
+        try fs.createDirectory(at: stage, withIntermediateDirectories: false)
+        let stageFile = stage.appendingPathComponent("probe.bin")
+        let fd = open(stageFile.path, O_CREAT | O_EXCL | O_RDWR, 0o600)
+        try #require(fd >= 0)
+        let batch = 64 * 1_048_576
+        do {
+            defer { _ = close(fd) }
+            try #require(ftruncate(fd, off_t(batch)) == 0)
+            var info = stat()
+            try #require(fstat(fd, &info) == 0)
+            #expect(info.st_size == off_t(batch))
+            #expect(info.st_blocks * 512 >= Int64(batch))
+            var byte: UInt8 = 1
+            #expect(pread(fd, &byte, 1, off_t(batch - 1)) == 1 && byte == 0)
+        }
+        try fs.removeItem(at: stage)
+
+        let source = root.appendingPathComponent("video.bin")
+        let payload = Data(repeating: 0xA5, count: batch + 1_048_576 + 37)
+        try payload.write(to: source)
+        let copy = try VerifiedCopy.run(sources: [source], directory: mount, expectedMount: mounted)
+        #expect(copy.files == 1)
+        #expect(try Data(contentsOf: copy.destination.appendingPathComponent("video.bin")) == payload)
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil), arguments: TransferSize.allCases)
     func copyRemountAndMutationRegression(transferSize: TransferSize) async throws {
         let fixture = try #require(ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"])

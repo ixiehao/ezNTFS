@@ -1,0 +1,217 @@
+@testable import EzNTFSCore
+import Darwin
+import Foundation
+import Testing
+
+struct RecoveryGateTests {
+    private let boot = UUID()
+    private let uuid = UUID()
+
+    private func volume(_ generation: UInt64, disk generationOfDisk: UInt64? = nil,
+                        serial: String = "hardware-serial", uuid: UUID?,
+                        offset: UInt64 = 1_048_576, bytes: UInt64 = 536_870_912) -> ExternalVolume {
+        ExternalVolume(connection: generation, deviceConnection: generationOfDisk ?? generation + 10,
+            fingerprint: DiskFingerprint(serial: serial, vendor: 1, product: 2,
+                                         partitionOffset: offset, partitionBytes: bytes),
+            partition: "disk99s1", wholeDisk: "disk99", name: "Fixture",
+            mount: VolumeMount(path: "/unused", kind: "ntfs", readOnly: true),
+            fileSystemConfirmed: true, arbitrationMounted: true, volumeUUID: uuid)
+    }
+
+    private func withDirectory(_ body: (URL) throws -> Void) throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ezntfs-recovery-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try body(directory)
+    }
+
+    private func expectBlocked<T>(_ message: String = Disks.pendingRecoveryMessage,
+                                  _ operation: () throws -> T) {
+        do {
+            _ = try operation()
+            Issue.record("Operation should have failed: \(message)")
+        } catch {
+            #expect((error as? EZError)?.message == message)
+        }
+    }
+
+    @Test(arguments: [0, 1, 2])
+    func reconnectAfterWriteErrorRetainsArmedRecord(_ run: Int) throws {
+        try verifyReconnect(with: "echo 'EZNTFS/1 ERROR'", generation: UInt64(100 + run * 10))
+    }
+
+    @Test(arguments: [0, 1, 2])
+    func reconnectAfterUnknownExitRetainsArmedRecord(_ run: Int) throws {
+        try verifyReconnect(with: "exit 4", generation: UInt64(100 + run * 10))
+    }
+
+    private func verifyReconnect(with script: String, generation: UInt64) throws {
+        try withDirectory { directory in
+            let sessions = DriverSessions(directory: directory, boot: boot)
+            let original = volume(generation, uuid: uuid)
+            let child = try sessions.launch(original, uid: getuid(), path: "/unused") {
+                let stored = try RecoveryGate(directory: directory, requireProtectedPath: false).snapshot().records
+                #expect(stored.count == 1 && stored.first?.volumeUUID == uuid)
+                return try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", "echo 'EZNTFS/1 READY'\n" + script])
+            }
+            #expect(throws: EZError.self) { try child.waitForCleanExit() }
+            let pluggedBack = volume(generation + 1, uuid: uuid)
+            let restarted = DriverSessions(directory: directory, boot: boot)
+            let rebooted = DriverSessions(directory: directory, boot: UUID())
+            for manager in [sessions, restarted, rebooted] {
+                expectBlocked {
+                    try manager.status(pluggedBack, uid: getuid())
+                }
+                expectBlocked {
+                    try manager.launch(pluggedBack, uid: getuid(), path: "/unused") {
+                        Issue.record("A writer was started for a volume pending recovery")
+                        throw EZError("Unexpected launch")
+                    }
+                }
+                expectBlocked {
+                    try manager.eject(pluggedBack, uid: getuid(), mounts: {
+                        Issue.record("Eject passed the recovery gate")
+                        return [:]
+                    }, unmount: { Issue.record("Unexpected unmount") }, ejectDisk: { Issue.record("Unexpected eject") })
+                }
+                try manager.status(volume(generation + 2, serial: "another-disk", uuid: UUID()), uid: getuid())
+                let sibling = volume(generation + 3, disk: pluggedBack.deviceConnection, uuid: UUID(), offset: 134_217_728)
+                expectBlocked {
+                    try manager.eject(sibling, uid: getuid(), mounts: {
+                        Issue.record("Whole disk eject would hide another partition's failed write")
+                        return [:]
+                    }, unmount: {}, ejectDisk: {})
+                }
+            }
+            // Connection IDs can be reused after reboot. A durable record is
+            // matched by volume identity even if that happens.
+            expectBlocked { try rebooted.status(original, uid: getuid()) }
+        }
+    }
+
+    @Test func cleanExitAndProvenUnopenedCanRetireArmedRecords() throws {
+        try withDirectory { directory in
+            let sessions = DriverSessions(directory: directory, boot: boot)
+            let original = volume(1, uuid: uuid)
+            expectBlocked("no process started") {
+                try sessions.launch(original, uid: getuid(), path: "/unused") { throw EZError("no process started") }
+            }
+            try DriverSessions(directory: directory, boot: boot).status(volume(2, uuid: uuid), uid: getuid())
+            let unopened = try sessions.launch(original, uid: getuid(), path: "/unused") {
+                try DriverSupervisor(executable: "/bin/sh",
+                                     arguments: ["-c", "echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 UNOPENED'; exit 1"])
+            }
+            _ = try? unopened.waitForCleanExit()
+            try sessions.unopened(original, process: unopened)
+            try DriverSessions(directory: directory, boot: boot).status(volume(2, uuid: uuid), uid: getuid())
+            let done = try sessions.launch(original, uid: getuid(), path: "/unused") {
+                try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", "echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 DONE'"])
+            }
+            try done.waitForCleanExit()
+            var ejected = false
+            try sessions.eject(original, uid: getuid(), mounts: { [:] }, unmount: {}, ejectDisk: { ejected = true })
+            #expect(ejected)
+            try DriverSessions(directory: directory, boot: boot).status(volume(2, uuid: uuid), uid: getuid())
+        }
+    }
+
+    @Test func legacyAndCorruptJournalCannotBecomeACleanSession() throws {
+        try withDirectory { directory in
+            let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+            let legacy = directory.appendingPathComponent(".session-\(UUID().uuidString)-7")
+            try Data().write(to: legacy)
+            expectBlocked {
+                try gate.check(volume(1, uuid: uuid), boot: boot, trusting: [])
+            }
+            try FileManager.default.removeItem(at: legacy)
+            let corrupt = directory.appendingPathComponent(".recovery-v1-\(UUID().uuidString)")
+            try Data("broken".utf8).write(to: corrupt)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: corrupt.path)
+            expectBlocked {
+                try gate.check(volume(1, uuid: uuid), boot: boot, trusting: [])
+            }
+        }
+    }
+
+    @Test func unmanagedWritableMountCannotPassStatus() throws {
+        try withDirectory { directory in
+            let sessions = DriverSessions(directory: directory, boot: boot)
+            let native = volume(1, uuid: uuid)
+            try sessions.status(native, uid: getuid())
+            var mount = VolumeMount(path: "/unused", kind: "macfuse", readOnly: false)
+            mount.fileSystemID = Data([1, 2, 3, 4])
+            let unmanaged = ExternalVolume(connection: native.connection, deviceConnection: native.deviceConnection,
+                fingerprint: native.fingerprint, partition: native.partition, wholeDisk: native.wholeDisk, name: native.name,
+                mount: mount, fileSystemConfirmed: true, arbitrationMounted: true, volumeUUID: uuid)
+            expectBlocked(Disks.ejectUnconfirmedMessage) { try sessions.status(unmanaged, uid: getuid()) }
+        }
+    }
+
+    @Test func weakAndChangedHardwareCanBlockButCannotClearRecovery() throws {
+        try withDirectory { directory in
+            let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+            _ = try gate.arm(volume(1, serial: "connection:1", uuid: nil), boot: boot)
+            let reconnected = volume(2, serial: "connection:2", uuid: nil)
+            expectBlocked {
+                try gate.check(reconnected, boot: UUID(), trusting: [])
+            }
+            expectBlocked {
+                try gate.beginReview(reconnected, boot: UUID())
+            }
+            let sibling = volume(5, disk: reconnected.deviceConnection, serial: "connection:2", uuid: UUID(),
+                                 offset: 134_217_728)
+            let restarted = DriverSessions(directory: directory, boot: boot)
+            expectBlocked {
+                try restarted.eject(sibling, uid: getuid(), mounts: {
+                    Issue.record("Unknown physical identity cannot confirm safe eject")
+                    return [:]
+                }, unmount: {}, ejectDisk: {})
+            }
+            let otherBoot = UUID()
+            let trusted = try gate.arm(volume(3, uuid: uuid, bytes: 1_073_741_824), boot: boot)
+            let moved = volume(4, serial: "different-bridge", uuid: uuid, bytes: 1_073_741_824)
+            expectBlocked {
+                try gate.check(moved, boot: otherBoot, trusting: [])
+            }
+            expectBlocked {
+                try gate.beginReview(moved, boot: otherBoot)
+            }
+            #expect(try gate.snapshot().records.contains(trusted))
+        }
+    }
+
+    @Test func verificationBindsBootConnectionIdentityAndRecordVersion() throws {
+        try withDirectory { directory in
+            let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+            let previous = volume(1, uuid: uuid)
+            let current = volume(2, uuid: uuid)
+            let original = try gate.arm(previous, boot: boot)
+            expectBlocked { try gate.beginReview(previous, boot: boot) }
+            let review = try gate.beginReview(current, boot: boot)
+            expectBlocked {
+                try gate.completeReview(review, boot: boot, target: current) { volume(3, uuid: uuid) }
+            }
+            expectBlocked {
+                try gate.completeReview(review, boot: boot, target: current) { volume(2, uuid: UUID()) }
+            }
+            expectBlocked {
+                try gate.completeReview(review, boot: UUID(), target: current) { current }
+            }
+            expectBlocked("independent check failed") {
+                try gate.completeReview(review, boot: boot, target: current) { throw EZError("independent check failed") }
+            }
+            #expect(try gate.snapshot().records == [original])
+            let replacement = try gate.arm(previous, boot: boot)
+            try gate.retire(original)
+            expectBlocked {
+                try gate.completeReview(review, boot: boot, target: current) { current }
+            }
+            #expect(try gate.snapshot().records == [replacement])
+            let fresh = try gate.beginReview(current, boot: boot)
+            try gate.completeReview(fresh, boot: boot, target: current) { current }
+            try gate.check(current, boot: boot, trusting: [])
+        }
+    }
+}

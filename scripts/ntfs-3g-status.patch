@@ -1,0 +1,300 @@
+--- a/libntfs-3g/unix_io.c
++++ b/libntfs-3g/unix_io.c
+@@ -65,6 +65,92 @@
+ #include "misc.h"
+ 
+ #define DEV_FD(dev)	(*(int *)dev->d_private)
++
++/* ezNTFS changes, 2026-12-03. GPL-2.0-or-later as above.
++ * Only the foreground, single-volume driver enables this protocol.
++ * Reserve a private close-on-exec descriptor. No paths or log text are
++ * sent on it. Losing the parent must never kill a mounted filesystem. */
++static int ez_fd = -1, ez_failed, ez_opened;
++
++static void ez_emit(const char *record)
++{
++	int saved = errno;
++	size_t n = strlen(record);
++	ssize_t rc;
++	do {
++		rc = write(ez_fd, record, n);
++	} while (rc < 0 && errno == EINTR);
++	if (rc != (ssize_t)n)
++		ez_failed = 1;
++	errno = saved;
++}
++
++int ezntfs_begin(int foreground)
++{
++	struct stat st;
++	const char *mode = getenv("EZNTFS_STATUS");
++	if (!mode)
++		return 0;
++	if (strcmp(mode,"1") || !foreground || fstat(STDOUT_FILENO,&st)
++	    || !S_ISFIFO(st.st_mode))
++		return -1;
++	ez_fd = fcntl(STDOUT_FILENO,F_DUPFD_CLOEXEC,3);
++	if (ez_fd < 0 || fcntl(ez_fd,F_SETNOSIGPIPE,1)
++	    || fstat(STDERR_FILENO,&st)
++	    || (S_ISFIFO(st.st_mode) && fcntl(STDERR_FILENO,F_SETNOSIGPIPE,1))
++	    || dup2(STDERR_FILENO,STDOUT_FILENO) < 0
++	    || (S_ISFIFO(st.st_mode) && fcntl(STDOUT_FILENO,F_SETNOSIGPIPE,1)))
++		return -1;
++	ez_emit("EZNTFS/1 READY\n");
++	return ez_failed ? -1 : 0;
++}
++
++void ezntfs_error(void)
++{
++	if (ez_fd >= 0 && !ez_failed) {
++		ez_failed = 1;
++		ez_emit("EZNTFS/1 ERROR\n");
++	}
++}
++
++int ezntfs_finish(int rc)
++{
++	if (ez_fd < 0)
++		return rc;
++	if (!ez_failed) {
++		if (rc && !ez_opened)
++			ez_emit("EZNTFS/1 UNOPENED\n");
++		else if (!rc && ez_opened)
++			ez_emit("EZNTFS/1 DONE\n");
++		else
++			ezntfs_error();
++	}
++	return rc ? rc : ez_failed;
++}
++
++#ifdef EZNTFS_IMAGE_FAULTS
++/* Only the private image test build accepts fault triggers. */
++static int ez_inject(int fd, const char *name)
++{
++	char path[1024];
++	char *slash;
++	int saved = errno;
++	if (fcntl(fd,F_GETPATH,path) || !(slash=strrchr(path,'/')) ||
++	    (size_t)(slash-path)+strlen(name)+2 > sizeof(path)) {
++		errno = EIO;
++		return 1;
++	}
++	strcpy(slash+1,name);
++	if (!access(path,F_OK)) {
++		errno = EIO;
++		return 1;
++	}
++	errno = saved;
++	return 0;
++}
++#else
++#define ez_inject(fd,name) 0
++#endif
+ 
+ /* Define to nothing if not present on this system. */
+ #ifndef O_EXCL
+@@ -91,8 +177,9 @@
+ 	 * To force a synchronization of disk contents, we use a Mac OS X
+ 	 * specific fcntl, F_FULLFSYNC. 
+ 	 */
+-	ret = fcntl(fildes, F_FULLFSYNC, NULL);
+-	if (ret) {
++	ret = ez_inject(fildes,"fail-sync") ? -1
++		: fcntl(fildes, F_FULLFSYNC, NULL);
++	if (ret && (errno == ENOTSUP || errno == EINVAL || errno == ENOTTY)) {
+ 		/* 
+ 		 * If we are not on a file system that supports this,
+ 		 * then fall back to a plain fsync. 
+@@ -102,6 +189,7 @@
+ #else
+ 	ret = fsync(fildes);
+ #endif
++	if (ret) ezntfs_error();
+ 	return ret;
+ }
+ 
+@@ -128,6 +216,13 @@
+ 		ntfs_log_perror("Failed to access '%s'", dev->d_name);
+ 		return -1;
+ 	}
++#ifdef EZNTFS_IMAGE_FAULTS
++	if (!geteuid() || !S_ISREG(sbuf.st_mode) || sbuf.st_uid != geteuid()) {
++		errno = EPERM;
++		return -1;
++	}
++	flags |= O_NOFOLLOW;
++#endif
+ 	if (S_ISBLK(sbuf.st_mode))
+ 		NDevSetBlock(dev);
+ 	
+@@ -183,6 +278,16 @@
+ 		goto err_out;
+ 	}
+ 	
++#ifdef EZNTFS_IMAGE_FAULTS
++	struct stat opened;
++	if (fstat(DEV_FD(dev),&opened) || !S_ISREG(opened.st_mode) ||
++	    opened.st_dev != sbuf.st_dev || opened.st_ino != sbuf.st_ino) {
++		close(DEV_FD(dev));
++		err = EPERM;
++		goto err_out;
++	}
++#endif
++	ez_opened = 1;
+ 	NDevSetOpen(dev);
+ 	return 0;
+ err_out:
+@@ -221,7 +326,10 @@
+ 	flk.l_start = flk.l_len = 0LL;
+ 	if (fcntl(DEV_FD(dev), F_SETLK, &flk))
+ 		ntfs_log_perror("Could not unlock %s", dev->d_name);
++	if (ez_inject(DEV_FD(dev),"fail-close"))
++		ezntfs_error();
+ 	if (close(DEV_FD(dev))) {
++		ezntfs_error();
+ 		ntfs_log_perror("Failed to close device %s", dev->d_name);
+ 		return -1;
+ 	}
+@@ -281,7 +389,10 @@
+ 		return -1;
+ 	}
+ 	NDevSetDirty(dev);
+-	return write(DEV_FD(dev), buf, count);
++	s64 n = ez_inject(DEV_FD(dev),"fail-write") ? -1
++		: write(DEV_FD(dev), buf, count);
++	if (n != count) ezntfs_error();
++	return n;
+ }
+ 
+ /**
+@@ -320,7 +431,10 @@
+ 		return -1;
+ 	}
+ 	NDevSetDirty(dev);
+-	return pwrite(DEV_FD(dev), buf, count, offset);
++	s64 n = ez_inject(DEV_FD(dev),"fail-write") ? -1
++		: pwrite(DEV_FD(dev), buf, count, offset);
++	if (n != count) ezntfs_error();
++	return n;
+ }
+ 
+ /**
+--- a/libntfs-3g/inode.c
++++ b/libntfs-3g/inode.c
+@@ -949,6 +949,9 @@
+  *	EBUSY	- Inode and/or one of its extents is busy, try again later.
+  *	EIO	- I/O error while writing the inode (or one of its extents).
+  */
++/* ezNTFS changes, 2026-12-03. Preserve metadata errors at teardown. */
++extern void ezntfs_error(void);
++
+ static int ntfs_inode_sync_in_dir(ntfs_inode *ni, ntfs_inode *dir_ni)
+ {
+ 	int ret = 0;
+@@ -1074,6 +1077,7 @@
+ 	}
+ 	
+ 	ntfs_log_leave("\n");
++	if (ret) ezntfs_error();
+ 	return ret;
+ }
+ 
+--- a/src/ntfs-3g.c
++++ b/src/ntfs-3g.c
+@@ -1644,6 +1644,11 @@
+ 	return res;
+ }
+ 
++/* ezNTFS changes, 2026-12-03. GPL-2.0-or-later as above. */
++extern int ezntfs_begin(int foreground);
++extern void ezntfs_error(void);
++extern int ezntfs_finish(int rc);
++
+ static int ntfs_fuse_write(const char *org_path, const char *buf, size_t size,
+ 		off_t offset, struct fuse_file_info *fi __attribute__((unused)))
+ {
+@@ -1652,6 +1657,7 @@
+ 	char *path = NULL;
+ 	ntfschar *stream_name;
+ 	int stream_name_len, res, total = 0;
++	size_t requested = size;
+ 
+ 	stream_name_len = ntfs_fuse_parse_path(org_path, &path, &stream_name);
+ 	if (stream_name_len < 0) {
+@@ -1710,12 +1716,13 @@
+ 		ntfs_attr_close(na);
+ 	if (res > 0)
+ 		set_archive(ni);
+-	if (ntfs_inode_close(ni))
+-		set_fuse_error(&res);
++	if (ntfs_inode_close(ni) && res >= 0)
++		res = errno ? -errno : -EIO;
+ 	free(path);
+ 	if (stream_name_len)
+ 		free(stream_name);
+ out:	
++	if (res < 0 || (size_t)res != requested) ezntfs_error();
+ 	return res;
+ }
+ 
+@@ -1794,6 +1801,7 @@
+ 	if (stream_name_len)
+ 		free(stream_name);
+ out:	
++	if (res) ezntfs_error();
+ 	return res;
+ }
+ 
+@@ -2910,8 +2918,10 @@
+ 
+ 		/* sync the full device */
+ 	ret = ntfs_device_sync(ctx->vol->dev);
+-	if (ret)
+-		ret = -errno;
++	if (ret) {
++		ezntfs_error();
++		ret = errno ? -errno : -EIO;
++	}
+ 	return (ret);
+ }
+ 
+@@ -3931,8 +3941,10 @@
+ 		ntfs_destroy_security_context(&security);
+ 	}
+ 	
+-	if (ntfs_umount(ctx->vol, FALSE))
++	if (ntfs_umount(ctx->vol, FALSE)) {
++		ezntfs_error();
+ 		ntfs_log_perror("Failed to close volume %s", opts.device);
++	}
+ 	
+ 	ctx->vol = NULL;
+ }
+@@ -4376,6 +4388,8 @@
+ 		err = NTFS_VOLUME_SYNTAX_ERROR;
+ 		goto err_out;
+ 	}
++	if (ezntfs_begin(ctx->no_detach))
++		return NTFS_VOLUME_FUSE_ERROR;
+ 	if (!ntfs_check_if_mounted(opts.device,&existing_mount)
+ 	    && (existing_mount & NTFS_MF_MOUNTED)
+ 		/* accept multiple read-only mounts */
+@@ -4576,9 +4590,7 @@
+ 	    && !ctx->uid && ctx->gid)
+ 		ntfs_log_error("Warning : using problematic uid==0 and gid!=0\n");
+ 	
+-	fuse_loop(fh);
+-	
+-	err = 0;
++	err = fuse_loop(fh) ? NTFS_VOLUME_FUSE_ERROR : 0;
+ 
+ 	fuse_unmount(opts.mnt_point, ctx->fc);
+ 	fuse_destroy(fh);
+@@ -4598,5 +4610,5 @@
+ 	free(parsed_options);
+ 	free(opts.options);
+ 	free(opts.device);
+-	return err;
+-}
++	return ezntfs_finish(err);
++}

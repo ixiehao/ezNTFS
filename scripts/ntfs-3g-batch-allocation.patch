@@ -1,0 +1,98 @@
+--- a/src/ntfs-3g.c
++++ b/src/ntfs-3g.c
+@@ -1804,7 +1804,60 @@
+ 	if (res) ezntfs_error();
+ 	return res;
+ }
++
++/* ezNTFS private copy staging. GPL-2.0-or-later.
++ * Grow only the next chunk of an ordinary, sequential staging file. */
++#define EZNTFS_BATCH_BYTES (64LL * 1024 * 1024)
+ 
++static BOOL ezntfs_staged_file(const char *path)
++{
++	static const char prefix[] = ".ezntfs-";
++	static const char suffix[] = ".partial";
++	const size_t prefix_length = sizeof(prefix) - 1;
++	const size_t component_length = prefix_length + 36 + sizeof(suffix) - 1;
++	const char *component = path;
++	while (*component) {
++		if (*component == '/') {
++			component++;
++			continue;
++		}
++		const char *end = strchr(component, '/');
++		if (!end)
++			break;
++		if ((size_t)(end - component) == component_length && end[1] &&
++		    !memcmp(component, prefix, prefix_length) &&
++		    !memcmp(component + prefix_length + 36, suffix, sizeof(suffix) - 1)) {
++			const char *uuid = component + prefix_length;
++			size_t i;
++			for (i = 0; i < 36; i++) {
++				char c = uuid[i];
++				if (i == 8 || i == 13 || i == 18 || i == 23) {
++					if (c != '-') break;
++				} else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
++					break;
++				}
++			}
++			if (i == 36)
++				return TRUE;
++		}
++		component = end + 1;
++	}
++	return FALSE;
++}
++
++static BOOL ezntfs_staged_growth(const char *path, int stream_name_len,
++		ntfs_inode *ni, ntfs_attr *na, s64 size)
++{
++	return !stream_name_len && !na->data_flags &&
++		!(ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) &&
++		ni->mrec->link_count == const_cpu_to_le16(1) &&
++		!(ni->flags & (FILE_ATTR_REPARSE_POINT | FILE_ATTR_SPARSE_FILE |
++			FILE_ATTR_COMPRESSED | FILE_ATTR_ENCRYPTED)) &&
++		na->initialized_size == na->data_size && size > na->data_size &&
++		size - na->data_size <= EZNTFS_BATCH_BYTES &&
++		ezntfs_staged_file(path);
++}
++
+ /*
+  *	Common part for truncate() and ftruncate()
+  */
+@@ -1823,6 +1876,7 @@
+ 	ntfschar *stream_name;
+ 	int stream_name_len;
+ 	s64 oldsize;
++	BOOL staged_growth = FALSE;
+ #if !KERNELPERMS | (POSIXACLS & !KERNELACLS)
+ 	struct SECURITY_CONTEXT security;
+ #endif
+@@ -1880,7 +1934,16 @@
+ 		 * zero, which is optimized as creating a hole when possible. 
+ 		 */
+ 	oldsize = na->data_size;
+-	if ((na->data_flags & ATTR_COMPRESSION_MASK)
++	staged_growth = ezntfs_staged_growth(path, stream_name_len, ni, na, size);
++	if (staged_growth) {
++		if (ntfs_attr_truncate_solid(na, size))
++			goto exit;
++		if (na->data_size != size || na->allocated_size < size ||
++		    na->initialized_size != oldsize) {
++			errno = EIO;
++			goto exit;
++		}
++	} else if ((na->data_flags & ATTR_COMPRESSION_MASK)
+ 	    && (size > na->initialized_size)) {
+ 		char zero = 0;
+ 		if (ntfs_attr_pwrite(na, size - 1, 1, &zero) <= 0)
+@@ -1904,6 +1967,8 @@
+ 	free(path);
+ 	if (stream_name_len)
+ 		free(stream_name);
++	if (staged_growth && res && res != -ENOSPC)
++		ezntfs_error();
+ 	return res;
+ }
+ 

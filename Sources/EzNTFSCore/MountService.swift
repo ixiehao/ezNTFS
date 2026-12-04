@@ -45,6 +45,8 @@ public struct MountRequest: Codable, Sendable {
 
 @objc public protocol EzNTFSMountService {
     func check(reply: @escaping @Sendable (String?) -> Void)
+    func status(request: Data, reply: @escaping @Sendable (String?) -> Void)
+    func eject(request: Data, reply: @escaping @Sendable (String?) -> Void)
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void)
 }
 
@@ -59,7 +61,7 @@ public enum MountServiceClient {
 
     public static func mount(_ volume: ExternalVolume, transferSize: TransferSize = .large) throws {
         let actual = try Disks.confirm(volume)
-        if actual.isWritable { return }
+        if actual.isWritable { return try status(actual) }
         let request = try JSONEncoder().encode(MountRequest(actual, transferSize: transferSize))
         if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
             try call(timeout: 60) { proxy, reply in proxy.mount(request: request, reply: reply) }
@@ -70,12 +72,36 @@ public enum MountServiceClient {
         guard confirmed.isWritable else {
             throw EZError("系统尚未确认目标卷可写。")
         }
+        try status(confirmed)
         if let mount = confirmed.mount {
-            try MountedTransferSize.record(transferSize, at: MountedDisk.at(mount.path), persist: true)
+            try MountedTransferSize.record(transferSize, batchAllocation: SystemDriver.supportsBatchAllocation,
+                                           at: MountedDisk.at(mount.path), persist: true)
         }
     }
 
-    private static func callLegacy(request: Data? = nil) throws {
+    // No local fallback: a timeout or a lost XPC reply cannot establish that
+    // this device was cleanly released. The service revalidates the identity.
+    public static func eject(_ volume: ExternalVolume) throws {
+        let request = try JSONEncoder().encode(MountRequest(volume))
+        if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
+            try call(timeout: 120) { proxy, reply in proxy.eject(request: request, reply: reply) }
+        } else {
+            try callLegacy(request: request, operation: "eject", timeout: 120)
+        }
+    }
+
+    // The service uses its records and the targeted IOKit and Disk Arbitration description.
+    public static func status(_ volume: ExternalVolume) throws {
+        let request = try JSONEncoder().encode(MountRequest(volume))
+        if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
+            try call(timeout: 8) { proxy, reply in proxy.status(request: request, reply: reply) }
+        } else {
+            try callLegacy(request: request, operation: "status", timeout: 8)
+        }
+    }
+
+    private static func callLegacy(request: Data? = nil, operation: String = "mount",
+                                   timeout: TimeInterval = 60) throws {
         let identity = try MountServiceConfiguration.Identity.load()
         try SystemDriver.verifyCode(at: SystemDriver.serviceExecutable, requirement: identity.serviceRequirement)
         let connection = xpc_connection_create_mach_service(MountServiceConfiguration.name, nil,
@@ -86,13 +112,13 @@ public enum MountServiceClient {
         defer { xpc_connection_cancel(connection) }
 
         // The first round trip verifies the daemon before sending disk identifiers.
-        try sendLegacy(on: connection, request: nil, timeout: 4)
-        if let request { try sendLegacy(on: connection, request: request, timeout: 60) }
+        try sendLegacy(on: connection, operation: "check", request: nil, timeout: 4)
+        if let request { try sendLegacy(on: connection, operation: operation, request: request, timeout: timeout) }
     }
 
-    private static func sendLegacy(on connection: xpc_connection_t, request: Data?, timeout: TimeInterval) throws {
+    private static func sendLegacy(on connection: xpc_connection_t, operation: String, request: Data?, timeout: TimeInterval) throws {
         let message = xpc_dictionary_create(nil, nil, 0)
-        xpc_dictionary_set_string(message, "operation", request == nil ? "check" : "mount")
+        xpc_dictionary_set_string(message, "operation", operation)
         if let request {
             request.withUnsafeBytes { bytes in
                 if let base = bytes.baseAddress { xpc_dictionary_set_data(message, "request", base, bytes.count) }
@@ -140,7 +166,7 @@ public enum MountServiceClient {
         try state.wait(timeout: timeout)
     }
 
-    private final class Reply: @unchecked Sendable {
+    final class Reply: @unchecked Sendable {
         private let semaphore = DispatchSemaphore(value: 0)
         private let lock = NSLock()
         private var completed = false

@@ -1,0 +1,106 @@
+--- a/libntfs-3g/raw.inc
++++ b/libntfs-3g/raw.inc
+@@ -2,8 +2,10 @@
+  * Single foreground volume, no raw pathname input, no deferred writes. */
+ #include "sector.h"
+ #include <sys/disk.h>
++#include <CoreFoundation/CFDictionary.h>
+ #include <CoreFoundation/CFNumber.h>
+ #include <IOKit/IOKitLib.h>
++#include <IOKit/storage/IOStorageProtocolCharacteristics.h>
+ #include <inttypes.h>
+ 
+ typedef struct {
+@@ -38,27 +40,45 @@
+     return ok;
+ }
+ 
+-/* Permit test images and a Toshiba USB partition only. Never open a whole USB disk. */
+-static int allowed(io_registry_entry_t media, const char *bsd) {
+-    io_registry_entry_t e=media;
+-    IOObjectRetain(e);
+-    int ok=0;
+-    for (int i=0;i<64;i++) {
+-        if (IOObjectConformsTo(e,"IODiskImageBlockStorageDeviceOutKernel")) {
+-            ok=1; break;
+-        }
+-        if (IOObjectConformsTo(e,"IOUSBHostDevice")) {
+-            ok=strchr(bsd+4,'s') && prop_is(e,CFSTR("idVendor"),0x480) &&
+-                prop_is(e,CFSTR("idProduct"),0xa208);
++static int external_storage(io_registry_entry_t entry) {
++    CFTypeRef value = IORegistryEntryCreateCFProperty(entry,
++        CFSTR(kIOPropertyProtocolCharacteristicsKey), kCFAllocatorDefault, 0);
++    if (!value) return 0;
++
++    int external = 0;
++    if (CFGetTypeID(value) == CFDictionaryGetTypeID()) {
++        CFDictionaryRef properties = (CFDictionaryRef)value;
++        CFTypeRef location = CFDictionaryGetValue(properties,
++            CFSTR(kIOPropertyPhysicalInterconnectLocationKey));
++        CFTypeRef transport = CFDictionaryGetValue(properties,
++            CFSTR(kIOPropertyPhysicalInterconnectTypeKey));
++        external = location && CFEqual(location, CFSTR(kIOPropertyExternalKey)) &&
++            transport && CFGetTypeID(transport) == CFStringGetTypeID() &&
++            CFStringGetLength((CFStringRef)transport) > 0 &&
++            !CFEqual(transport, CFSTR("Virtual Interface"));
++    }
++    CFRelease(value);
++    return external;
++}
++
++/* Bind to the nearest physical storage device in the media's service chain. */
++static int allowed(io_registry_entry_t media) {
++    io_registry_entry_t entry = media;
++    IOObjectRetain(entry);
++    int external = 0;
++    for (int depth = 0; depth < 64; depth++) {
++        if (IOObjectConformsTo(entry, "IOBlockStorageDevice")) {
++            external = external_storage(entry);
+             break;
+         }
+-        io_registry_entry_t parent=0;
+-        if (IORegistryEntryGetParentEntry(e,kIOServicePlane,&parent)) break;
+-        IOObjectRelease(e);
+-        e=parent;
++        io_registry_entry_t parent = 0;
++        if (IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) != KERN_SUCCESS)
++            break;
++        IOObjectRelease(entry);
++        entry = parent;
+     }
+-    IOObjectRelease(e);
+-    return ok;
++    IOObjectRelease(entry);
++    return external;
+ }
+ 
+ static int identity(raw_dev *r) {
+@@ -71,7 +91,7 @@
+         prop_is(e,CFSTR("BSD Major"),major(r->bdev)) &&
+         prop_is(e,CFSTR("BSD Minor"),minor(r->bdev)) &&
+         prop_is(e,CFSTR("Size"),r->size) &&
+-        prop_is(e,CFSTR("Preferred Block Size"),r->unit) && allowed(e,r->bsd);
++        prop_is(e,CFSTR("Preferred Block Size"),r->unit) && allowed(e);
+     IOObjectRelease(e);
+     if (!ok) { errno=ENODEV; return -1; }
+     return 0;
+@@ -104,9 +124,17 @@
+     if (strncmp(path,"/dev/disk",9)) { errno=EINVAL;return -1; }
+     const char *suffix=path+9;
+     size_t k=strspn(suffix,"0123456789");
+-    if (!k || k>6 || (suffix[k] && strcmp(suffix+k,"s1"))) { errno=EINVAL;return -1; }
++    if (!k) { errno = EINVAL; return -1; }
++    if (suffix[k] == 's') {
++        const char *partition = suffix + k + 1;
++        size_t digits = strspn(partition, "0123456789");
++        if (!digits) { errno = EINVAL; return -1; }
++        k += 1 + digits;
++    }
++    if (suffix[k]) { errno = EINVAL; return -1; }
+     char raw[32];
+-    snprintf(raw,sizeof(raw),"/dev/rdisk%s",suffix);
++    int length = snprintf(raw, sizeof(raw), "/dev/rdisk%s", suffix);
++    if (length < 0 || (size_t)length >= sizeof(raw)) { errno = EINVAL; return -1; }
+     raw_dev *r=calloc(1,sizeof(*r));
+     if (!r) return -1;
+     r->fd=-1;

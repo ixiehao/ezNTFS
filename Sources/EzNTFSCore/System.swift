@@ -66,6 +66,7 @@ public func canonicalPath(_ path: String) throws -> String {
 }
 
 public struct VolumeMount: Sendable, Equatable {
+    var fileSystemID: Data?
     public let path: String
     public let kind: String
     public let readOnly: Bool
@@ -79,7 +80,7 @@ public struct VolumeMount: Sendable, Equatable {
     }
 
     // MNT_NOWAIT returns the kernel's cached mount statistics without asking each file system.
-    static func snapshot() throws -> [String: VolumeMount] {
+    static func snapshot(checking wholeDisk: String? = nil) throws -> [String: VolumeMount] {
         let initialCount = getfsstat(nil, 0, MNT_NOWAIT)
         guard initialCount >= 0 else { throw posixError("读取系统挂载表") }
         var capacity = Int(initialCount) + 16
@@ -101,11 +102,16 @@ public struct VolumeMount: Sendable, Equatable {
                 let device = String(source.dropFirst(prefix.count))
                 guard Disks.isPartitionName(device) else { continue }
                 let (bytes, overflow) = UInt64(entry.f_bavail).multipliedReportingOverflow(by: UInt64(entry.f_bsize))
+                if let wholeDisk, mounts[device] != nil,
+                   device == wholeDisk || device.hasPrefix(wholeDisk + "s") {
+                    throw EZError(Disks.ejectUnconfirmedMessage)
+                }
                 mounts[device] = VolumeMount(
                     path: fileSystemString(entry.f_mntonname), kind: fileSystemString(entry.f_fstypename),
                     readOnly: entry.f_flags & UInt32(MNT_RDONLY) != 0,
                     availableCapacity: overflow ? nil : Int64(exactly: bytes)
                 )
+                mounts[device]?.fileSystemID = withUnsafeBytes(of: entry.f_fsid) { Data($0) }
             }
             return mounts
         }
@@ -125,9 +131,12 @@ public struct MountedDisk: Sendable, Equatable {
     public let readOnly: Bool
     public let device: dev_t
     public let transferSize: TransferSize
+    public let batchAllocation: Bool
 
-    public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t, transferSize: TransferSize = .large) {
+    public init(source: String, path: String, kind: String, readOnly: Bool, device: dev_t,
+                transferSize: TransferSize = .large, batchAllocation: Bool = false) {
         self.transferSize = transferSize
+        self.batchAllocation = batchAllocation
         self.source = source
         self.path = path
         self.kind = kind
@@ -140,9 +149,10 @@ public struct MountedDisk: Sendable, Equatable {
         guard statfs(path, &fs) == 0 else { throw posixError("读取挂载状态") }
         var attributes = stat()
         guard lstat(path, &attributes) == 0 else { throw posixError("读取目录状态") }
+        let settings = MountedTransferSize.settings(for: fs)
         return MountedDisk(source: fileSystemString(fs.f_mntfromname), path: fileSystemString(fs.f_mntonname),
                            kind: fileSystemString(fs.f_fstypename), readOnly: (fs.f_flags & UInt32(MNT_RDONLY)) != 0,
-                           device: attributes.st_dev, transferSize: MountedTransferSize.size(for: fs))
+                           device: attributes.st_dev, transferSize: settings.size, batchAllocation: settings.batchAllocation)
     }
 
     public func attached(to partition: String) -> Bool {
