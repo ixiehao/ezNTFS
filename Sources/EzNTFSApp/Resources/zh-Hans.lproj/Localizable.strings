@@ -60,6 +60,14 @@
 "error.hibernated" = "这个 NTFS 卷保留了 Windows 休眠状态。请在 Windows 中完全关机后重试。";
 "error.login" = "无法更改登录设置。请检查系统设置中的「登录项与扩展」。";
 "error.mount" = "无法挂载为读写。请打开「技术详情」查看驱动返回的信息。";
+"error.mountPointOccupied" = "硬盘原来的位置仍被占用，暂时无法切换为读写。";
+"error.mountPointOtherVolume" = "另一个卷占用了这块硬盘原来的位置。";
+"error.mountPointDirectory" = "硬盘原来的位置仍有同名文件夹，暂时无法切换为读写。";
+"error.mountPointLink" = "硬盘原来的位置被一个链接占用。";
+"error.mountPointExistingItem" = "硬盘原来的位置已有文件或其他项目。";
+"error.mountPointInvalid" = "macOS 提供的位置无法用于读写挂载。";
+"error.mountPointPermission" = "挂载服务没有权限使用这块硬盘原来的位置。";
+"error.mountPointUnavailable" = "暂时无法在这块硬盘原来的位置启用读写。";
 "error.nigate" = "Nigate 正在运行。退出后再用 ezNTFS 挂载。";
 "error.noIdentity" = "这块硬盘缺少稳定标识，可手动挂载。";
 "error.openPermissions" = "打开权限设置";
@@ -68,6 +76,12 @@
 "error.permissionRetryHint" = "Service.app 已开启？直接点「重试挂载」。";
 "error.refresh" = "无法刷新硬盘状态。请稍后重试。";
 "error.saveAutoMount" = "无法保存这块硬盘的自动挂载设置。";
+"error.mountPointPath" = "原挂载位置 %@";
+"error.mountPointTryAgain" = "等几秒，再点「重试挂载」。如果仍然失败，请安全弹出硬盘，再重新连接。";
+"error.mountPointEjectOther" = "请先安全弹出占用这个位置的另一个卷，再点「重试挂载」。";
+"error.mountPointKeepItem" = "请保留这个项目。需要协助时，可复制诊断信息。";
+"error.rawDiagnostic" = "显示原始错误";
+"error.copyDiagnostic" = "复制诊断信息";
 "error.technical" = "技术详情";
 "health.checking" = "正在检查本机读写组件…";
 "health.checkingMount" = "正在检查读写组件，请稍后重试。";

@@ -6,14 +6,14 @@
 
 常用的盘可以单独开启自动挂载。拷重要素材时，可用「复制并校验」逐个读回副本，核对 SHA-256。底层读写由 NTFS-3G 和 macFUSE 提供。
 
-## 下载 0.5.6 正式版
+## 下载 0.5.7 正式版
 
 | Mac | 最低系统 | 安装包 |
 | --- | --- | --- |
-| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-Intel-Monterey-Setup.zip) |
+| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
 
-[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.6) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
+[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
 <img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 的三块演示硬盘及挂载状态">
 

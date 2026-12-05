@@ -1,0 +1,474 @@
+--- a/include/ntfs-3g/attrib.h
++++ b/include/ntfs-3g/attrib.h
+@@ -352,6 +352,8 @@
+ 
+ extern int ntfs_attr_truncate(ntfs_attr *na, const s64 newsize);
+ extern int ntfs_attr_truncate_solid(ntfs_attr *na, const s64 newsize);
++extern int ntfs_attr_reserve_tail(ntfs_attr *na, const s64 size);
++extern int ntfs_attr_release_tail(ntfs_attr *na);
+ 
+ /**
+  * get_attribute_value_length - return the length of the value of an attribute
+--- a/include/ntfs-3g/lcnalloc.h
++++ b/include/ntfs-3g/lcnalloc.h
+@@ -38,6 +38,9 @@
+ 	LAST_ZONE	= 1,	/* For sanity checking. */
+ } NTFS_CLUSTER_ALLOCATION_ZONES;
+ 
++extern void ntfs_cluster_trace_enable(void);
++extern void ntfs_cluster_trace_report(void);
++
+ extern runlist *ntfs_cluster_alloc(ntfs_volume *vol, VCN start_vcn, s64 count,
+ 		LCN start_lcn, const NTFS_CLUSTER_ALLOCATION_ZONES zone);
+ 
+--- a/libntfs-3g/attrib.c
++++ b/libntfs-3g/attrib.c
+@@ -6520,7 +6520,7 @@
+  *	ENOSPC - There is no enough space in base mft to resize $ATTRIBUTE_LIST.
+  */
+ static int ntfs_non_resident_attr_expand_i(ntfs_attr *na, const s64 newsize,
+-					hole_type holes)
++					hole_type holes, BOOL allocation_only)
+ {
+ 	LCN lcn_seek_from;
+ 	VCN first_free_vcn;
+@@ -6547,7 +6547,7 @@
+ 		return -1;
+ 	}
+ 
+-	if (na->type == AT_DATA)
++	if (!allocation_only && na->type == AT_DATA)
+ 		NAttrSetDataAppending(na);
+ 	/* Save for future use. */
+ 	org_alloc_size = na->allocated_size;
+@@ -6645,7 +6645,8 @@
+ 			/* Failed, free just allocated clusters. */
+ 			err = errno;
+ 			ntfs_log_perror("Run list merge failed");
+-			ntfs_cluster_free_from_rl(vol, rl);
++			if (ntfs_cluster_free_from_rl(vol, rl))
++				err = EIO;
+ 			free(rl);
+ 			errno = err;
+ 			return -1;
+@@ -6675,6 +6676,10 @@
+ 		}
+ 	}
+ 
++	/* Mapping pairs publish the allocation without moving EOF or VDL. */
++	if (allocation_only)
++		return 0;
++
+ 	ctx = ntfs_attr_get_search_ctx(na->ni, NULL);
+ 	if (!ctx) {
+ 		err = errno;
+@@ -6736,6 +6741,8 @@
+ 		free(na->rl);
+ 		na->rl = NULL;
+ 		ntfs_log_perror("Couldn't truncate runlist. Rollback failed");
++		if (allocation_only)
++			err = EIO;
+ 	} else {
+ 		NAttrSetRunlistDirty(na);
+ 		/* Prepare to mapping pairs update. */
+@@ -6744,6 +6751,8 @@
+ 		if (ntfs_attr_update_mapping_pairs(na, 0 /*na->allocated_size >>
+ 					vol->cluster_size_bits*/)) {
+ 			ntfs_log_perror("Failed to restore old mapping pairs");
++			if (allocation_only)
++				err = EIO;
+ 		}
+ 	}
+ 	errno = err;
+@@ -6761,7 +6770,7 @@
+ 	int ret; 
+ 	
+ 	ntfs_log_enter("Entering\n");
+-	ret = ntfs_non_resident_attr_expand_i(na, newsize, holes);
++	ret = ntfs_non_resident_attr_expand_i(na, newsize, holes, FALSE);
+ 	ntfs_log_leave("\n");
+ 	return ret;
+ }
+@@ -6885,6 +6894,45 @@
+ int ntfs_attr_truncate_solid(ntfs_attr *na, const s64 newsize)
+ {
+ 	return (ntfs_attr_truncate_i(na, newsize, HOLES_NO));
++}
++
++/* Only ordinary, nonresident unnamed data can own speculative clusters. */
++static BOOL ntfs_attr_supports_reserved_tail(ntfs_attr *na)
++{
++	return na && na->type == AT_DATA && na->name == AT_UNNAMED &&
++		NAttrNonResident(na) && !na->data_flags;
++}
++
++int ntfs_attr_reserve_tail(ntfs_attr *na, const s64 size)
++{
++	if (!ntfs_attr_supports_reserved_tail(na) || size < 0 ||
++			size > INT64_MAX - (na->ni->vol->cluster_size - 1)) {
++		errno = EINVAL;
++		return -1;
++	}
++	if (size <= na->allocated_size)
++		return 0;
++	return ntfs_non_resident_attr_expand_i(na, size, HOLES_NO, TRUE);
++}
++
++int ntfs_attr_release_tail(ntfs_attr *na)
++{
++	s64 used;
++
++	/* A concurrent truncate may already have dropped the allocation. */
++	if (!ntfs_attr_supports_reserved_tail(na))
++		return 0;
++	if (na->data_size < 0 ||
++			na->data_size > INT64_MAX - (na->ni->vol->cluster_size - 1)) {
++		errno = EIO;
++		return -1;
++	}
++	used = (na->data_size + na->ni->vol->cluster_size - 1) &
++		~((s64)na->ni->vol->cluster_size - 1);
++	if (used >= na->allocated_size)
++		return 0;
++	/* The public truncate short-circuits when the logical size is unchanged. */
++	return ntfs_non_resident_attr_shrink(na, na->data_size);
+ }
+ 
+ /*
+--- a/libntfs-3g/lcnalloc.c
++++ b/libntfs-3g/lcnalloc.c
+@@ -36,6 +36,8 @@
+ #include <errno.h>
+ #endif
+ 
++#include <time.h>
++
+ #include "types.h"
+ #include "attrib.h"
+ #include "bitmap.h"
+@@ -60,6 +62,25 @@
+ 	ZONE_DATA1 = 2,
+ 	ZONE_DATA2 = 4
+ } ;
++
++/* One foreground mount per process. The normal allocator pays one branch. */
++static BOOL allocation_trace_enabled;
++static struct {
++	unsigned long long calls, failures, clusters, elapsed_ns;
++} allocation_trace;
++
++void ntfs_cluster_trace_enable(void)
++{
++	allocation_trace_enabled = TRUE;
++}
++
++void ntfs_cluster_trace_report(void)
++{
++	if (allocation_trace_enabled)
++		fprintf(stderr, "EZTRACE A %llu %llu %llu %llu\n",
++			allocation_trace.calls, allocation_trace.failures,
++			allocation_trace.clusters, allocation_trace.elapsed_ns);
++}
+ 
+ static void ntfs_cluster_set_zone_pos(LCN start, LCN end, LCN *pos, LCN tc)
+ {
+@@ -247,6 +268,14 @@
+ 	u8 done_zones = 0;
+ 	u8 has_guess, used_zone_pos;
+ 	int err = 0, rlpos, rlsize, buf_size;
++	BOOL trace = allocation_trace_enabled && zone == DATA_ZONE && count > 0;
++	struct timespec trace_start, trace_end;
++
++	if (trace) {
++		int saved_errno = errno;
++		trace = clock_gettime(CLOCK_MONOTONIC, &trace_start) == 0;
++		errno = saved_errno;
++	}
+ 
+ 	ntfs_log_enter("Entering with count = 0x%llx, start_lcn = 0x%llx, "
+ 		       "zone = %s_ZONE.\n", (long long)count, (long long)
+@@ -545,7 +574,18 @@
+ 		ntfs_log_perror("Failed to allocate clusters");
+ 		rl = NULL;
+ 	}
+-out:	
++out:
++	if (trace) {
++		int saved_errno = errno;
++		allocation_trace.calls++;
++		allocation_trace.failures += !rl;
++		allocation_trace.clusters += count;
++		if (!clock_gettime(CLOCK_MONOTONIC, &trace_end))
++			allocation_trace.elapsed_ns +=
++				(trace_end.tv_sec - trace_start.tv_sec) * 1000000000LL +
++				trace_end.tv_nsec - trace_start.tv_nsec;
++		errno = saved_errno;
++	}
+ 	ntfs_log_leave("\n");
+ 	return rl;
+ 
+@@ -561,7 +601,8 @@
+ 		rl[rlpos].lcn = LCN_RL_NOT_MAPPED;
+ 		rl[rlpos].length = 0;
+ 		ntfs_debug_runlist_dump(rl);
+-		ntfs_cluster_free_from_rl(vol, rl);
++		if (ntfs_cluster_free_from_rl(vol, rl))
++			err = EIO;
+ 		free(rl);
+ 		rl = NULL;
+ 	}
+--- a/src/ntfs-3g.c
++++ b/src/ntfs-3g.c
+@@ -91,6 +91,7 @@
+ 
+ #include "compat.h"
+ #include "attrib.h"
++#include "lcnalloc.h"
+ #include "inode.h"
+ #include "volume.h"
+ #include "dir.h"
+@@ -170,7 +171,8 @@
+ 	CLOSE_COMPRESSED = 1,
+ 	CLOSE_ENCRYPTED = 2,
+ 	CLOSE_DMTIME = 4,
+-	CLOSE_REPARSE = 8
++	CLOSE_REPARSE = 8,
++	CLOSE_EZNTFS_RESERVE = 16
+ };
+ 
+ static struct ntfs_options opts;
+@@ -1662,8 +1664,101 @@
+ extern void ezntfs_error(void);
+ extern int ezntfs_finish(int rc);
+ 
++/* The driver uses fuse_loop, with one request at a time. Limit speculative
++ * allocation to one newly created writer per mount. */
++#define EZNTFS_RESERVE_WARMUP (8LL * 1024 * 1024)
++static BOOL ezntfs_reserve_enabled;
++static struct {
++	MFT_REF ref;
++	s64 next_offset;
++	BOOL reserved;
++} ezntfs_writer;
++
++static MFT_REF ezntfs_inode_ref(const ntfs_inode *ni)
++{
++	return MK_MREF(ni->mft_no, le16_to_cpu(ni->mrec->sequence_number));
++}
++
++static BOOL ezntfs_ordinary_data(int stream_name_len, ntfs_inode *ni,
++		ntfs_attr *na)
++{
++	return !stream_name_len && !na->data_flags &&
++		!(ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) &&
++		ni->mrec->link_count == const_cpu_to_le16(1) &&
++		!(ni->flags & (FILE_ATTR_REPARSE_POINT | FILE_ATTR_SPARSE_FILE |
++			FILE_ATTR_COMPRESSED | FILE_ATTR_ENCRYPTED));
++}
++
++static int ezntfs_reserve_for_write(int stream_name_len, ntfs_inode *ni,
++		ntfs_attr *na, off_t offset, size_t size)
++{
++	if (!size || ezntfs_writer.next_offset < 0)
++		return 0;
++	if (ezntfs_inode_ref(ni) != ezntfs_writer.ref ||
++			offset != ezntfs_writer.next_offset ||
++			offset != na->initialized_size || offset != na->data_size ||
++			!ezntfs_ordinary_data(stream_name_len, ni, na) ||
++			size > EZNTFS_BATCH_BYTES ||
++			offset > INT64_MAX - EZNTFS_BATCH_BYTES - ni->vol->cluster_size) {
++		ezntfs_writer.next_offset = -1;
++		return 0;
++	}
++	if (offset >= EZNTFS_RESERVE_WARMUP && NAttrNonResident(na) &&
++			offset + (s64)size > na->allocated_size) {
++		/* Keep a window available for other writers. Avoid a speculative
++		 * scan when the cached free-cluster count is already too low. */
++		if (ni->vol->free_clusters <
++				(2 * EZNTFS_BATCH_BYTES >> ni->vol->cluster_size_bits)) {
++			ezntfs_writer.next_offset = -1;
++			return 0;
++		}
++		if (ntfs_attr_reserve_tail(na, offset + EZNTFS_BATCH_BYTES)) {
++			/* Retry the actual write once without speculative allocation. */
++			ezntfs_writer.next_offset = -1;
++			if (errno != ENOSPC)
++				return -errno;
++		} else
++			ezntfs_writer.reserved = TRUE;
++	}
++	return 0;
++}
++
++static int ezntfs_release_reserved_tail(void)
++{
++	MFT_REF ref = ezntfs_writer.ref;
++	BOOL reserved = ezntfs_writer.reserved;
++	ntfs_inode *ni;
++	ntfs_attr *na;
++	int res;
++
++	ezntfs_writer.ref = 0;
++	ezntfs_writer.reserved = FALSE;
++	if (!reserved)
++		return 0;
++	if (ezntfs_io_begin(ctx->vol->dev))
++		return -errno;
++
++	/* Use the record and sequence, so rename never redirects the cleanup. */
++	ni = ntfs_inode_open(ctx->vol, ref);
++	if (!ni)
++		return errno == ENOENT ? 0 : -errno;
++	res = -EIO;
++	if (ezntfs_inode_ref(ni) == ref) {
++		na = ntfs_attr_open(ni, AT_DATA, AT_UNNAMED, 0);
++		if (!na)
++			res = errno == ENOENT ? 0 : -errno;
++		else {
++			res = ntfs_attr_release_tail(na) ? -errno : 0;
++			ntfs_attr_close(na);
++		}
++	}
++	if (ntfs_inode_close(ni))
++		set_fuse_error(&res);
++	return res;
++}
++
+ static int ntfs_fuse_write(const char *org_path, const char *buf, size_t size,
+-		off_t offset, struct fuse_file_info *fi __attribute__((unused)))
++		off_t offset, struct fuse_file_info *fi)
+ {
+ 	ntfs_inode *ni = NULL;
+ 	ntfs_attr *na = NULL;
+@@ -1671,6 +1766,7 @@
+ 	ntfschar *stream_name;
+ 	int stream_name_len, res, total = 0;
+ 	size_t requested = size;
++	BOOL reserve = fi && (fi->fh & CLOSE_EZNTFS_RESERVE);
+ 
+ 	if (ezntfs_io_begin(ctx->vol->dev))
+ 		return -errno;
+@@ -1707,6 +1803,11 @@
+ 	if (!na) {
+ 		res = -errno;
+ 		goto exit;
++	}
++	if (reserve) {
++		res = ezntfs_reserve_for_write(stream_name_len, ni, na, offset, size);
++		if (res)
++			goto exit;
+ 	}
+ 	while (size) {
+ 		s64 ret = ntfs_attr_pwrite(na, offset, size, buf + total);
+@@ -1737,7 +1838,9 @@
+ 	free(path);
+ 	if (stream_name_len)
+ 		free(stream_name);
+-out:	
++out:
++	if (reserve && ezntfs_writer.next_offset >= 0)
++		ezntfs_writer.next_offset = res >= 0 ? offset : -1;
+ 	if (res < 0 || (size_t)res != requested) ezntfs_error();
+ 	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+@@ -1750,14 +1853,20 @@
+ 	char *path = NULL;
+ 	ntfschar *stream_name;
+ 	int stream_name_len, res;
++	int reserve_error = 0;
+ 
+ 	if (!fi) {
+ 		res = -EINVAL;
+ 		goto out;
+ 	}
+ 
++	if (fi->fh & CLOSE_EZNTFS_RESERVE) {
++		reserve_error = ezntfs_release_reserved_tail();
++		fi->fh &= ~((u64)CLOSE_EZNTFS_RESERVE);
++	}
++
+ 	/* Only for marked descriptors there is something to do */
+-	
++
+ 	if (!fi->fh) {
+ 		res = 0;
+ 		goto out;
+@@ -1816,7 +1925,9 @@
+ 	free(path);
+ 	if (stream_name_len)
+ 		free(stream_name);
+-out:	
++out:
++	if (!res)
++		res = reserve_error;
+ 	if (res) ezntfs_error();
+ 	return ezntfs_io_result(ctx->vol->dev, res);
+ }
+@@ -1863,11 +1974,7 @@
+ static BOOL ezntfs_staged_growth(const char *path, int stream_name_len,
+ 		ntfs_inode *ni, ntfs_attr *na, s64 size)
+ {
+-	return !stream_name_len && !na->data_flags &&
+-		!(ni->mrec->flags & MFT_RECORD_IS_DIRECTORY) &&
+-		ni->mrec->link_count == const_cpu_to_le16(1) &&
+-		!(ni->flags & (FILE_ATTR_REPARSE_POINT | FILE_ATTR_SPARSE_FILE |
+-			FILE_ATTR_COMPRESSED | FILE_ATTR_ENCRYPTED)) &&
++	return ezntfs_ordinary_data(stream_name_len, ni, na) &&
+ 		na->initialized_size == na->data_size && size > na->data_size &&
+ 		size - na->data_size <= EZNTFS_BATCH_BYTES &&
+ 		ezntfs_staged_file(path);
+@@ -2162,6 +2269,7 @@
+ 	mode_t perm;
+ 	struct SECURITY_CONTEXT security;
+ 	int res = 0, uname_len, utarget_len;
++	MFT_REF reserve_ref = 0;
+ 
+ 	dir_path = strdup(org_path);
+ 	if (!dir_path)
+@@ -2312,6 +2420,11 @@
+ 			/* mark a need to update the mtime */
+ 			if (fi && ctx->dmtime)
+ 				fi->fh |= CLOSE_DMTIME;
++			if (ezntfs_reserve_enabled && !ezntfs_writer.ref && fi &&
++					S_ISREG(typemode) && !ezntfs_staged_file(org_path) &&
++					!(ni->flags & (FILE_ATTR_REPARSE_POINT | FILE_ATTR_SPARSE_FILE |
++						FILE_ATTR_COMPRESSED | FILE_ATTR_ENCRYPTED)))
++				reserve_ref = ezntfs_inode_ref(ni);
+ 			NInoSetDirty(ni);
+ 			/*
+ 			 * closing ni requires access to dir_ni to
+@@ -2335,6 +2448,11 @@
+ 	if (utarget)
+ 		free(utarget);
+ 	free(dir_path);
++	if (!res && reserve_ref) {
++		ezntfs_writer.ref = reserve_ref;
++		ezntfs_writer.next_offset = 0;
++		fi->fh |= CLOSE_EZNTFS_RESERVE;
++	}
+ 	return res;
+ }
+ 
+@@ -4475,6 +4593,15 @@
+ 	}
+ 	if (ezntfs_begin(ctx->no_detach, EZNTFS_BATCH_BYTES))
+ 		return NTFS_VOLUME_FUSE_ERROR;
++	{
++		const char *reserve = getenv("EZNTFS_SEQUENTIAL_RESERVE");
++		const char *trace = getenv("EZNTFS_TRACE_ALLOC");
++		/* The service starts the driver with a clean environment. An explicit
++		 * zero is useful for isolated comparisons using the same binary. */
++		ezntfs_reserve_enabled = !reserve || strcmp(reserve, "0");
++		if (trace && !strcmp(trace, "1"))
++			ntfs_cluster_trace_enable();
++	}
+ 	if (!ntfs_check_if_mounted(opts.device,&existing_mount)
+ 	    && (existing_mount & NTFS_MF_MOUNTED)
+ 		/* accept multiple read-only mounts */
+@@ -4695,5 +4822,6 @@
+ 	free(parsed_options);
+ 	free(opts.options);
+ 	free(opts.device);
++	ntfs_cluster_trace_report();
+ 	return ezntfs_finish(err);
+ }

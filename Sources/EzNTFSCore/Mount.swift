@@ -4,6 +4,12 @@ import Foundation
 public enum Mounting {
     public static let releasePendingMessage = "macOS 尚未释放这个 NTFS 分区。"
     public static let driverReadOnlyMessage = "NTFS-3G 只以只读模式打开了这个卷。"
+    private static let mountPointErrorPrefix = "Mount point error "
+    private static let mountPointConflictPrefix = "Mount point conflict: "
+
+    public enum MountPointConflict: String, Sendable {
+        case mountedVolume, directory, symbolicLink, existingItem
+    }
 
     public enum RecoveryStatus: String, Sendable {
         case readOnly = "已确认原生只读挂载。"
@@ -27,6 +33,17 @@ public enum Mounting {
             return (message, nil)
         }
         return (lines[..<index].joined(separator: "\n"), RecoveryStatus(rawValue: lines[index]))
+    }
+
+    public static func mountPointFailure(in cause: String) -> (path: String, code: Int32, conflict: MountPointConflict?)? {
+        let lines = cause.split(separator: "\n", maxSplits: 2)
+        guard cause.hasPrefix(mountPointErrorPrefix),
+              let header = lines.first else { return nil }
+        let fields = header.dropFirst(mountPointErrorPrefix.count).split(separator: " ", maxSplits: 1)
+        guard fields.count == 2, let code = Int32(fields[0]) else { return nil }
+        let conflict = lines.count == 3 && lines[2].hasPrefix(mountPointConflictPrefix)
+            ? MountPointConflict(rawValue: String(lines[2].dropFirst(mountPointConflictPrefix.count))) : nil
+        return (String(fields[1]), code, conflict)
     }
 
     public static func privilegedMount(_ target: MountRequest, uid: UInt32, gid: UInt32) throws {
@@ -54,23 +71,36 @@ public enum Mounting {
             && !name.contains("/") && !name.contains(",") && !name.contains("\n")
         let label = usableName ? name : "ezNTFS"
         let source = "/dev/\(partition)"
+        var preferredPoint = try preferredMountPoint(original: actual.mount?.path ?? candidate.mount?.path,
+                                                     volumeName: name)
         var staging: URL?
+        let confirmReleased = {
+            guard try Disks.confirm(actual).hasReleasedMount else { throw EZError(releasePendingMessage) }
+        }
         defer { if let staging { _ = rmdir(staging.path) } }
         try mountAfterRelease(partition: partition, confirm: {
             let current = try Disks.confirm(actual)
             try DriverSessions.service.status(current, uid: uid)
+            if staging == nil, current.hasConfirmedNativeReadOnlyMount, let mount = current.mount {
+                preferredPoint = try preferredMountPoint(original: mount.path, volumeName: name)
+            }
             return current
-        },
-                              unmount: { _ = try Tool.run(Disks.diskutil, ["unmount", source]) },
-                              restore: {
+        }, beforeUnmount: {
+            try checkDeviceAccessBeforeUnmount(source)
+        }, unmount: {
+            try checkMountCandidate(Disks.confirm(actual))
+            _ = try Tool.run(Disks.diskutil, ["unmount", source])
+        }, restore: {
             if let path = staging?.path, rmdir(path) == 0 { staging = nil }
-            guard try Disks.confirm(actual).hasReleasedMount else { throw EZError(releasePendingMessage) }
+            try confirmReleased()
             _ = try Tool.run(Disks.diskutil, ["mount", "readOnly", source])
         }) {
-            if staging == nil { staging = try createMountPoint(label) }
-            guard let destination = staging, try Disks.confirm(actual).hasReleasedMount else {
-                throw EZError(releasePendingMessage)
+            if staging == nil {
+                try createMountPoint(preferredPoint, recheckReleased: confirmReleased)
+                staging = preferredPoint
             }
+            guard let destination = staging else { throw EZError(releasePendingMessage) }
+            try confirmReleased()
             let environment = driver.directIO ? try directIOEnvironment(for: actual, source: source) : [:]
             try startDriver(driver.path, source: source, destination: destination, label: label,
                             uid: uid, gid: gid, target: actual, transferSize: transferSize,
@@ -82,13 +112,27 @@ public enum Mounting {
         }
     }
 
+    static func checkDeviceAccessBeforeUnmount(_ source: String, openDevice: (String) -> Int32 = openReadOnly) throws {
+        let fd = openDevice(source)
+        guard fd >= 0 else {
+            // A native read-only mount can still have the device open. This does not establish access.
+            if errno == EBUSY || errno == EAGAIN { return }
+            throw posixError("卸载前检查 NTFS 设备访问权限")
+        }
+        _ = close(fd)
+    }
+
+    private static func openReadOnly(_ path: String) -> Int32 {
+        open(path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+    }
+
     private static func directIOEnvironment(for volume: ExternalVolume, source: String) throws -> [String: String] {
         guard volume.testImageOwner == nil,
               let sectorSize = try Disks.directIOSectorSize(for: volume) else { return [:] }
         let bytes = volume.fingerprint.partitionBytes
         guard bytes >= 4096, bytes <= UInt64(Int64.max), bytes % UInt64(sectorSize) == 0 else { return [:] }
 
-        let fd = open(source, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+        let fd = openReadOnly(source)
         guard fd >= 0 else {
             if errno == EBUSY || errno == EAGAIN { throw EZError(releasePendingMessage) }
             throw posixError("核对 NTFS 卷身份")
@@ -118,6 +162,7 @@ public enum Mounting {
     // The mount table, Disk Arbitration and the driver's device lock can clear at
     // different times. Keep the retries in the same identity-checked switch.
     static func mountAfterRelease(partition: String, confirm: () throws -> ExternalVolume,
+                                  beforeUnmount: () throws -> Void = {},
                                   unmount: () throws -> Void, restore: () throws -> Void,
                                   wait: (TimeInterval) -> Void = Thread.sleep(forTimeInterval:),
                                   start: () throws -> Void) throws {
@@ -135,6 +180,7 @@ public enum Mounting {
                 if current.isWritable { return }
                 try checkMountCandidate(current)
                 if !requestedUnmount, current.mount != nil, current.arbitrationMounted == true {
+                    try beforeUnmount()
                     requestedUnmount = true
                     do {
                         try unmount()
@@ -195,13 +241,57 @@ public enum Mounting {
         throw EZError("系统挂载表和 Disk Arbitration 尚未确认只读卷。")
     }
 
-    private static func createMountPoint(_ label: String) throws -> URL {
-        let volumes = URL(fileURLWithPath: "/Volumes", isDirectory: true)
-        let preferred = volumes.appendingPathComponent(label, isDirectory: true)
-        if mkdir(preferred.path, 0o755) == 0 { return preferred }
-        let alternate = volumes.appendingPathComponent("ezNTFS-\(UUID().uuidString.prefix(8))", isDirectory: true)
-        guard mkdir(alternate.path, 0o755) == 0 else { throw posixError("创建挂载点") }
-        return alternate
+    static func preferredMountPoint(original: String?, volumeName: String) throws -> URL {
+        let prefix = "/Volumes/"
+        let path = original ?? prefix + volumeName
+        let name = path.dropFirst(prefix.count)
+        guard path.hasPrefix(prefix), !name.isEmpty, name != ".", name != "..",
+              !name.contains("/"), !name.contains("\0") else {
+            throw mountPointError(path, code: EINVAL)
+        }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    static func createMountPoint(_ preferred: URL, recheckReleased: (() throws -> Void)? = nil,
+                                 wait: (TimeInterval) -> Void = Thread.sleep(forTimeInterval:)) throws {
+        let path = preferred.path
+        // Disk Arbitration can create the directory before publishing the native mount,
+        // or remove it after publishing the unmount.
+        var delays = [0.1, 0.2, 0.4, 0.8, 1.0].makeIterator()
+        while mkdir(path, 0o755) != 0 {
+            let code = errno
+            guard code == EEXIST || code == EBUSY else { throw mountPointError(path, code: code) }
+            let conflict = try mountPointConflict(at: path)
+            // A just-published mount of this volume belongs back in mountAfterRelease.
+            if conflict == .mountedVolume { try recheckReleased?() }
+            guard let recheckReleased, conflict == nil || conflict == .directory,
+                  let delay = delays.next() else {
+                throw mountPointError(path, code: code, conflict: conflict)
+            }
+            wait(delay)
+            try recheckReleased()
+        }
+    }
+
+    static func mountPointConflict(at path: String) throws -> MountPointConflict? {
+        if try VolumeMount.containsMountPoint(path) { return .mountedVolume }
+        var attributes = stat()
+        guard lstat(path, &attributes) == 0 else {
+            let code = errno
+            if code == ENOENT { return nil }
+            throw mountPointError(path, code: code)
+        }
+        switch attributes.st_mode & S_IFMT {
+        case S_IFDIR: return .directory
+        case S_IFLNK: return .symbolicLink
+        default: return .existingItem
+        }
+    }
+
+    private static func mountPointError(_ path: String, code: Int32, conflict: MountPointConflict? = nil) -> EZError {
+        var detail = "\(mountPointErrorPrefix)\(code) \(String(reflecting: path))\n\(String(cString: strerror(code)))"
+        if let conflict { detail += "\n\(mountPointConflictPrefix)\(conflict.rawValue)" }
+        return EZError(detail)
     }
 
     public static func mountImage(source: String, destination: URL, label: String, driver: String? = nil,

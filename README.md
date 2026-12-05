@@ -6,14 +6,14 @@ Read and write Windows NTFS drives on your Mac. ezNTFS is a free, open-source NT
 
 Turn on auto-mount for the drives you use regularly. For important files, **Copy & Verify** reads each copy back and checks its SHA-256 before handing over the batch. ezNTFS uses NTFS-3G and macFUSE.
 
-## Download 0.5.6 (stable)
+## Download 0.5.7 (stable)
 
 | Mac | Minimum system | Installer |
 | --- | --- | --- |
-| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-Intel-Monterey-Setup.zip) |
+| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
 
-[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.6) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
+[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
 <img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS showing three example NTFS drives and their mount status">
 

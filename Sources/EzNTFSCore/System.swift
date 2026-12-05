@@ -79,8 +79,35 @@ public struct VolumeMount: Sendable, Equatable {
         self.availableCapacity = availableCapacity
     }
 
-    // MNT_NOWAIT returns the kernel's cached mount statistics without asking each file system.
     static func snapshot(checking wholeDisk: String? = nil) throws -> [String: VolumeMount] {
+        var mounts: [String: VolumeMount] = [:]
+        for entry in try cachedMountEntries() {
+            let source = fileSystemString(entry.f_mntfromname)
+            let prefix = source.hasPrefix("/dev/rdisk") ? "/dev/r" : "/dev/"
+            guard source.hasPrefix(prefix) else { continue }
+            let device = String(source.dropFirst(prefix.count))
+            guard Disks.isPartitionName(device) else { continue }
+            let (bytes, overflow) = UInt64(entry.f_bavail).multipliedReportingOverflow(by: UInt64(entry.f_bsize))
+            if let wholeDisk, mounts[device] != nil,
+               device == wholeDisk || device.hasPrefix(wholeDisk + "s") {
+                throw EZError(Disks.ejectUnconfirmedMessage)
+            }
+            mounts[device] = VolumeMount(
+                path: fileSystemString(entry.f_mntonname), kind: fileSystemString(entry.f_fstypename),
+                readOnly: entry.f_flags & UInt32(MNT_RDONLY) != 0,
+                availableCapacity: overflow ? nil : Int64(exactly: bytes)
+            )
+            mounts[device]?.fileSystemID = withUnsafeBytes(of: entry.f_fsid) { Data($0) }
+        }
+        return mounts
+    }
+
+    static func containsMountPoint(_ path: String) throws -> Bool {
+        try cachedMountEntries().contains { fileSystemString($0.f_mntonname) == path }
+    }
+
+    // MNT_NOWAIT returns the kernel's cached mount statistics without asking each file system.
+    private static func cachedMountEntries() throws -> ArraySlice<statfs> {
         let initialCount = getfsstat(nil, 0, MNT_NOWAIT)
         guard initialCount >= 0 else { throw posixError("读取系统挂载表") }
         var capacity = Int(initialCount) + 16
@@ -90,30 +117,8 @@ public struct VolumeMount: Sendable, Equatable {
                 getfsstat(buffer.baseAddress, Int32(clamping: buffer.count * MemoryLayout<statfs>.stride), MNT_NOWAIT)
             }
             guard count >= 0 else { throw posixError("读取系统挂载表") }
-            if count >= capacity {
-                capacity *= 2
-                continue
-            }
-            var mounts: [String: VolumeMount] = [:]
-            for entry in entries.prefix(Int(count)) {
-                let source = fileSystemString(entry.f_mntfromname)
-                let prefix = source.hasPrefix("/dev/rdisk") ? "/dev/r" : "/dev/"
-                guard source.hasPrefix(prefix) else { continue }
-                let device = String(source.dropFirst(prefix.count))
-                guard Disks.isPartitionName(device) else { continue }
-                let (bytes, overflow) = UInt64(entry.f_bavail).multipliedReportingOverflow(by: UInt64(entry.f_bsize))
-                if let wholeDisk, mounts[device] != nil,
-                   device == wholeDisk || device.hasPrefix(wholeDisk + "s") {
-                    throw EZError(Disks.ejectUnconfirmedMessage)
-                }
-                mounts[device] = VolumeMount(
-                    path: fileSystemString(entry.f_mntonname), kind: fileSystemString(entry.f_fstypename),
-                    readOnly: entry.f_flags & UInt32(MNT_RDONLY) != 0,
-                    availableCapacity: overflow ? nil : Int64(exactly: bytes)
-                )
-                mounts[device]?.fileSystemID = withUnsafeBytes(of: entry.f_fsid) { Data($0) }
-            }
-            return mounts
+            if count < capacity { return entries.prefix(Int(count)) }
+            capacity *= 2
         }
     }
 }

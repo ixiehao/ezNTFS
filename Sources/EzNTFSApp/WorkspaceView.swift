@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import EzNTFSCore
 import SwiftUI
 
@@ -296,8 +297,8 @@ struct WorkspaceView: View {
                     .foregroundStyle(model.needsDiskPermission ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("console-message")
-                if warning == nil, let recovery = model.mountRecovery {
-                    Text(language.text(recovery == .unconfirmed ? "error.mountReadOnlyUnconfirmed" : "error.mountReadOnlyAvailable"))
+                if warning == nil, let recovery = mountRecoveryText {
+                    Text(recovery)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -306,11 +307,11 @@ struct WorkspaceView: View {
                     HStack(spacing: 8) {
                         Button(language.text(warning.needsVerification ? "button.dismissNotice" : "button.ok"),
                                action: model.acknowledgeDriverWarning)
-                        technicalDetails(warning.detail)
+                        technicalDetails(warning.detail, summary: message)
                     }
                     .controlSize(.small)
                 } else if model.needsDiskPermission {
-                    permissionActions
+                    permissionActions(summary: message)
                 } else {
                     if model.needsExtensionApproval {
                         Button(language.text("health.securitySettings"), action: model.openExtensionApproval)
@@ -322,7 +323,9 @@ struct WorkspaceView: View {
                                 .buttonStyle(.bordered)
                                 .disabled(model.activity != nil)
                         }
-                        if let diagnostic = model.diagnostic { technicalDetails(diagnostic) }
+                        if let diagnostic = model.diagnostic {
+                            technicalDetails(diagnostic, summary: message, status: mountRecoveryText)
+                        }
                     }
                     .controlSize(.small)
                 }
@@ -343,7 +346,15 @@ struct WorkspaceView: View {
         model.failedMountID.map { id in model.disks.contains { $0.id == id && $0.canMountReadWrite } } ?? false
     }
 
-    private var permissionActions: some View {
+    private var mountRecoveryText: String? {
+        if let id = model.failedMountID, model.disks.first(where: { $0.id == id })?.mount?.readOnly == true {
+            return language.text("error.mountReadOnlyAvailable")
+        }
+        guard let recovery = model.mountRecovery else { return nil }
+        return language.text(recovery == .unconfirmed ? "error.mountReadOnlyUnconfirmed" : "error.mountReadOnlyAvailable")
+    }
+
+    private func permissionActions(summary: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if canRetryMount {
                 Text(language.text("error.permissionRetryHint"))
@@ -363,31 +374,61 @@ struct WorkspaceView: View {
                 }
             }
             if let diagnostic = model.diagnostic {
-                technicalDetails(diagnostic)
+                technicalDetails(diagnostic, summary: summary, status: mountRecoveryText)
                     .controlSize(.small)
             }
         }
         .padding(.top, 3)
     }
 
-    private func technicalDetails(_ diagnostic: String) -> some View {
-        Button(language.text("error.technical")) { errorDetailsPresented.toggle() }
+    private func technicalDetails(_ diagnostic: String, summary: String, status: String? = nil) -> some View {
+        let issue = Mounting.mountPointFailure(in: Mounting.failureParts(diagnostic).cause)
+        return Button(language.text("error.technical")) { errorDetailsPresented.toggle() }
             .buttonStyle(.borderless)
+            .accessibilityIdentifier("error-technical-details")
             .popover(isPresented: $errorDetailsPresented) {
                 VStack(alignment: .leading, spacing: 10) {
-                    ScrollView {
-                        Text(diagnostic)
-                            .font(.caption.monospaced())
+                    Text(summary).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    if let status { Text(status).foregroundStyle(.secondary) }
+                    if let issue {
+                        Text(language.text("error.mountPointPath", issue.path))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
                             .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let advice = mountPointAdvice(issue.conflict, code: issue.code) {
+                            Text(advice).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
-                    .frame(width: 355, height: 115)
+                    DisclosureGroup(language.text("error.rawDiagnostic")) {
+                        ScrollView {
+                            Text(diagnostic)
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(height: 90)
+                    }
+                    Button(language.text("error.copyDiagnostic")) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(diagnostic, forType: .string)
+                    }
                     if model.needsDiskPermission {
                         Button(language.text("error.copyServicePath"), action: model.copyMountHelperPath)
                     }
                 }
-                .padding(12)
+                .frame(width: 340, alignment: .leading)
+                .padding(14)
             }
+    }
+
+    private func mountPointAdvice(_ conflict: Mounting.MountPointConflict?, code: Int32) -> String? {
+        switch (conflict, code) {
+        case (.mountedVolume, _): return language.text("error.mountPointEjectOther")
+        case (.symbolicLink, _), (.existingItem, _): return language.text("error.mountPointKeepItem")
+        case (_, EEXIST), (_, EBUSY): return language.text("error.mountPointTryAgain")
+        default: return nil
+        }
     }
 
     private func notice(_ message: String) -> some View {

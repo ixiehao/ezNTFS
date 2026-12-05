@@ -2,7 +2,7 @@
 
 English · [简体中文](INSTALL-INTEL.zh-CN.md) · [日本語](INSTALL-INTEL.ja.md)
 
-The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. [Download the Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.6/ezNTFS-0.5.6-Mac-Intel-Monterey-Setup.zip)
+The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. [Download the Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip)
 
 ## 1. Open the setup app
 

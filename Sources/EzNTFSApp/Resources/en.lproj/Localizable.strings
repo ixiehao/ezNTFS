@@ -60,6 +60,14 @@
 "error.hibernated" = "Windows left this NTFS volume in hibernation. Fully shut down Windows and try again.";
 "error.login" = "Could not change the login setting. Check Login Items & Extensions in System Settings.";
 "error.mount" = "Could not mount the disk as read-write. See Technical Details for the driver response.";
+"error.mountPointOccupied" = "The drive’s usual location is still in use. Read-write mounting is paused.";
+"error.mountPointOtherVolume" = "Another volume is using this drive’s usual location.";
+"error.mountPointDirectory" = "A folder is still using this drive’s usual location. Read-write mounting is paused.";
+"error.mountPointLink" = "A link is using this drive’s usual location.";
+"error.mountPointExistingItem" = "A file or another item is using this drive’s usual location.";
+"error.mountPointInvalid" = "The location supplied by macOS cannot be used for read-write mounting.";
+"error.mountPointPermission" = "The mount service lacks permission to use this drive’s usual location.";
+"error.mountPointUnavailable" = "The drive’s usual location could not be prepared for read-write mounting.";
 "error.nigate" = "Quit Nigate before mounting with ezNTFS.";
 "error.noIdentity" = "This disk has no stable identifier. You can mount it manually.";
 "error.openPermissions" = "Open Full Disk Access";
@@ -68,6 +76,12 @@
 "error.permissionRetryHint" = "Service.app already enabled? Click Retry Mount.";
 "error.refresh" = "Could not refresh disk status. Try again in a moment.";
 "error.saveAutoMount" = "Could not save the auto-mount setting for this disk.";
+"error.mountPointPath" = "Mount location %@";
+"error.mountPointTryAgain" = "Wait a few seconds, then click Retry Mount. If it still fails, safely eject and reconnect the drive.";
+"error.mountPointEjectOther" = "Safely eject the other volume, then click Retry Mount.";
+"error.mountPointKeepItem" = "Leave the existing item in place. Copy the diagnostics if you need help.";
+"error.rawDiagnostic" = "Show raw diagnostic";
+"error.copyDiagnostic" = "Copy diagnostic";
 "error.technical" = "Technical Details";
 "health.checking" = "Checking local NTFS components…";
 "health.checkingMount" = "Checking NTFS components. Try again in a moment.";

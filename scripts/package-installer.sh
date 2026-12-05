@@ -55,6 +55,7 @@ build="$(/usr/libexec/PlistBuddy -c 'Print :build' "$driver/candidate.plist")"
 /usr/bin/cmp scripts/ntfs-3g-status.patch "$driver/source/ntfs-3g-status.patch"
 /usr/bin/cmp scripts/ntfs-3g-batch-allocation.patch "$driver/source/ntfs-3g-batch-allocation.patch"
 /usr/bin/cmp scripts/ntfs-3g-direct-io.patch "$driver/source/ntfs-3g-direct-io.patch"
+/usr/bin/cmp scripts/ntfs-3g-sequential-reservation.patch "$driver/source/ntfs-3g-sequential-reservation.patch"
 /usr/bin/diff -qr scripts/direct-io "$driver/source/direct-io"
 fuse="$(/usr/libexec/PlistBuddy -c 'Print :macFUSEVersion' "$driver/candidate.plist")"
 [[ "$fuse" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' ]]

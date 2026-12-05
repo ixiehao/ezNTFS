@@ -24,7 +24,7 @@ final class AppModel: ObservableObject {
     enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage }
     enum Preview: String {
         case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery, writeFailure
-        case pendingRecovery
+        case pendingRecovery, mountPointConflict
     }
     enum LoginStatus { case notRegistered, enabled, requiresApproval }
 
@@ -242,6 +242,7 @@ final class AppModel: ObservableObject {
 
         let path = "/Volumes/ezNTFS Preview"
         let readOnly = preview == .readOnly || preview == .permissionDenied || preview == .mountRecovery
+            || preview == .mountPointConflict
             || preview == .pendingRecovery
         let mount = VolumeMount(path: path, kind: readOnly ? "ntfs" : "macfuse",
                                 readOnly: readOnly, availableCapacity: 497_320_000_000)
@@ -282,6 +283,10 @@ final class AppModel: ObservableObject {
         }
         if preview == .mountRecovery {
             showMountFailure("\(Mounting.releasePendingMessage)\n\(Mounting.RecoveryStatus.readOnly.rawValue)")
+            failedMountID = selection
+        }
+        if preview == .mountPointConflict {
+            showMountFailure("Mount point error \(EEXIST) \(String(reflecting: path))\nFile exists\nMount point conflict: directory")
             failedMountID = selection
         }
         if preview == .copying {
@@ -1005,6 +1010,27 @@ final class AppModel: ObservableObject {
         let lower = cause.lowercased()
         if cause.hasPrefix(Mounting.releasePendingMessage) {
             setMessage("error.mountReleasePending", error: true, diagnostic: detail)
+        } else if let failure = Mounting.mountPointFailure(in: cause) {
+            let message: InterfaceMessage
+            switch (failure.conflict, failure.code) {
+            case (.mountedVolume, _):
+                message = "error.mountPointOtherVolume"
+            case (.directory, _):
+                message = "error.mountPointDirectory"
+            case (.symbolicLink, _):
+                message = "error.mountPointLink"
+            case (.existingItem, _):
+                message = "error.mountPointExistingItem"
+            case (_, EEXIST), (_, EBUSY):
+                message = "error.mountPointOccupied"
+            case (_, EINVAL):
+                message = "error.mountPointInvalid"
+            case (_, EACCES), (_, EPERM):
+                message = "error.mountPointPermission"
+            default:
+                message = "error.mountPointUnavailable"
+            }
+            setMessage(message, error: true, diagnostic: detail)
         } else if recovery == .driverReadOnly {
             setMessage("error.driverReadOnly", error: true, diagnostic: detail)
         } else if lower.contains("system extension blocked") || lower.contains("the system extension required for mounting macfuse")

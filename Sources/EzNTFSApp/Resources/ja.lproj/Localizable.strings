@@ -60,6 +60,14 @@
 "error.hibernated" = "この NTFS ボリュームには Windows の休止状態が残っています。Windows を完全にシャットダウンしてから、やり直してください。";
 "error.login" = "ログイン時の設定を変更できませんでした。システム設定の「ログイン項目と機能拡張」を確認してください。";
 "error.mount" = "読み書きでマウントできませんでした。ドライバの応答は「技術的な詳細」をご覧ください。";
+"error.mountPointOccupied" = "ディスクの元の場所が使用中のため、読み書きに切り替えられません。";
+"error.mountPointOtherVolume" = "別のボリュームがこのディスクの元の場所を使用しています。";
+"error.mountPointDirectory" = "ディスクの元の場所に同名のフォルダがあり、読み書きに切り替えられません。";
+"error.mountPointLink" = "ディスクの元の場所にリンクがあります。";
+"error.mountPointExistingItem" = "ディスクの元の場所に同名のファイルなどがあります。";
+"error.mountPointInvalid" = "macOS が指定した場所では、読み書きでマウントできません。";
+"error.mountPointPermission" = "マウントサービスには、このディスクの元の場所を使う権限がありません。";
+"error.mountPointUnavailable" = "ディスクの元の場所で読み書きの準備ができませんでした。";
 "error.nigate" = "ezNTFS でマウントする前に Nigate を終了してください。";
 "error.noIdentity" = "このディスクには安定した識別子がありません。手動でマウントできます。";
 "error.openPermissions" = "アクセス設定を開く";
@@ -68,6 +76,12 @@
 "error.permissionRetryHint" = "Service.app がオンの場合は「マウントを再試行」を選んでください。";
 "error.refresh" = "ディスクの状態を更新できませんでした。しばらくしてからやり直してください。";
 "error.saveAutoMount" = "このディスクの自動マウント設定を保存できませんでした。";
+"error.mountPointPath" = "元のマウント先 %@";
+"error.mountPointTryAgain" = "数秒待ってから「マウントを再試行」を選んでください。解決しない場合は、ディスクを安全に取り出してから接続し直してください。";
+"error.mountPointEjectOther" = "その場所を使用しているボリュームを安全に取り出してから、「マウントを再試行」を選んでください。";
+"error.mountPointKeepItem" = "既存の項目はそのままにしてください。サポートが必要な場合は、診断情報をコピーできます。";
+"error.rawDiagnostic" = "元のエラーを表示";
+"error.copyDiagnostic" = "診断情報をコピー";
 "error.technical" = "技術的な詳細";
 "health.checking" = "この Mac の NTFS コンポーネントを確認しています…";
 "health.checkingMount" = "NTFS コンポーネントを確認しています。しばらくしてからやり直してください。";
