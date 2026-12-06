@@ -4,7 +4,7 @@
     "appleSilicon": "ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip",
     "intel": "ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-05",
+  "lastModified": "2026-12-06",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -101,7 +101,11 @@
       "intelDownload": "Download for Intel",
       "intelGuide": "Intel Mac installation guide",
       "macfuseManualTitle": "Install macFUSE manually",
-      "macfuseManual": "If the automatic download fails, or you use the standalone ezNTFS PKG, install macFUSE {fuse} from the official release. Then return to ezNTFS setup or open the standalone PKG."
+      "macfuseManual": "If the automatic download fails, or you use the standalone ezNTFS PKG, install macFUSE {fuse} from the official release. Then return to ezNTFS setup or open the standalone PKG.",
+      "appLanguagesTitle": "App languages",
+      "stableAppLanguages": "The v{version} download includes English, Simplified Chinese and Japanese.",
+      "sourceAppLanguages": "Builds from the current source also include Traditional Chinese, French, Russian, Spanish and Korean.",
+      "languageReadmes": "Read the GitHub documentation in your language"
     },
     "zh-Hans": {
       "name": "简体中文",
@@ -195,7 +199,11 @@
       "intelDownload": "下载 Intel 正式版",
       "intelGuide": "Intel Mac 图文安装教程",
       "macfuseManualTitle": "手动安装 macFUSE",
-      "macfuseManual": "如果自动下载失败，或你使用的是 ezNTFS 独立 PKG，可以先手动安装官方 macFUSE {fuse}，再回到安装引导或打开独立 PKG。"
+      "macfuseManual": "如果自动下载失败，或你使用的是 ezNTFS 独立 PKG，可以先手动安装官方 macFUSE {fuse}，再回到安装引导或打开独立 PKG。",
+      "appLanguagesTitle": "应用语言",
+      "stableAppLanguages": "v{version} 下载版提供英语、简体中文和日语。",
+      "sourceAppLanguages": "从当前源码构建的版本另提供繁体中文、法语、俄语、西班牙语和韩语。",
+      "languageReadmes": "查看 GitHub 多语言说明"
     },
     "ja": {
       "name": "日本語",
@@ -289,7 +297,11 @@
       "intelDownload": "Intel 正式版をダウンロード",
       "intelGuide": "Intel Mac インストールガイド",
       "macfuseManualTitle": "macFUSE を手動でインストール",
-      "macfuseManual": "自動ダウンロードに失敗した場合や ezNTFS の単体 PKG を使う場合は、先に公式の macFUSE {fuse} をインストールします。その後、ezNTFS のインストーラに戻るか、単体 PKG を開いてください。"
+      "macfuseManual": "自動ダウンロードに失敗した場合や ezNTFS の単体 PKG を使う場合は、先に公式の macFUSE {fuse} をインストールします。その後、ezNTFS のインストーラに戻るか、単体 PKG を開いてください。",
+      "appLanguagesTitle": "アプリの対応言語",
+      "stableAppLanguages": "v{version} のダウンロード版は英語、簡体字中国語、日本語に対応しています。",
+      "sourceAppLanguages": "現在のソースからビルドしたアプリは、繁体字中国語、フランス語、ロシア語、スペイン語、韓国語にも対応しています。",
+      "languageReadmes": "GitHub の各言語の説明を読む"
     }
   }
 }

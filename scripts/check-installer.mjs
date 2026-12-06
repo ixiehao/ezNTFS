@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
@@ -52,7 +52,11 @@ printf '%s %s %s' "$result" "$attempts" "$sleeps"
   });
 }
 
-for (const lang of ["en", "zh-Hans", "ja"]) {
+const locales = readdirSync(new URL("Resources/", installer))
+  .filter((name) => name.endsWith(".lproj"))
+  .map((name) => name.slice(0, -6));
+
+for (const lang of locales) {
   const catalog = JSON.parse(execFileSync("/usr/bin/plutil", [
     "-convert", "json", "-o", "-",
     fileURLToPath(new URL("Resources/" + lang + ".lproj/Localizable.strings", installer)),

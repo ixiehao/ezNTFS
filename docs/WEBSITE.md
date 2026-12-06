@@ -14,6 +14,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Release 里的实际附件名更新 `setupPackages.appleSilicon` 和 `setupPackages.intel`，核对两个 Setup ZIP 和最低系统版本。三语图文指南的截图放在 `website/assets/guide/`，按 `动作-语言.png` 命名，分别展示挂载前、复制校验和已弹出三个模拟状态。
 
+`stableAppLanguages` 以公开安装包的实际语言资源为准，`sourceAppLanguages` 说明当前源码额外提供的语种。发行包含新翻译的安装包后，更新三个官网页面的对应内容和各语言 README 的支持说明。
+
 验收运行 `npm ci --prefix website --ignore-scripts` 和 `npx --prefix website playwright install chromium webkit`，然后运行 `npm test --prefix website`。检查覆盖三语、320 / 768 / 1440 像素、无 JavaScript 访问、语言链接、FAQ 键盘操作、可见截图和横向溢出。
 
 GitHub Actions 仅将 `dist/website` 发布到 Pages。推送主分支前先核对下载附件和签名说明。成功部署后逐语回读网页，并检查下载、样式、截图、站点地图、Markdown 和 `llms.txt`。域名根路径的爬虫规则由该域名的主页仓库管理。

@@ -1,0 +1,10 @@
+"architecture.title" = "이 패키지는 다른 Mac 아키텍처용입니다";
+"architecture.message" = "이 Mac({architecture})에 맞는 ezNTFS 설치 프로그램을 여십시오.";
+"externalDisks.title" = "외장 디스크가 사용 중입니다";
+"externalDisks.message" = "외장 디스크의 파일을 닫고 Finder 또는 ezNTFS에서 외장 디스크를 모두 안전하게 추출한 다음 설치 프로그램을 다시 여십시오.";
+"macFUSE.missingTitle" = "macFUSE를 먼저 설치하십시오";
+"macFUSE.missingMessage" = "공식 릴리스 페이지에서 macFUSE {required}을(를) 설치한 다음 이 설치 프로그램을 다시 여십시오. {download}";
+"macFUSE.incompleteTitle" = "macFUSE 설치를 복구해야 합니다";
+"macFUSE.incompleteMessage" = "macFUSE가 있지만 일부 필수 구성 요소 또는 버전 정보를 읽을 수 없습니다. macFUSE {required} 설치를 복구한 후 이 설치 프로그램을 다시 여십시오.";
+"macFUSE.incompatibleTitle" = "다른 버전의 macFUSE가 설치되어 있습니다";
+"macFUSE.incompatibleMessage" = "이 Mac에는 macFUSE {installed}이(가) 설치되어 있습니다. 이 ezNTFS 패키지에는 {required}이(가) 필요합니다. 호환되는 ezNTFS 패키지를 사용하거나 macFUSE {required}을(를) 설치한 후 다시 시도하십시오.";

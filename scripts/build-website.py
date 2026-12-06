@@ -123,6 +123,7 @@ def render(lang, copy):
     compatibility = (f"{copy['stableChip']} · macOS {data['minimumMacOS']}+ / "
                      f"Intel Mac · macOS {data['minimumIntelMacOS']}+")
     release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
+    stable_app_languages = copy["stableAppLanguages"].format(version=version)
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
     document = template.substitute(
         **{
@@ -138,6 +139,7 @@ def render(lang, copy):
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
             "release_url": release, "download_url": download, "checksum_url": checksum,
             "release_install": escape(release_install),
+            "stable_app_languages": escape(stable_app_languages),
             "compatibility": escape(compatibility),
             "intel_download_url": intel_download, "intel_guide_url": intel_guide,
             "intel_requirements": text["requirements"].format(macos=data["minimumIntelMacOS"]),
@@ -169,6 +171,8 @@ def render(lang, copy):
         f'[{copy["macfuseLink"]}]({macfuse})', "",
         copy["signing"], "", copy["upgrade"], "",
         f'[{copy["checksum"]}]({checksum})',
+        f'## {copy["appLanguagesTitle"]}', "", stable_app_languages, "", copy["sourceAppLanguages"], "",
+        f'[{copy["languageReadmes"]}]({REPO}#languages)', "",
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
     ]

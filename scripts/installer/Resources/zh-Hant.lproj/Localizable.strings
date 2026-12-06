@@ -1,0 +1,10 @@
+"architecture.title" = "此安裝套件不適用於這台 Mac";
+"architecture.message" = "請開啟適用於這台 Mac 的 ezNTFS 安裝套件（{architecture}）。";
+"externalDisks.title" = "外接硬碟正在使用";
+"externalDisks.message" = "請先關閉外接硬碟上的檔案，在 Finder 或 ezNTFS 中安全退出所有外接硬碟，然後重新運行此安裝套件。";
+"macFUSE.missingTitle" = "請先安裝 macFUSE";
+"macFUSE.missingMessage" = "請從官方發佈頁首次安裝 macFUSE {required}，然後重新開啟此安裝套件。{download}";
+"macFUSE.incompleteTitle" = "macFUSE 安裝需要修復";
+"macFUSE.incompleteMessage" = "本機已安裝 macFUSE，但缺少所需元件或無法讀取版本信息。請修復 macFUSE {required} 後重新開啟此安裝套件。";
+"macFUSE.incompatibleTitle" = "當前 macFUSE 版本不兼容";
+"macFUSE.incompatibleMessage" = "本機已安裝 macFUSE {installed}。此 ezNTFS 安裝套件需要 {required}。請使用與本機版本兼容的 ezNTFS 安裝套件，或安裝 macFUSE {required} 後重試。";

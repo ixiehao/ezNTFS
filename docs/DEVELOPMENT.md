@@ -34,7 +34,9 @@ Monterey 包使用 AppKit 窗口和菜单栏，以及 macOS 12 提供的 XPC C A
 
 ## 本地化
 
-0.5.1 起，安装与驱动修复包在打开时检查 macFUSE。需要的版本来自随包驱动清单。已有兼容版本时可以继续。缺装时显示对应的官方发布地址，版本不符和安装不完整各有提示。真正写入系统目录前，安装器还会复核签名和动态库摘要。运行 `node --test scripts/check-installer.mjs` 检查三语提示和各分支。
+0.5.1 起，安装与驱动修复包在打开时检查 macFUSE。需要的版本来自随包驱动清单。已有兼容版本时可以继续。缺装时显示对应的官方发布地址，版本不符和安装不完整各有提示。真正写入系统目录前，安装器还会复核签名和动态库摘要。运行 `node --test scripts/check-installer.mjs` 检查全部安装器语种和各分支。
+
+应用与安装器使用八种本地化资源。语言菜单由 `AppLanguage` 定义，默认跟随 macOS 的语言偏好。新增语种时同时更新 App 的 `Localizable.strings`、`InfoPlist.strings`、安装器的文案与欢迎页，以及 README 和官网的语言说明。运行 `python3 scripts/check-localizations.py` 核对键、占位符和资源目录。繁體中文的 App 标识为 `zh-Hant`，README 路径为 `README.zh-TW.md`。
 
 完整打包同时生成 `*-Setup.zip` 和独立 PKG。首次安装时，从 ZIP 中打开 `Install ezNTFS.app`。已有版本从「环境检查」启动同一流程。引导会校验官方 macFUSE 镜像的 SHA-256 和内含 PKG 的 Developer ID Installer 签名。修改 macFUSE 版本时要同步复核官方镜像及动态库摘要，再构建两种架构。可设置 `EZNTFS_TEST_MACFUSE_DMG` 指向官方镜像并运行 `swift test`，实测只读解包和签名验证。
 

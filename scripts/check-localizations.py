@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "Sources/EzNTFSApp"
 INSTALLER = ROOT / "scripts/installer"
-LANGUAGES = {"en", "zh-Hans", "ja"}
+LANGUAGES = {"en", "zh-Hans", "zh-Hant", "fr", "ru", "es", "ja", "ko"}
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?@")
 INSTALLER_TOKEN = re.compile(r"\{[a-z]+\}")
 
@@ -38,6 +38,10 @@ def check_catalogs(root, filename):
                 raise SystemExit(f"{language}/{filename}: unexpected format in {key}")
     return set(english)
 
+
+language_source = (APP / "Localization.swift").read_text(encoding="utf-8")
+if set(re.findall(r'^    case \w+ = "([\w-]+)"$', language_source, re.MULTILINE)) != LANGUAGES:
+    raise SystemExit("App language choices differ from the expected resource locales.")
 
 app_keys = check_catalogs(APP / "Resources", "Localizable.strings")
 swift = "\n".join(path.read_text(encoding="utf-8") for path in APP.glob("*.swift"))

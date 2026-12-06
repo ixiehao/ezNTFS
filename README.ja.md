@@ -1,6 +1,6 @@
 # ezNTFS
 
-[English](README.md) · [简体中文](README.zh-CN.md) · 日本語
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · 日本語 · [한국어](README.ko.md)
 
 ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする無料のオープンソースアプリです。ドライブをつないで「読み書きでマウント」を選ぶと、フォーマットや既存のファイルをそのままに、Finder でファイルをコピーできます。
 
@@ -16,6 +16,10 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 [リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
 
 <img src="website/assets/ezntfs-ja.png" width="660" alt="3 台のデモ用 NTFS ドライブとマウント状態を表示する ezNTFS">
+
+## アプリの対応言語
+
+0.5.7 のダウンロード版は英語、簡体字中国語、日本語に対応しています。現在のソースからビルドしたアプリは、繁体字中国語、フランス語、ロシア語、スペイン語、韓国語にも対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
 
 ## インストール
 

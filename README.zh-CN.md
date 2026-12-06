@@ -1,6 +1,6 @@
 # ezNTFS
 
-[English](README.md) · 简体中文 · [日本語](README.ja.md)
+[English](README.md) · 简体中文 · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 **ezNTFS 是一款原生的 macOS 外置 NTFS 硬盘读写工具，免费开源。** 把 Windows 用过的 NTFS 移动硬盘或 U 盘接到 Mac，点「挂载读写」，就能在访达里拷文件。硬盘格式和已有文件都照旧。
 
@@ -16,6 +16,10 @@
 [发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
 <img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 的三块演示硬盘及挂载状态">
+
+## 应用语言
+
+0.5.7 下载版提供英语、简体中文和日语。从当前源码构建的版本另提供繁体中文、法语、俄语、西班牙语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
 
 ## 安装
 

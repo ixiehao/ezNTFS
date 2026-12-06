@@ -1,0 +1,10 @@
+"architecture.title" = "Este paquete es para otra arquitectura de Mac";
+"architecture.message" = "Abre el instalador de ezNTFS para este Mac ({architecture}).";
+"externalDisks.title" = "Hay discos externos en uso";
+"externalDisks.message" = "Cierra los archivos de los discos externos, expúlsalos todos de forma segura en el Finder o ezNTFS y vuelve a abrir este instalador.";
+"macFUSE.missingTitle" = "Instala macFUSE primero";
+"macFUSE.missingMessage" = "Instala macFUSE {required} desde su página oficial y vuelve a abrir este instalador. {download}";
+"macFUSE.incompleteTitle" = "Hay que reparar la instalación de macFUSE";
+"macFUSE.incompleteMessage" = "macFUSE está instalado, pero no se han podido leer algunos componentes necesarios o los datos de la versión. Repara la instalación de macFUSE {required} y vuelve a abrir este instalador.";
+"macFUSE.incompatibleTitle" = "Hay otra versión de macFUSE instalada";
+"macFUSE.incompatibleMessage" = "Este Mac tiene macFUSE {installed}. Este paquete de ezNTFS requiere {required}. Usa un paquete de ezNTFS compatible o instala macFUSE {required} e inténtalo de nuevo.";

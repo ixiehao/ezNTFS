@@ -1,6 +1,6 @@
 # ezNTFS
 
-English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 Read and write Windows NTFS drives on your Mac. ezNTFS is a free, open-source NTFS tool for macOS. Connect a Windows-formatted external drive, choose **Mount Read-Write**, then copy files in Finder. You can keep the drive’s existing format and files.
 
@@ -16,6 +16,10 @@ Turn on auto-mount for the drives you use regularly. For important files, **Copy
 [Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
 <img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS showing three example NTFS drives and their mount status">
+
+## Languages
+
+The v0.5.7 download includes English, Simplified Chinese and Japanese. Builds from the current source also include Traditional Chinese, French, Russian, Spanish and Korean. The app follows your system language by default. You can change it from the **Language** menu.
 
 ## Install
 

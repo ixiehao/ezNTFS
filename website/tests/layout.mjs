@@ -105,6 +105,13 @@ try {
             }
             assert(await notesRelease.isVisible());
             assert.equal(await notesRelease.getAttribute("href"), `${baseURL}/tag/v${version}`);
+            const appLanguages = page.locator("#app-languages");
+            assert.deepEqual(await appLanguages.locator("p").allTextContents(), [
+              languages[contentLanguage].stableAppLanguages.replace("{version}", version),
+              languages[contentLanguage].sourceAppLanguages,
+            ]);
+            assert.equal(await appLanguages.locator("a").getAttribute("href"),
+              "https://github.com/ixiehao/ezNTFS#languages");
             assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
             await notesToggle.click();
             assert(!(await notesBody.isVisible()));
