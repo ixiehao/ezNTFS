@@ -6,20 +6,20 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 よく使うドライブは個別に自動マウントできます。大事なファイルには、コピー先を読み戻して SHA-256 を照合する「コピーして検証」が使えます。NTFS の読み書きには NTFS-3G と macFUSE を使っています。
 
-## 正式版 0.5.7 をダウンロード
+## 正式版 0.5.8 をダウンロード
 
 | Mac | 対応 OS | インストーラ |
 | --- | --- | --- |
-| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
+[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
 
 <img src="website/assets/ezntfs-ja.png" width="660" alt="3 台のデモ用 NTFS ドライブとマウント状態を表示する ezNTFS">
 
 ## アプリの対応言語
 
-0.5.7 のダウンロード版は英語、簡体字中国語、日本語に対応しています。現在のソースからビルドしたアプリは、繁体字中国語、フランス語、ロシア語、スペイン語、韓国語にも対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
+0.5.8 の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
 
 ## インストール
 

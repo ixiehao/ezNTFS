@@ -6,18 +6,18 @@ Mac에서 Windows NTFS 디스크를 읽고 쓸 수 있는 무료 오픈 소스 �
 
 자주 사용하는 디스크에는 자동 마운트를 켜 두세요. 중요한 파일은 **복사 및 검증**을 사용하면 각 복사본을 다시 읽어 SHA-256으로 확인한 뒤 저장합니다. ezNTFS는 NTFS-3G와 macFUSE를 사용합니다.
 
-## 안정 버전 0.5.7 다운로드
+## 안정 버전 0.5.8 다운로드
 
 | Mac | 최소 시스템 | 설치 프로그램 |
 | --- | --- | --- |
-| Apple Silicon | macOS 14 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Apple Silicon | macOS 14 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 공식 웹사이트(영어)](https://ixiehao.github.io/ezNTFS/)
+[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 공식 웹사이트(영어)](https://ixiehao.github.io/ezNTFS/)
 
 ## 앱 언어
 
-0.5.7 다운로드 버전에는 영어, 중국어 간체, 일본어가 포함됩니다. 현재 소스에서 빌드하면 중국어 번체, 프랑스어, 러시아어, 스페인어, 한국어도 사용할 수 있습니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
+0.5.8 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
 
 ## 설치
 

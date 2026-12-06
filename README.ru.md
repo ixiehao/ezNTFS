@@ -6,18 +6,18 @@
 
 Для часто используемых дисков можно настроить автомонтирование. При работе с важными файлами команда **Копировать и проверить** повторно считывает копии и проверяет их по SHA-256. ezNTFS использует NTFS-3G и macFUSE.
 
-## Скачать стабильную версию 0.5.7
+## Скачать стабильную версию 0.5.8
 
 | Mac | Минимальная версия системы | Установщик |
 | --- | --- | --- |
-| Mac с чипом Apple | macOS 14 | [ZIP для Mac с чипом Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Mac с Intel | macOS 12.7 Monterey | [ZIP для Mac с Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Mac с чипом Apple | macOS 14 | [ZIP для Mac с чипом Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Mac с Intel | macOS 12.7 Monterey | [ZIP для Mac с Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [Сайт ezNTFS (на английском)](https://ixiehao.github.io/ezNTFS/)
+[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Сайт ezNTFS (на английском)](https://ixiehao.github.io/ezNTFS/)
 
 ## Языки интерфейса
 
-В версии 0.5.7 доступны английский, упрощённый китайский и японский. В сборках из текущего исходного кода также доступны традиционный китайский, французский, русский, испанский и корейский. По умолчанию используется язык системы. Его можно изменить в меню **Язык**.
+Версия 0.5.8 для Mac с чипом Apple и Mac с Intel доступна на английском, упрощённом и традиционном китайском, французском, русском, испанском, японском и корейском. По умолчанию используется язык системы. Его можно изменить в меню **Язык**.
 
 ## Установка
 

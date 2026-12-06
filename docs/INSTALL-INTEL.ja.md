@@ -2,7 +2,7 @@
 
 [English](INSTALL-INTEL.md) · [简体中文](INSTALL-INTEL.zh-CN.md) · 日本語
 
-Intel 版には macOS 12.7 Monterey 以降が必要です。**Apple メニュー → この Mac について**で、プロセッサが Intel であることを確認してください。[Intel 版の Setup ZIP をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip)
+Intel 版には macOS 12.7 Monterey 以降が必要です。**Apple メニュー → この Mac について**で、プロセッサが Intel であることを確認してください。[Intel 版の Setup ZIP をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip)
 
 ## 1. セットアップアプリを開く
 

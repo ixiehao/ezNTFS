@@ -108,7 +108,7 @@ try {
             const appLanguages = page.locator("#app-languages");
             assert.deepEqual(await appLanguages.locator("p").allTextContents(), [
               languages[contentLanguage].stableAppLanguages.replace("{version}", version),
-              languages[contentLanguage].sourceAppLanguages,
+              languages[contentLanguage].appLanguageSelection,
             ]);
             assert.equal(await appLanguages.locator("a").getAttribute("href"),
               "https://github.com/ixiehao/ezNTFS#languages");

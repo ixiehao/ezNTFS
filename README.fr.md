@@ -6,18 +6,18 @@ Lisez et écrivez sur des disques Windows au format NTFS depuis votre Mac. ezNTF
 
 Activez le montage automatique pour les disques que vous utilisez régulièrement. Pour les fichiers importants, **Copier et vérifier** relit chaque copie et contrôle son empreinte SHA-256 avant de mettre les fichiers à disposition. ezNTFS utilise NTFS-3G et macFUSE.
 
-## Télécharger la version stable 0.5.7
+## Télécharger la version stable 0.5.8
 
 | Mac | Système minimum | Installation |
 | --- | --- | --- |
-| Mac avec puce Apple | macOS 14 | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Mac Intel | macOS 12.7 Monterey | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Mac avec puce Apple | macOS 14 | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Mac Intel | macOS 12.7 Monterey | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [Site officiel d’ezNTFS (anglais)](https://ixiehao.github.io/ezNTFS/)
+[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Site officiel d’ezNTFS (anglais)](https://ixiehao.github.io/ezNTFS/)
 
 ## Langues de l’application
 
-La version 0.5.7 à télécharger est disponible en anglais, en chinois simplifié et en japonais. Une compilation du code source actuel ajoute le chinois traditionnel, le français, le russe, l’espagnol et le coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
+La version 0.5.8 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
 
 ## Installer
 

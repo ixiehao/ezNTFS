@@ -6,18 +6,18 @@ Lee y escribe en discos NTFS de Windows desde tu Mac. ezNTFS es una aplicación 
 
 Activa el montaje automático para los discos que usas a menudo. Para archivos importantes, **Copiar y verificar** vuelve a leer las copias y las comprueba con SHA-256 antes de entregarlas. ezNTFS utiliza NTFS-3G y macFUSE.
 
-## Descargar la versión estable 0.5.7
+## Descargar la versión estable 0.5.8
 
 | Mac | Sistema mínimo | Instalador |
 | --- | --- | --- |
-| Mac con chip de Apple | macOS 14 | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Mac con Intel | macOS 12.7 Monterey | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Mac con chip de Apple | macOS 14 | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Mac con Intel | macOS 12.7 Monterey | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [Sitio oficial de ezNTFS (en inglés)](https://ixiehao.github.io/ezNTFS/)
+[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Sitio oficial de ezNTFS (en inglés)](https://ixiehao.github.io/ezNTFS/)
 
 ## Idiomas de la aplicación
 
-La descarga de la versión 0.5.7 incluye inglés, chino simplificado y japonés. Si compilas el código fuente actual, también puedes usar chino tradicional, francés, ruso, español y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
+La versión 0.5.8 para Mac con chip de Apple y Mac con Intel está disponible en inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
 
 ## Instalación
 

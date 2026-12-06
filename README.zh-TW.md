@@ -6,18 +6,18 @@
 
 可為常用磁碟啟用自動掛載。如果檔案很重要，**複製並驗證** 會重新讀取副本並以 SHA-256 驗證，通過後再交付。ezNTFS 使用 NTFS-3G 和 macFUSE。
 
-## 下載 0.5.7 正式版
+## 下載 0.5.8 正式版
 
 | 機型 | 最低系統版本 | 安裝套件 |
 | --- | --- | --- |
-| Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.7/ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip) |
+| Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.7) · [ezNTFS 官網（簡體中文）](https://ixiehao.github.io/ezNTFS/zh/)
+[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 官網（簡體中文）](https://ixiehao.github.io/ezNTFS/zh/)
 
 ## 介面語言
 
-0.5.7 下載版提供英文、簡體中文和日文。從目前的原始碼建置還可使用繁體中文、法文、俄文、西班牙文和韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
+0.5.8 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
 
 ## 安裝
 

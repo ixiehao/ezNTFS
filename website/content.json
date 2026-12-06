@@ -1,8 +1,8 @@
 {
-  "version": "0.5.7",
+  "version": "0.5.8",
   "setupPackages": {
-    "appleSilicon": "ezNTFS-0.5.7-Mac-AppleSilicon-Setup.zip",
-    "intel": "ezNTFS-0.5.7-Mac-Intel-Monterey-Setup.zip"
+    "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
+    "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
   },
   "lastModified": "2026-12-06",
   "minimumMacOS": "14",
@@ -20,9 +20,9 @@
       "install": "Install",
       "download": "Download for Apple silicon",
       "release": "Release notes",
-      "releaseSummary": "Faster large-file writes when copying in Finder and other apps.",
+      "releaseSummary": "The app and installer now support eight languages on Apple silicon and Intel.",
       "releaseInstall": "Requires macFUSE {fuse}. Safely eject external drives and quit ezNTFS before upgrading. The mount service may need Full Disk Access again. App components are ad-hoc signed. PKG installers are unsigned and unnotarized.",
-      "releaseValidation": "Large-file writes and SHA-256 readback passed on Apple silicon. The Intel edition was cross-built. Testing on a physical Intel Mac is pending.",
+      "releaseValidation": "Localization and build checks passed on Apple silicon and Intel CI. The Intel installer was cross-built and checked under Rosetta.",
       "checksum": "SHA-256 checksums",
       "source": "Source code",
       "feedback": "Report an issue",
@@ -103,8 +103,8 @@
       "macfuseManualTitle": "Install macFUSE manually",
       "macfuseManual": "If the automatic download fails, or you use the standalone ezNTFS PKG, install macFUSE {fuse} from the official release. Then return to ezNTFS setup or open the standalone PKG.",
       "appLanguagesTitle": "App languages",
-      "stableAppLanguages": "The v{version} download includes English, Simplified Chinese and Japanese.",
-      "sourceAppLanguages": "Builds from the current source also include Traditional Chinese, French, Russian, Spanish and Korean.",
+      "stableAppLanguages": "The v{version} downloads for Apple silicon and Intel include English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean.",
+      "appLanguageSelection": "The app follows your system language by default. You can change it from the Language menu.",
       "languageReadmes": "Read the GitHub documentation in your language"
     },
     "zh-Hans": {
@@ -118,9 +118,9 @@
       "install": "安装",
       "download": "下载 Apple 芯片版",
       "release": "发布说明",
-      "releaseSummary": "常规大文件写入提速，在访达或其他应用中复制时自动生效。",
+      "releaseSummary": "Apple 芯片版和 Intel 版的应用与安装器现已支持八种语言。",
       "releaseInstall": "需要 macFUSE {fuse}。升级前请安全弹出外置盘并退出 ezNTFS。挂载服务可能需要重新授予「完全磁盘访问权限」。应用组件采用 ad-hoc 签名，PKG 未签名、未公证。",
-      "releaseValidation": "Apple 芯片实机的大文件写入和 SHA-256 回读均通过。Intel 版已完成交叉构建，Intel 真机验收待补。",
+      "releaseValidation": "Apple 芯片和 Intel 的自动化构建与本地化检查均通过。Intel 安装包经交叉构建，并在 Rosetta 下验证。",
       "checksum": "SHA-256 校验文件",
       "source": "源代码",
       "feedback": "反馈问题",
@@ -201,8 +201,8 @@
       "macfuseManualTitle": "手动安装 macFUSE",
       "macfuseManual": "如果自动下载失败，或你使用的是 ezNTFS 独立 PKG，可以先手动安装官方 macFUSE {fuse}，再回到安装引导或打开独立 PKG。",
       "appLanguagesTitle": "应用语言",
-      "stableAppLanguages": "v{version} 下载版提供英语、简体中文和日语。",
-      "sourceAppLanguages": "从当前源码构建的版本另提供繁体中文、法语、俄语、西班牙语和韩语。",
+      "stableAppLanguages": "v{version} 的 Apple 芯片版和 Intel 版均支持英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。",
+      "appLanguageSelection": "应用默认跟随系统语言，也可在「语言」菜单手动切换。",
       "languageReadmes": "查看 GitHub 多语言说明"
     },
     "ja": {
@@ -216,9 +216,9 @@
       "install": "導入",
       "download": "Apple シリコン版をダウンロード",
       "release": "リリース情報",
-      "releaseSummary": "Finder などのアプリで大容量ファイルを書き込む際の速度を改善しました。",
+      "releaseSummary": "Apple シリコン版と Intel 版のアプリおよびインストーラが 8 言語に対応しました。",
       "releaseInstall": "macFUSE {fuse} が必要です。更新前に外付けドライブを安全に取り出し、ezNTFS を終了してください。マウントサービスに「フルディスクアクセス」の再許可が必要な場合があります。アプリのコンポーネントはアドホック署名済みです。PKG は未署名・未公証です。",
-      "releaseValidation": "Apple シリコンの実機で大容量ファイルの書き込みと SHA-256 による読み戻し検証に合格しました。Intel 版はクロスビルド済みです。Intel Mac の実機検証は今後実施します。",
+      "releaseValidation": "Apple シリコンと Intel の CI でビルドと言語リソースの検証に合格しました。Intel 版はクロスビルドし、Rosetta 上で検証しました。",
       "checksum": "SHA-256 チェックサム",
       "source": "ソースコード",
       "feedback": "問題を報告",
@@ -299,8 +299,8 @@
       "macfuseManualTitle": "macFUSE を手動でインストール",
       "macfuseManual": "自動ダウンロードに失敗した場合や ezNTFS の単体 PKG を使う場合は、先に公式の macFUSE {fuse} をインストールします。その後、ezNTFS のインストーラに戻るか、単体 PKG を開いてください。",
       "appLanguagesTitle": "アプリの対応言語",
-      "stableAppLanguages": "v{version} のダウンロード版は英語、簡体字中国語、日本語に対応しています。",
-      "sourceAppLanguages": "現在のソースからビルドしたアプリは、繁体字中国語、フランス語、ロシア語、スペイン語、韓国語にも対応しています。",
+      "stableAppLanguages": "v{version} の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。",
+      "appLanguageSelection": "アプリは既定でシステムの言語を使用します。「言語」メニューから変更できます。",
       "languageReadmes": "GitHub の各言語の説明を読む"
     }
   }

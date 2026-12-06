@@ -171,7 +171,7 @@ def render(lang, copy):
         f'[{copy["macfuseLink"]}]({macfuse})', "",
         copy["signing"], "", copy["upgrade"], "",
         f'[{copy["checksum"]}]({checksum})',
-        f'## {copy["appLanguagesTitle"]}', "", stable_app_languages, "", copy["sourceAppLanguages"], "",
+        f'## {copy["appLanguagesTitle"]}', "", stable_app_languages, "", copy["appLanguageSelection"], "",
         f'[{copy["languageReadmes"]}]({REPO}#languages)', "",
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
