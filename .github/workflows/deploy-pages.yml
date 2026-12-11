@@ -40,7 +40,7 @@ jobs:
         run: |
           python3 scripts/build-website.py
           python3 scripts/build-website.py --check
-      - name: Test three languages on desktop and mobile
+      - name: Test eight languages on desktop and mobile
         working-directory: website
         run: |
           npm ci --ignore-scripts

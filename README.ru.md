@@ -13,7 +13,7 @@
 | Mac с чипом Apple | macOS 14 | [ZIP для Mac с чипом Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
 | Mac с Intel | macOS 12.7 Monterey | [ZIP для Mac с Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Сайт ezNTFS (на английском)](https://ixiehao.github.io/ezNTFS/)
+[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Официальный сайт ezNTFS](https://ixiehao.github.io/ezNTFS/ru/)
 
 ## Языки интерфейса
 

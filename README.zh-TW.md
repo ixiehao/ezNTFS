@@ -13,7 +13,7 @@
 | Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
 | Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 官網（簡體中文）](https://ixiehao.github.io/ezNTFS/zh/)
+[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
 
 ## 介面語言
 

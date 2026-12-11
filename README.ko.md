@@ -13,7 +13,7 @@ Mac에서 Windows NTFS 디스크를 읽고 쓸 수 있는 무료 오픈 소스 �
 | Apple Silicon | macOS 14 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
 | Intel Mac | macOS 12.7 Monterey | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 공식 웹사이트(영어)](https://ixiehao.github.io/ezNTFS/)
+[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 공식 웹사이트](https://ixiehao.github.io/ezNTFS/ko/)
 
 ## 앱 언어
 

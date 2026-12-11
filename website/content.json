@@ -209,6 +209,406 @@
       "appLanguageSelection": "应用默认跟随系统语言，也可在「语言」菜单手动切换。",
       "languageReadmes": "查看 GitHub 多语言说明"
     },
+    "zh-Hant": {
+      "name": "繁體中文",
+      "directory": "zh-tw/",
+      "title": "ezNTFS｜Mac 外接 NTFS 硬碟讀寫工具，免費開源",
+      "description": "ezNTFS 是免費開源的 macOS 工具，讓你在 Finder 讀寫外接 NTFS 硬碟。適用於 Apple 晶片與 Intel Mac。",
+      "skip": "跳至內容",
+      "language": "選擇語言",
+      "features": "圖文指南",
+      "install": "安裝",
+      "download": "下載 Apple 晶片版",
+      "release": "版本說明",
+      "releaseSummary": "Apple 晶片版與 Intel 版的應用程式和安裝程式現已支援八種語言。",
+      "releaseInstall": "需要 macFUSE {fuse}。升級前請安全退出外接硬碟並結束 ezNTFS。掛載服務可能需要重新授予「完整磁碟存取權」。應用程式元件採用 ad-hoc 簽署。PKG 安裝包未簽署，也未通過 Apple 公證。",
+      "releaseValidation": "Apple 晶片和 Intel 的 CI 建置與在地化檢查皆已通過。Intel 安裝包採交叉建置，並已在 Rosetta 下檢查。",
+      "checksum": "SHA-256 校驗碼",
+      "source": "原始碼",
+      "feedback": "回報問題",
+      "privacy": "隱私權",
+      "requirements": "macOS {macos} 或更新版本",
+      "heading": [
+        "在 Mac 上",
+        "讀寫 NTFS 硬碟"
+      ],
+      "intro": "在 Finder 讀寫 Windows 的 NTFS 硬碟。ezNTFS 免費開源，保留原本的磁碟格式。",
+      "screenshotAlt": "ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕",
+      "screenshotLabel": "ezNTFS {version} 的畫面，使用示範硬碟。",
+      "shareImageAlt": "ezNTFS 免費開源，在 Mac 上讀寫 NTFS 硬碟。",
+      "workflowTitle": "在 Mac 上讀寫外接 NTFS 硬碟",
+      "workflow": [
+        [
+          "掛載讀寫",
+          "接上 NTFS 硬碟，按一下「掛載讀寫」，等候狀態顯示「可讀寫」。",
+          "標示為「唯讀」的示範硬碟，以及「掛載讀寫」按鈕"
+        ],
+        [
+          "在 Finder 複製檔案",
+          "按一下「在 Finder 中開啟」，將檔案複製到硬碟。重要檔案可使用「複製並驗證」比對 SHA-256。",
+          "硬碟顯示可讀寫，並顯示 Finder、複製與驗證按鈕，以及驗證結果"
+        ],
+        [
+          "安全退出",
+          "關閉硬碟上正在使用的檔案，按一下「安全退出」。等 ezNTFS 顯示已退出後，再拔除連接線。",
+          "ezNTFS 顯示硬碟已安全退出，可以拔除連接線"
+        ]
+      ],
+      "installTitle": "安裝 ezNTFS",
+      "installSteps": [
+        "解壓縮適合這部 Mac 的下載檔，開啟「Install ezNTFS」。",
+        "依照安裝指示繼續。ezNTFS 會檢查 macFUSE {fuse}，若已有相容版本就直接繼續，否則會下載、驗證並開啟官方安裝程式。",
+        "依照 macOS 提示完成管理員授權、核准延伸功能或重新啟動。安裝完成後，接上 NTFS 硬碟並掛載為讀寫。"
+      ],
+      "macfuseLink": "開啟 macFUSE 官方下載頁",
+      "signTitle": "安裝包與權限",
+      "signing": "應用程式採用 ad-hoc 簽署。PKG 未簽署，也未通過 Apple 公證。",
+      "upgrade": "升級或修復驅動程式前，請先安全退出外接硬碟。",
+      "faq": "常見問題",
+      "questions": [
+        [
+          "為什麼 Mac 無法寫入 NTFS 硬碟？",
+          "macOS 通常可以讀取 NTFS，但內建功能無法寫入。若要確認磁碟格式，請在 Finder 選取硬碟，再選擇「檔案 → 取得資訊」。"
+        ],
+        [
+          "不重新格式化，能在 Mac 上寫入 Windows 的 NTFS 硬碟嗎？",
+          "可以。接上硬碟並在 ezNTFS 選擇「掛載讀寫」，即可從 Finder 複製檔案。NTFS 格式和原有檔案都會保留，仍可在 Windows 使用。"
+        ],
+        [
+          "ezNTFS 免費嗎？",
+          "是的。ezNTFS 依 MIT 授權條款免費開源，提供 Apple 晶片與 Intel Mac 的正式版。"
+        ],
+        [
+          "硬碟仍顯示唯讀怎麼辦？",
+          "開啟「輔助說明 → 檢查相依元件」。若 macOS 阻擋磁碟存取，請依照 ezNTFS 的指示，授予掛載服務「完整磁碟存取權」。"
+        ],
+        [
+          "可以自動掛載硬碟嗎？",
+          "請在設定中啟用「插入磁碟後自動掛載」，並確認該硬碟的「自動掛載」開關已開啟。沒有穩定識別碼的硬碟可以手動掛載。"
+        ],
+        [
+          "我的檔案會上傳嗎？",
+          "檔案操作都在這部 Mac 上執行。選擇「檢查更新」時，應用程式只會讀取 GitHub 的公開發行資訊。"
+        ]
+      ],
+      "license": "MIT 授權",
+      "downloadNav": "下載",
+      "downloadTitle": "下載 ezNTFS",
+      "githubStars": "GitHub 星號",
+      "starCountSnapshot": "最近一次取得的 GitHub 星號數",
+      "chipHint": "不確定是哪一款 Mac？請在「Apple 選單 → 關於這台 Mac」查看。",
+      "stableChip": "Apple 晶片",
+      "stableLabel": "正式版",
+      "guideNote": "以下畫面均使用 NTFS 示範硬碟。",
+      "intelDownload": "下載 Intel 版",
+      "intelGuide": "Intel Mac 安裝指南（英文）",
+      "macfuseManualTitle": "手動安裝 macFUSE",
+      "macfuseManual": "若自動下載失敗，或你使用獨立的 ezNTFS PKG，請先從官方網站安裝 macFUSE {fuse}，再回到 ezNTFS 安裝程式或開啟獨立 PKG。",
+      "appLanguagesTitle": "應用程式語言",
+      "stableAppLanguages": "v{version} 的 Apple 晶片版與 Intel 版均支援英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文和韓文。",
+      "appLanguageSelection": "應用程式預設跟隨系統語言，也可在「語言」選單手動切換。",
+      "languageReadmes": "在 GitHub 閱讀繁體中文說明"
+    },
+    "fr": {
+      "name": "Français",
+      "directory": "fr/",
+      "title": "ezNTFS — Lire et écrire sur les disques NTFS sur Mac",
+      "description": "Lisez et écrivez sur vos disques NTFS dans le Finder avec ezNTFS, un outil gratuit et open source pour les Mac avec puce Apple ou Intel.",
+      "skip": "Aller au contenu",
+      "language": "Choisir la langue",
+      "features": "Guide illustré",
+      "install": "Installation",
+      "download": "Télécharger pour les Mac avec puce Apple",
+      "release": "Notes de version",
+      "releaseSummary": "L’application et son programme d’installation sont désormais disponibles en huit langues sur les Mac avec puce Apple et Intel.",
+      "releaseInstall": "Nécessite macFUSE {fuse}. Avant la mise à jour, éjectez vos disques externes et quittez ezNTFS. Le service de montage peut nécessiter une nouvelle autorisation d’accès complet au disque. Les composants de l’application utilisent une signature ad hoc. Les PKG ne sont ni signés ni notariés.",
+      "releaseValidation": "Les contrôles de compilation et de traduction ont réussi en CI sur Apple silicon et Intel. L’installeur Intel a été compilé de manière croisée et vérifié sous Rosetta.",
+      "checksum": "Sommes SHA-256",
+      "source": "Code source",
+      "feedback": "Signaler un problème",
+      "privacy": "Confidentialité",
+      "requirements": "macOS {macos} ou version ultérieure",
+      "heading": [
+        "Disques NTFS",
+        "sur Mac"
+      ],
+      "intro": "Lisez et écrivez sur vos disques NTFS dans le Finder. Gratuit et open source, ezNTFS conserve leur format.",
+      "screenshotAlt": "Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection",
+      "screenshotLabel": "Fenêtre d’ezNTFS {version} avec des disques simulés.",
+      "shareImageAlt": "ezNTFS. Gratuit et open source. Lire et écrire sur NTFS sur Mac.",
+      "workflowTitle": "Lire et écrire sur un disque NTFS sur Mac",
+      "workflow": [
+        [
+          "Monter en lecture et écriture",
+          "Connectez le disque NTFS, puis cliquez sur « Monter en lecture et écriture ». Attendez que l’état du disque passe en lecture et écriture.",
+          "Disque de démonstration en lecture seule, avec le bouton Monter en lecture et écriture"
+        ],
+        [
+          "Copier les fichiers dans le Finder",
+          "Cliquez sur « Ouvrir dans le Finder », puis copiez vos fichiers. Pour les fichiers importants, « Copier et vérifier » contrôle les copies avec SHA-256.",
+          "Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification"
+        ],
+        [
+          "Éjecter en toute sécurité",
+          "Fermez les fichiers ouverts sur le disque et cliquez sur « Éjecter en toute sécurité ». Débranchez le câble après la confirmation d’ezNTFS.",
+          "Confirmation d’ezNTFS indiquant que le disque est éjecté et peut être débranché"
+        ]
+      ],
+      "installTitle": "Installer ezNTFS",
+      "installSteps": [
+        "Décompressez le fichier téléchargé pour votre Mac et ouvrez « Install ezNTFS ».",
+        "Suivez les instructions. ezNTFS vérifie la présence de macFUSE {fuse}. Si une version compatible est déjà installée, cette étape est ignorée. Sinon, ezNTFS télécharge, vérifie et ouvre le programme d’installation officiel.",
+        "Suivez les demandes éventuelles de macOS concernant les droits administrateur, l’autorisation de l’extension ou le redémarrage. Une fois ezNTFS prêt, connectez votre disque NTFS et montez-le en lecture et écriture."
+      ],
+      "macfuseLink": "Ouvrir la page de téléchargement officielle de macFUSE",
+      "signTitle": "Paquet et autorisations",
+      "signing": "L’application utilise une signature ad hoc. Le PKG n’est ni signé ni notarié par Apple.",
+      "upgrade": "Éjectez les disques externes avant toute mise à jour ou réparation du pilote.",
+      "faq": "Questions fréquentes",
+      "questions": [
+        [
+          "Pourquoi mon Mac ne peut-il pas écrire sur mon disque NTFS ?",
+          "macOS sait généralement lire les disques NTFS, mais ne permet pas d’y écrire. Pour vérifier le format, sélectionnez le disque dans le Finder et choisissez « Fichier → Lire les informations »."
+        ],
+        [
+          "Puis-je écrire sur un disque Windows NTFS sans le reformater ?",
+          "Oui. Connectez le disque, choisissez « Monter en lecture et écriture » dans ezNTFS, puis copiez les fichiers dans le Finder. Le format NTFS et les fichiers existants sont conservés et le disque reste utilisable sous Windows."
+        ],
+        [
+          "ezNTFS est-il gratuit ?",
+          "Oui. ezNTFS est gratuit et open source sous licence MIT. Des versions stables sont disponibles pour les Mac avec puce Apple et les Mac Intel."
+        ],
+        [
+          "Que faire si le disque reste en lecture seule ?",
+          "Ouvrez « Aide → Vérifier les dépendances ». Si macOS bloque l’accès au disque, suivez les instructions d’ezNTFS pour accorder l’accès complet au disque au service de montage."
+        ],
+        [
+          "Puis-je monter les disques automatiquement ?",
+          "Activez « Monter à la connexion » dans les réglages et vérifiez le bouton « Montage automatique » du disque. Un disque sans identifiant stable peut être monté manuellement."
+        ],
+        [
+          "Mes fichiers sont-ils envoyés en ligne ?",
+          "Les opérations sur les fichiers restent sur votre Mac. Lorsque vous recherchez des mises à jour, ezNTFS consulte uniquement les informations publiques sur les versions sur GitHub."
+        ]
+      ],
+      "license": "Licence MIT",
+      "downloadNav": "Télécharger",
+      "downloadTitle": "Télécharger ezNTFS",
+      "githubStars": "Étoiles GitHub",
+      "starCountSnapshot": "Dernier nombre d’étoiles GitHub connu",
+      "chipHint": "Pour identifier votre Mac, ouvrez « menu Apple → À propos de ce Mac ».",
+      "stableChip": "Puce Apple",
+      "stableLabel": "Stable",
+      "guideNote": "Les captures utilisent un disque NTFS de démonstration.",
+      "intelDownload": "Télécharger pour Intel",
+      "intelGuide": "Guide d’installation pour Mac Intel (en anglais)",
+      "macfuseManualTitle": "Installer macFUSE manuellement",
+      "macfuseManual": "Si le téléchargement automatique échoue ou si vous utilisez le PKG autonome d’ezNTFS, installez d’abord macFUSE {fuse} depuis le site officiel. Revenez ensuite à l’assistant ezNTFS ou ouvrez le PKG autonome.",
+      "appLanguagesTitle": "Langues de l’application",
+      "stableAppLanguages": "La version v{version} pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen.",
+      "appLanguageSelection": "Par défaut, l’application suit la langue du système. Vous pouvez la modifier dans le menu « Langue ».",
+      "languageReadmes": "Lire la documentation en français sur GitHub"
+    },
+    "ru": {
+      "name": "Русский",
+      "directory": "ru/",
+      "title": "ezNTFS — бесплатное чтение и запись NTFS на Mac",
+      "description": "Читайте и записывайте файлы на внешние диски NTFS через Finder. ezNTFS — бесплатная программа с открытым исходным кодом для Mac с чипом Apple и Intel.",
+      "skip": "Перейти к содержанию",
+      "language": "Выбрать язык",
+      "features": "Руководство",
+      "install": "Установка",
+      "download": "Скачать для Mac с чипом Apple",
+      "release": "Что нового",
+      "releaseSummary": "Приложение и установщик для Mac с чипом Apple и Mac с Intel теперь доступны на восьми языках.",
+      "releaseInstall": "Требуется macFUSE {fuse}. Перед обновлением извлеките внешние диски и закройте ezNTFS. Службе монтирования может снова понадобиться полный доступ к диску. Компоненты приложения имеют подпись ad hoc. Пакеты PKG не подписаны и не прошли нотариальное заверение Apple.",
+      "releaseValidation": "Проверки сборки и локализации в CI прошли для Apple silicon и Intel. Установщик Intel собран кросс-компиляцией и проверен в Rosetta.",
+      "checksum": "Контрольные суммы SHA-256",
+      "source": "Исходный код",
+      "feedback": "Сообщить о проблеме",
+      "privacy": "Конфиденциальность",
+      "requirements": "macOS {macos} или новее",
+      "heading": [
+        "Чтение и запись",
+        "NTFS на Mac"
+      ],
+      "intro": "Работайте с файлами на дисках NTFS в Finder без смены формата. ezNTFS — бесплатная программа с открытым исходным кодом.",
+      "screenshotAlt": "Окно ezNTFS с тремя демонстрационными дисками NTFS, состояниями монтирования и кнопками копирования и извлечения",
+      "screenshotLabel": "Окно ezNTFS {version} с демонстрационными дисками.",
+      "shareImageAlt": "ezNTFS. Бесплатная программа с открытым исходным кодом для чтения и записи NTFS на Mac.",
+      "workflowTitle": "Работа с диском NTFS на Mac",
+      "workflow": [
+        [
+          "Смонтируйте диск для записи",
+          "Подключите диск NTFS и нажмите «Монтировать для чтения и записи». Дождитесь, пока диск станет доступен для записи.",
+          "Демонстрационный диск в режиме «Только чтение» и кнопка монтирования для чтения и записи"
+        ],
+        [
+          "Скопируйте файлы в Finder",
+          "Нажмите «Открыть в Finder» и скопируйте файлы на диск. Для важных файлов команда «Копировать и проверить» сверяет копии по SHA-256.",
+          "Диск доступен для чтения и записи, видны кнопки Finder и копирования и результат проверки"
+        ],
+        [
+          "Безопасно извлеките диск",
+          "Закройте открытые файлы на диске и нажмите «Безопасно извлечь». Отсоедините кабель после подтверждения ezNTFS.",
+          "Подтверждение ezNTFS: диск безопасно извлечён и его можно отключить"
+        ]
+      ],
+      "installTitle": "Установка ezNTFS",
+      "installSteps": [
+        "Распакуйте архив для своего Mac и откройте «Install ezNTFS».",
+        "Следуйте инструкциям установщика. ezNTFS проверяет наличие macFUSE {fuse}. Если совместимая версия уже установлена, этот шаг пропускается. В противном случае ezNTFS скачает, проверит и откроет официальный установщик.",
+        "Выполните запросы macOS на подтверждение прав администратора, разрешение расширения или перезапуск. Затем подключите диск NTFS и смонтируйте его для чтения и записи."
+      ],
+      "macfuseLink": "Открыть официальную страницу загрузки macFUSE",
+      "signTitle": "Установщик и разрешения",
+      "signing": "В приложении используется подпись ad hoc. PKG не подписан и не прошёл нотариальное заверение Apple.",
+      "upgrade": "Перед обновлением или восстановлением драйвера безопасно извлеките внешние диски.",
+      "faq": "Частые вопросы",
+      "questions": [
+        [
+          "Почему мой Mac не может записывать данные на диск NTFS?",
+          "macOS обычно читает NTFS, но не поддерживает запись. Чтобы проверить формат, выберите диск в Finder и откройте «Файл → Свойства»."
+        ],
+        [
+          "Можно ли записывать файлы на диск Windows NTFS без форматирования?",
+          "Да. Подключите диск, выберите «Монтировать для чтения и записи» в ezNTFS и скопируйте файлы в Finder. Формат NTFS и имеющиеся файлы сохраняются. Диск по-прежнему можно использовать в Windows."
+        ],
+        [
+          "ezNTFS бесплатна?",
+          "Да. ezNTFS — бесплатная программа с открытым исходным кодом под лицензией MIT. Стабильные версии доступны для Mac с чипом Apple и Intel."
+        ],
+        [
+          "Что делать, если диск доступен только для чтения?",
+          "Откройте «Справка → Проверить зависимости». Если macOS блокирует доступ, следуйте инструкциям ezNTFS, чтобы предоставить службе монтирования полный доступ к диску."
+        ],
+        [
+          "Можно ли монтировать диски автоматически?",
+          "Включите «Монтировать при подключении» в настройках и проверьте переключатель «Автомонтирование» у нужного диска. Диск без стабильного идентификатора можно смонтировать вручную."
+        ],
+        [
+          "Отправляются ли мои файлы в интернет?",
+          "Все операции с файлами выполняются на вашем Mac. При проверке обновлений ezNTFS читает общедоступные сведения о выпусках на GitHub."
+        ]
+      ],
+      "license": "Лицензия MIT",
+      "downloadNav": "Скачать",
+      "downloadTitle": "Скачать ezNTFS",
+      "githubStars": "Звёзды GitHub",
+      "starCountSnapshot": "Последнее известное число звёзд на GitHub",
+      "chipHint": "Чтобы узнать модель, откройте меню Apple → «Об этом Mac».",
+      "stableChip": "Чип Apple",
+      "stableLabel": "Стабильная версия",
+      "guideNote": "На снимках показан демонстрационный диск NTFS.",
+      "intelDownload": "Скачать для Intel",
+      "intelGuide": "Установка на Mac с Intel (на английском)",
+      "macfuseManualTitle": "Установка macFUSE вручную",
+      "macfuseManual": "Если автоматическая загрузка не сработала или вы используете отдельный PKG ezNTFS, сначала установите macFUSE {fuse} с официального сайта. Затем вернитесь в установщик ezNTFS или откройте отдельный PKG.",
+      "appLanguagesTitle": "Языки приложения",
+      "stableAppLanguages": "В версии v{version} для Mac с чипом Apple и Intel доступны английский, упрощённый и традиционный китайский, французский, русский, испанский, японский и корейский.",
+      "appLanguageSelection": "По умолчанию используется язык системы. Его можно изменить в меню «Язык».",
+      "languageReadmes": "Читать документацию на русском на GitHub"
+    },
+    "es": {
+      "name": "Español",
+      "directory": "es/",
+      "title": "ezNTFS — Lee y escribe en discos NTFS desde tu Mac",
+      "description": "Lee y escribe en discos NTFS externos desde Finder con ezNTFS, una aplicación gratuita y de código abierto para Mac con chip de Apple o Intel.",
+      "skip": "Ir al contenido",
+      "language": "Elegir idioma",
+      "features": "Guía ilustrada",
+      "install": "Instalación",
+      "download": "Descargar para Mac con chip de Apple",
+      "release": "Notas de la versión",
+      "releaseSummary": "La aplicación y el instalador ya están disponibles en ocho idiomas para Mac con chip de Apple e Intel.",
+      "releaseInstall": "Requiere macFUSE {fuse}. Antes de actualizar, expulsa los discos externos y cierra ezNTFS. Es posible que tengas que volver a conceder acceso total al disco al servicio de montaje. Los componentes de la aplicación usan firma ad hoc. Los PKG no están firmados ni notarizados.",
+      "releaseValidation": "Las comprobaciones de compilación y localización en CI pasaron en Apple silicon e Intel. El instalador Intel se compiló de forma cruzada y se comprobó en Rosetta.",
+      "checksum": "Sumas SHA-256",
+      "source": "Código fuente",
+      "feedback": "Informar de un problema",
+      "privacy": "Privacidad",
+      "requirements": "macOS {macos} o posterior",
+      "heading": [
+        "Lee y escribe",
+        "NTFS en Mac"
+      ],
+      "intro": "Usa discos NTFS en Finder sin cambiar su formato. ezNTFS es gratis y de código abierto.",
+      "screenshotAlt": "Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión",
+      "screenshotLabel": "ezNTFS {version} con discos de demostración.",
+      "shareImageAlt": "ezNTFS. Gratis y de código abierto. Lee y escribe en NTFS desde el Mac.",
+      "workflowTitle": "Cómo usar un disco NTFS externo en el Mac",
+      "workflow": [
+        [
+          "Monta el disco en lectura y escritura",
+          "Conecta el disco NTFS y haz clic en «Montar en lectura y escritura». Espera a que el estado indique que puedes escribir en él.",
+          "Disco NTFS de demostración en modo de solo lectura y botón para montarlo en lectura y escritura"
+        ],
+        [
+          "Copia archivos en Finder",
+          "Haz clic en «Abrir en el Finder» y copia los archivos al disco. Para archivos importantes, «Copiar y verificar» comprueba las copias con SHA-256.",
+          "Disco en lectura y escritura, botones de Finder y de copia, y ejemplo de verificación"
+        ],
+        [
+          "Expulsa el disco de forma segura",
+          "Cierra los archivos abiertos en el disco y haz clic en «Expulsar de forma segura». Desconecta el cable cuando ezNTFS confirme la expulsión.",
+          "Confirmación de ezNTFS de que el disco se ha expulsado y se puede desconectar"
+        ]
+      ],
+      "installTitle": "Instalar ezNTFS",
+      "installSteps": [
+        "Descomprime la descarga para tu Mac y abre «Install ezNTFS».",
+        "Sigue las instrucciones. ezNTFS comprueba si tienes macFUSE {fuse}. Si ya hay una versión compatible instalada, pasa al siguiente paso. Si no, descarga, verifica y abre el instalador oficial.",
+        "Sigue los avisos de macOS sobre permisos de administrador, autorización de extensiones o reinicio. Cuando ezNTFS esté listo, conecta tu disco NTFS y móntalo en lectura y escritura."
+      ],
+      "macfuseLink": "Abrir la descarga oficial de macFUSE",
+      "signTitle": "Paquete y permisos",
+      "signing": "La aplicación usa firma ad hoc. El PKG no está firmado ni notarizado por Apple.",
+      "upgrade": "Expulsa los discos externos antes de actualizar o reparar el controlador.",
+      "faq": "Preguntas frecuentes",
+      "questions": [
+        [
+          "¿Por qué mi Mac no puede escribir en un disco NTFS?",
+          "macOS normalmente puede leer NTFS, pero no incluye escritura. Para consultar el formato, selecciona el disco en Finder y elige «Archivo → Obtener información»."
+        ],
+        [
+          "¿Puedo escribir en un disco NTFS de Windows sin formatearlo?",
+          "Sí. Conecta el disco, elige «Montar en lectura y escritura» en ezNTFS y copia archivos en Finder. Se conservan el formato NTFS y los archivos existentes, y puedes seguir usando el disco en Windows."
+        ],
+        [
+          "¿ezNTFS es gratis?",
+          "Sí. ezNTFS es gratis y de código abierto bajo licencia MIT. Hay versiones estables para Mac con chip de Apple e Intel."
+        ],
+        [
+          "¿Qué hago si el disco sigue en modo de solo lectura?",
+          "Abre «Ayuda → Comprobar dependencias». Si macOS bloquea el acceso, sigue las indicaciones de ezNTFS para conceder acceso total al disco al servicio de montaje."
+        ],
+        [
+          "¿Puedo montar discos automáticamente?",
+          "Activa «Montar al conectar» en los ajustes y comprueba el interruptor «Montaje automático» del disco. Los discos sin identificador estable se pueden montar manualmente."
+        ],
+        [
+          "¿Se suben mis archivos a internet?",
+          "Los archivos se procesan en tu Mac. Al buscar actualizaciones, ezNTFS solo consulta información pública de las versiones en GitHub."
+        ]
+      ],
+      "license": "Licencia MIT",
+      "downloadNav": "Descargar",
+      "downloadTitle": "Descargar ezNTFS",
+      "githubStars": "Estrellas en GitHub",
+      "starCountSnapshot": "Último número de estrellas obtenido de GitHub",
+      "chipHint": "Puedes comprobar tu modelo en «Menú Apple → Acerca de este Mac».",
+      "stableChip": "Chip de Apple",
+      "stableLabel": "Estable",
+      "guideNote": "Las capturas muestran un disco NTFS de demostración.",
+      "intelDownload": "Descargar para Intel",
+      "intelGuide": "Guía de instalación para Mac Intel (en inglés)",
+      "macfuseManualTitle": "Instalar macFUSE manualmente",
+      "macfuseManual": "Si falla la descarga automática o utilizas el PKG independiente de ezNTFS, instala primero macFUSE {fuse} desde el sitio oficial. Después, vuelve al instalador de ezNTFS o abre el PKG independiente.",
+      "appLanguagesTitle": "Idiomas de la aplicación",
+      "stableAppLanguages": "La versión v{version} para Mac con chip de Apple e Intel incluye inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano.",
+      "appLanguageSelection": "La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú «Idioma».",
+      "languageReadmes": "Leer la documentación en español en GitHub"
+    },
     "ja": {
       "name": "日本語",
       "directory": "ja/",
@@ -308,6 +708,106 @@
       "stableAppLanguages": "v{version} の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。",
       "appLanguageSelection": "アプリは既定でシステムの言語を使用します。「言語」メニューから変更できます。",
       "languageReadmes": "GitHub の各言語の説明を読む"
+    },
+    "ko": {
+      "name": "한국어",
+      "directory": "ko/",
+      "title": "ezNTFS — Mac용 무료 NTFS 읽기 및 쓰기 도구",
+      "description": "무료 오픈 소스 앱 ezNTFS로 Finder에서 외장 NTFS 디스크를 읽고 쓸 수 있습니다. Apple Silicon 및 Intel Mac을 지원합니다.",
+      "skip": "본문으로 건너뛰기",
+      "language": "언어 선택",
+      "features": "그림 안내",
+      "install": "설치",
+      "download": "Apple Silicon용 다운로드",
+      "release": "릴리스 노트",
+      "releaseSummary": "Apple Silicon 및 Intel 버전의 앱과 설치 프로그램이 이제 8개 언어를 지원합니다.",
+      "releaseInstall": "macFUSE {fuse}가 필요합니다. 업데이트하기 전에 외장 디스크를 안전하게 추출하고 ezNTFS를 종료하세요. 마운트 서비스에 전체 디스크 접근 권한을 다시 부여해야 할 수 있습니다. 앱 구성 요소에는 애드혹 서명이 적용되며, PKG는 서명 또는 공증되지 않았습니다.",
+      "releaseValidation": "Apple Silicon과 Intel의 CI 빌드 및 현지화 검사를 통과했습니다. Intel 설치 프로그램은 교차 빌드했으며 Rosetta에서 확인했습니다.",
+      "checksum": "SHA-256 체크섬",
+      "source": "소스 코드",
+      "feedback": "문제 신고",
+      "privacy": "개인정보 보호",
+      "requirements": "macOS {macos} 이상",
+      "heading": [
+        "Mac에서 NTFS",
+        "읽기 및 쓰기"
+      ],
+      "intro": "Finder에서 외장 NTFS 디스크를 읽고 쓰세요. ezNTFS는 무료 오픈 소스 앱이며 기존 디스크 포맷을 유지합니다.",
+      "screenshotAlt": "데모 NTFS 디스크 3개의 마운트 상태와 자동 마운트, 복사, 추출 기능을 보여 주는 ezNTFS 창",
+      "screenshotLabel": "데모 디스크를 표시한 ezNTFS {version} 화면입니다.",
+      "shareImageAlt": "ezNTFS는 Mac에서 NTFS를 읽고 쓸 수 있는 무료 오픈 소스 앱입니다.",
+      "workflowTitle": "Mac에서 외장 NTFS 디스크 사용하기",
+      "workflow": [
+        [
+          "읽기 및 쓰기로 마운트",
+          "NTFS 디스크를 연결하고 ‘읽기 및 쓰기로 마운트’를 누릅니다. 읽기와 쓰기가 가능한 상태로 바뀔 때까지 기다립니다.",
+          "읽기 전용 데모 디스크와 읽기 및 쓰기로 마운트 버튼"
+        ],
+        [
+          "Finder에서 파일 복사",
+          "‘Finder에서 열기’를 누르고 디스크로 파일을 복사합니다. 중요한 파일은 ‘복사 및 검증’에서 SHA-256으로 확인할 수 있습니다.",
+          "읽기 및 쓰기 상태, Finder와 복사 버튼, 검증 결과 예시"
+        ],
+        [
+          "디스크 안전하게 추출",
+          "디스크에서 사용 중인 파일을 닫고 ‘안전하게 추출’을 누릅니다. ezNTFS의 완료 메시지를 확인한 뒤 케이블을 분리합니다.",
+          "디스크가 안전하게 추출되어 분리할 수 있다는 ezNTFS 안내"
+        ]
+      ],
+      "installTitle": "ezNTFS 설치",
+      "installSteps": [
+        "Mac에 맞는 파일을 압축 해제한 뒤 ‘Install ezNTFS’를 엽니다.",
+        "설치 안내를 따릅니다. ezNTFS가 macFUSE {fuse}를 확인합니다. 호환 버전이 이미 설치되어 있으면 계속 진행하고, 없으면 공식 설치 프로그램을 다운로드하고 검증하여 엽니다.",
+        "macOS에서 관리자 승인, 확장 프로그램 허용 또는 재시동을 요청하면 안내를 따릅니다. 준비가 끝나면 NTFS 디스크를 연결하고 읽기 및 쓰기로 마운트합니다."
+      ],
+      "macfuseLink": "공식 macFUSE 다운로드 열기",
+      "signTitle": "설치 패키지와 권한",
+      "signing": "앱은 애드혹 서명을 사용합니다. PKG는 Apple의 서명이나 공증을 받지 않았습니다.",
+      "upgrade": "업데이트 또는 드라이버 복구 전에 외장 디스크를 안전하게 추출하세요.",
+      "faq": "자주 묻는 질문",
+      "questions": [
+        [
+          "Mac에서 NTFS 디스크에 쓸 수 없는 이유는 무엇인가요?",
+          "macOS는 일반적으로 NTFS를 읽을 수 있지만 기본 쓰기 기능은 제공하지 않습니다. 포맷을 확인하려면 Finder에서 디스크를 선택한 뒤 ‘파일 → 정보 가져오기’를 엽니다."
+        ],
+        [
+          "디스크를 포맷하지 않고 Windows의 NTFS 디스크에 쓸 수 있나요?",
+          "네. 디스크를 연결한 다음 ezNTFS에서 ‘읽기 및 쓰기로 마운트’를 선택하고 Finder에서 파일을 복사하세요. NTFS 포맷과 기존 파일을 유지하므로 Windows에서도 계속 사용할 수 있습니다."
+        ],
+        [
+          "ezNTFS는 무료인가요?",
+          "네. ezNTFS는 MIT 라이선스로 배포되는 무료 오픈 소스 앱입니다. Apple Silicon 및 Intel Mac용 안정 버전을 제공합니다."
+        ],
+        [
+          "디스크가 계속 읽기 전용이면 어떻게 하나요?",
+          "‘도움말 → 종속 구성 요소 확인’을 엽니다. macOS가 디스크 접근을 차단하면 ezNTFS의 안내에 따라 마운트 서비스에 전체 디스크 접근 권한을 부여합니다."
+        ],
+        [
+          "디스크를 자동으로 마운트할 수 있나요?",
+          "설정에서 ‘연결 시 마운트’를 켜고 해당 디스크의 ‘자동 마운트’가 켜져 있는지 확인하세요. 안정적인 식별자가 없는 디스크는 수동으로 마운트할 수 있습니다."
+        ],
+        [
+          "내 파일이 업로드되나요?",
+          "파일 작업은 Mac 안에서 이루어집니다. 사용자가 업데이트를 확인할 때 ezNTFS는 GitHub의 공개 릴리스 정보만 읽습니다."
+        ]
+      ],
+      "license": "MIT 라이선스",
+      "downloadNav": "다운로드",
+      "downloadTitle": "ezNTFS 다운로드",
+      "githubStars": "GitHub 스타",
+      "starCountSnapshot": "마지막으로 확인한 GitHub 스타 수",
+      "chipHint": "Apple 메뉴 → ‘이 Mac에 관하여’에서 모델을 확인하세요.",
+      "stableChip": "Apple Silicon",
+      "stableLabel": "안정 버전",
+      "guideNote": "아래 스크린샷에는 데모 NTFS 디스크가 표시됩니다.",
+      "intelDownload": "Intel용 다운로드",
+      "intelGuide": "Intel Mac 설치 안내(영어)",
+      "macfuseManualTitle": "macFUSE 수동 설치",
+      "macfuseManual": "자동 다운로드에 실패했거나 ezNTFS 단독 PKG를 사용하는 경우 공식 사이트에서 macFUSE {fuse}를 먼저 설치하세요. 그다음 ezNTFS 설치 프로그램으로 돌아가거나 단독 PKG를 엽니다.",
+      "appLanguagesTitle": "앱 지원 언어",
+      "stableAppLanguages": "v{version} Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다.",
+      "appLanguageSelection": "앱은 기본적으로 시스템 언어를 따릅니다. ‘언어’ 메뉴에서 변경할 수 있습니다.",
+      "languageReadmes": "GitHub에서 한국어 문서 읽기"
     }
   }
 }

@@ -13,7 +13,7 @@ Activa el montaje automático para los discos que usas a menudo. Para archivos i
 | Mac con chip de Apple | macOS 14 | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
 | Mac con Intel | macOS 12.7 Monterey | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
 
-[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Sitio oficial de ezNTFS (en inglés)](https://ixiehao.github.io/ezNTFS/)
+[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Sitio oficial de ezNTFS](https://ixiehao.github.io/ezNTFS/es/)
 
 ## Idiomas de la aplicación
 

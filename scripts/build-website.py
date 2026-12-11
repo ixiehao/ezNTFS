@@ -10,14 +10,15 @@ import os
 from pathlib import Path
 import re
 from string import Template
+from struct import unpack_from
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "website"
 SITE = "https://ixiehao.github.io/ezNTFS/"
 REPO = "https://github.com/ixiehao/ezNTFS"
-LANG_TAGS = {"en": "en", "zh-Hans": "zh-CN", "ja": "ja"}
-WORKFLOW = (("mount", "plug-connected", 190), ("copy", "copy", 236), ("eject", "player-eject", 97))
+LANG_TAGS = {"en": "en", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW", "fr": "fr", "ru": "ru", "es": "es", "ja": "ja", "ko": "ko"}
+WORKFLOW = (("mount", "plug-connected"), ("copy", "copy"), ("eject", "player-eject"))
 
 data = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
 languages = data["languages"]
@@ -46,11 +47,19 @@ for path in intel_guide_paths.values():
     if not (ROOT / path).is_file():
         raise SystemExit(f"Missing Intel installation guide: {path}")
 intel_guides = {lang: f"{REPO}/blob/main/{path}" for lang, path in intel_guide_paths.items()}
+readme_paths = {
+    "en": "README.md", "zh-Hans": "README.zh-CN.md", "zh-Hant": "README.zh-TW.md", "fr": "README.fr.md",
+    "ru": "README.ru.md", "es": "README.es.md", "ja": "README.ja.md", "ko": "README.ko.md",
+}
+for path in readme_paths.values():
+    if not (ROOT / path).is_file():
+        raise SystemExit(f"Missing localized README: {path}")
 checksum = f"{assets}/SHA256SUMS.txt"
 macfuse = f"https://github.com/macfuse/macfuse/releases/tag/macfuse-{data['macFUSE']}"
 template = Template((SOURCE / "index.template.html").read_text(encoding="utf-8"))
 css = (SOURCE / "styles.css").read_bytes()
 stars_script = (SOURCE / "stars.js").read_bytes()
+language_script = (SOURCE / "language-picker.js").read_bytes()
 stars_snapshot = os.environ.get("EZNTFS_GITHUB_STARS", "")
 if stars_snapshot and not re.fullmatch(r"[0-9]+", stars_snapshot):
     raise SystemExit("Expected a nonnegative GitHub star count.")
@@ -58,11 +67,13 @@ files = {
     ".nojekyll": b"",
     "styles.css": css,
     "stars.js": stars_script,
+    "language-picker.js": language_script,
     "assets/ezntfs.svg": (ROOT / "Resources/Brand/AppIcon.svg").read_bytes(),
     "assets/Tabler-Icons-LICENSE.txt": (ROOT / "Resources/Tabler/LICENSE").read_bytes(),
 }
 asset_key = sha256(css).hexdigest()[:12]
 stars_key = sha256(stars_script).hexdigest()[:12]
+language_key = sha256(language_script).hexdigest()[:12]
 
 
 def inline_icon(path):
@@ -72,6 +83,14 @@ def inline_icon(path):
 
 def icon(name):
     return inline_icon(ROOT / "Resources/Tabler.xcassets" / f"{name}.imageset" / f"{name}.svg")
+
+
+def screenshot_size(path):
+    image = (SOURCE / path).read_bytes()
+    if image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or len(image) < 24:
+        raise SystemExit(f"Expected a PNG screenshot: {path}")
+    files[path] = image
+    return unpack_from(">II", image, 16)
 
 
 def canonical(lang):
@@ -95,10 +114,11 @@ def language_links(lang):
 
 
 def render(lang, copy):
-    intel_guide = intel_guides[lang]
+    intel_guide = intel_guides.get(lang, intel_guides["en"])
+    readme = f"{REPO}/blob/main/{readme_paths[lang]}"
     screenshot = f"assets/ezntfs-{lang}.png"
     share_image = f"assets/social/ezntfs-{lang}.png"
-    files[screenshot] = (SOURCE / screenshot).read_bytes()
+    screenshot_width, screenshot_height = screenshot_size(screenshot)
     files[share_image] = (SOURCE / share_image).read_bytes()
     schema = {
         "@context": "https://schema.org", "@type": "SoftwareApplication",
@@ -115,14 +135,14 @@ def render(lang, copy):
         raise SystemExit(f"Expected {len(WORKFLOW)} workflow steps for {lang}.")
     workflow_steps = []
     workflow_markdown = []
-    for (step, icon_name, height), (title, body, alt) in zip(WORKFLOW, copy["workflow"]):
+    for (step, icon_name), (title, body, alt) in zip(WORKFLOW, copy["workflow"]):
         image_path = f"assets/guide/{step}-{lang}.png"
-        files[image_path] = (SOURCE / image_path).read_bytes()
+        width, height = screenshot_size(image_path)
         image_url = f"{prefix}/{image_path}"
         workflow_steps.append(
             f'<article class="workflow-step"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
             f'{escape(title)}</h3><p>{escape(body)}</p></div>'
-            f'<a class="step-shot" href="{image_url}"><img src="{image_url}" width="640" height="{height}"'
+            f'<a class="step-shot" href="{image_url}"><img src="{image_url}" width="{width}" height="{height}"'
             f' alt="{escape(alt)}" loading="lazy" decoding="async"></a></article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
@@ -146,10 +166,13 @@ def render(lang, copy):
             "prefix": prefix, "alternates": alternate_links(),
             "language_links": language_links(lang), "share_image": SITE + share_image,
             "screenshot": screenshot, "screenshot_alt": text["screenshotAlt"],
+            "screenshot_width": screenshot_width, "screenshot_height": screenshot_height,
             "screenshot_label": text["screenshotLabel"].format(version=version),
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
             "star_icon": inline_icon(SOURCE / "star.svg"), "stars_key": stars_key,
+            "language_icon": inline_icon(SOURCE / "world.svg"), "language_key": language_key,
+            "language_readme": readme,
             "stars_attrs": stars_attrs, "stars_text": stars_text,
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
@@ -188,7 +211,7 @@ def render(lang, copy):
         copy["signing"], "", copy["upgrade"], "",
         f'[{copy["checksum"]}]({checksum})',
         f'## {copy["appLanguagesTitle"]}', "", stable_app_languages, "", copy["appLanguageSelection"], "",
-        f'[{copy["languageReadmes"]}]({REPO}#languages)', "",
+        f'[{copy["languageReadmes"]}]({readme})', "",
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
     ]

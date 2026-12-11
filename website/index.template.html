@@ -24,6 +24,7 @@
   <link rel="icon" href="$prefix/assets/ezntfs.svg" type="image/svg+xml">
   <link rel="stylesheet" href="$prefix/styles.css?v=$asset_key">
   <script src="$prefix/stars.js?v=$stars_key" type="module"></script>
+  <script src="$prefix/language-picker.js?v=$language_key" type="module"></script>
   <link rel="alternate" type="text/markdown" href="index.md" title="$title">
   <link rel="describedby" href="$prefix/llms.txt">
   <script type="application/ld+json">$schema</script>
@@ -39,7 +40,10 @@
         <a href="#install">$install</a>
         <a href="$repository">GitHub</a>
       </nav>
-      <nav class="languages" aria-label="$language">$language_links</nav>
+      <details class="language-picker">
+        <summary aria-label="$language" aria-controls="language-links" title="$language">$language_icon</summary>
+        <nav id="language-links" aria-label="$language">$language_links</nav>
+      </details>
     </div>
   </header>
   <main id="main">
@@ -80,7 +84,7 @@
           </section>
         </div>
         <figure class="app-preview">
-          <a href="$prefix/$screenshot"><img src="$prefix/$screenshot" width="1320" height="1120" alt="$screenshot_alt" fetchpriority="high"></a>
+          <a href="$prefix/$screenshot"><img src="$prefix/$screenshot" width="$screenshot_width" height="$screenshot_height" alt="$screenshot_alt" fetchpriority="high"></a>
           <figcaption>$screenshot_label</figcaption>
         </figure>
       </div>
@@ -111,7 +115,7 @@
             <h3 id="app-languages-title">$appLanguagesTitle</h3>
             <p>$stable_app_languages</p>
             <p>$appLanguageSelection</p>
-            <a class="text-link" href="$repository#languages">$languageReadmes</a>
+            <a class="text-link" href="$language_readme">$languageReadmes</a>
           </section>
         </aside>
       </div>

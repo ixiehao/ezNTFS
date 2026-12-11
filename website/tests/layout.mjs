@@ -23,8 +23,9 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = "http://127.0.0.1:" + server.address().port + "/ezNTFS/";
 const site = "https://ixiehao.github.io/ezNTFS/";
-const locales = [["", "en"], ["zh/", "zh-CN"], ["ja/", "ja"]];
 const { languages } = JSON.parse(await readFile(new URL("../content.json", import.meta.url), "utf8"));
+const chineseTags = { "zh-Hans": "zh-CN", "zh-Hant": "zh-TW" };
+const locales = Object.entries(languages).map(([code, { directory }]) => [directory, chineseTags[code] ?? code, code]);
 const intelGuides = {
   en: "INSTALL-INTEL.md",
   "zh-CN": "INSTALL-INTEL.zh-CN.md",
@@ -71,12 +72,37 @@ async function checkLiveStars(browser) {
   }
 }
 
+async function checkLanguageDismissal(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.route(starsAPI, (route) => route.abort());
+    await page.goto(base);
+    const trigger = page.locator(".language-picker summary");
+    const links = page.locator("#language-links");
+    await trigger.press("ArrowDown");
+    assert(await links.isVisible());
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("hreflang")), "en");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("hreflang")), "zh-CN");
+    await page.keyboard.press("Escape");
+    assert(!(await links.isVisible()));
+    assert(await trigger.evaluate((item) => item === document.activeElement));
+    await trigger.click();
+    assert(await links.isVisible());
+    await page.locator("h1").click();
+    assert(!(await links.isVisible()));
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const name of (process.env.EZNTFS_BROWSERS ?? "chromium,webkit").split(",")) {
     const browser = await browserTypes[name].launch();
     try {
       await checkLiveStars(browser);
-      for (const [path, locale] of locales) {
+      await checkLanguageDismissal(browser);
+      for (const [path, locale, contentLanguage] of locales) {
         for (const width of [320, 768, 1440]) {
           const smallPhone = width === 320;
           const page = await browser.newPage({
@@ -94,7 +120,13 @@ try {
                 Object.fromEntries(links.map((link) => [link.hreflang, link.href]))),
               alternatePages,
             );
-            assert.equal(await page.locator(".languages [aria-current=page]").count(), 1);
+            const languageMenu = page.locator("#language-links");
+            const languageButton = page.locator(".language-picker summary");
+            assert.equal(await languageButton.getAttribute("aria-label"), languages[contentLanguage].language);
+            assert(!(await languageMenu.isVisible()));
+            assert.equal(await languageMenu.locator('[aria-current="page"]').getAttribute("hreflang"), locale);
+            assert.deepEqual(await languageMenu.locator("a").evaluateAll((links) => links.map((link) => [link.hreflang, link.lang, new URL(link.href).pathname, link.textContent])),
+              locales.map(([directory, tag, code]) => [tag, tag, `/ezNTFS/${directory}`, languages[code].name]));
             assert(await page.locator("h1").isVisible());
             const starLink = page.locator(".hero .repo-stars");
             assert.equal(await starLink.getAttribute("href"), repository);
@@ -130,7 +162,6 @@ try {
             const notesToggle = notes.locator("summary");
             const notesBody = notes.locator(".release-notes-content");
             const notesRelease = notes.locator('a[href*="/releases/tag/"]');
-            const contentLanguage = locale === "zh-CN" ? "zh-Hans" : locale;
             assert(await notesToggle.isVisible());
             assert.equal(await notes.getAttribute("open"), null);
             assert(!(await notesBody.isVisible()));
@@ -150,7 +181,7 @@ try {
               languages[contentLanguage].appLanguageSelection,
             ]);
             assert.equal(await appLanguages.locator("a").getAttribute("href"),
-              "https://github.com/ixiehao/ezNTFS#languages");
+              `${repository}/blob/main/README${locale === "en" ? "" : `.${locale}`}.md`);
             assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
             await notesToggle.click();
             assert(!(await notesBody.isVisible()));
@@ -161,11 +192,12 @@ try {
             const installGuide = page.locator('.installation a[href*="/docs/INSTALL-INTEL"]');
             assert(await installGuide.isVisible());
             assert.equal(await installGuide.getAttribute("href"),
-              `https://github.com/ixiehao/ezNTFS/blob/main/docs/${intelGuides[locale]}`);
+              `${repository}/blob/main/docs/${intelGuides[locale] ?? intelGuides.en}`);
             for (const step of ["mount", "copy", "eject"]) {
               const screenshot = page.locator(`.step-shot img[src$="/guide/${step}-${contentLanguage}.png"]`);
               await screenshot.scrollIntoViewIfNeeded();
               await screenshot.evaluate((img) => img.decode());
+              assert(await screenshot.evaluate((img) => img.width > 0 && img.naturalWidth === Number(img.getAttribute("width")) && img.naturalHeight === Number(img.getAttribute("height"))));
               assert(await screenshot.getAttribute("alt"));
               assert.equal(await screenshot.locator("..").getAttribute("href"), await screenshot.getAttribute("src"));
             }
@@ -220,8 +252,14 @@ try {
             if (process.env.EZNTFS_SCREENSHOT && name === "chromium" && locale === "en" && width === 1440) {
               await page.screenshot({ path: process.env.EZNTFS_SCREENSHOT, fullPage: true });
             }
-            await page.locator(".languages a").filter({ hasText: locale === "en" ? "日本語" : "English" }).click();
-            assert.equal(page.url(), base + (locale === "en" ? "ja/" : ""));
+            await languageButton.press("Enter");
+            assert(await languageMenu.isVisible());
+            assert(await languageMenu.evaluate((menu) => {
+              const { left, right } = menu.getBoundingClientRect();
+              return left >= 0 && right <= innerWidth;
+            }));
+            await languageMenu.locator(`a[hreflang="${locale === "en" ? "zh-TW" : "en"}"]`).click();
+            assert.equal(page.url(), base + (locale === "en" ? "zh-tw/" : ""));
             console.log(name + " · " + locale + " · " + width + "px");
           } finally {
             await page.close();
