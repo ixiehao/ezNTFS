@@ -169,7 +169,7 @@ def render(lang, copy):
         }
     )
     markdown = [
-        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["githubStars"]}]({REPO}/stargazers)',
+        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["githubStars"]}]({REPO})',
         "", f'## {copy["downloadTitle"]}', "",
         f'- {copy["stableChip"]} · {copy["stableLabel"]} · v{version} · '
         f'{copy["requirements"].format(macos=data["minimumMacOS"])} · [{copy["download"]}]({download})',

@@ -18,7 +18,7 @@ Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Relea
 
 独立的 1200 × 630 分享卡片位于 `website/assets/social/`。Open Graph 和 X 卡片使用对应语言的分享图，`SoftwareApplication.screenshot` 指向实际应用截图。
 
-Stars 链接指向 GitHub 仓库的星标列表。页面打开时通过 GitHub 公开 API 匿名读取数量，可见时每五分钟刷新。Pages 部署时用只读令牌获取一次计数作为断网或限流时的后备值，令牌只在构建步骤中使用。
+Stars 链接指向 GitHub 仓库首页。页面打开时通过 GitHub 公开 API 匿名读取数量，可见时每五分钟刷新。Pages 部署时用只读令牌获取一次计数作为断网或限流时的后备值，令牌只在构建步骤中使用。
 
 `stableAppLanguages` 以公开安装包的实际语言资源为准，`appLanguageSelection` 说明如何在应用内切换语言。发行包含新翻译的安装包后，更新三个官网页面的对应内容和各语言 README 的支持说明。
 

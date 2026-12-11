@@ -34,7 +34,7 @@ const alternatePages = Object.fromEntries(locales.map(([path, locale]) => [local
 alternatePages["x-default"] = site;
 const browserTypes = { chromium, webkit };
 const starsAPI = "https://api.github.com/repos/ixiehao/ezNTFS";
-const stargazers = "https://github.com/ixiehao/ezNTFS/stargazers";
+const repository = "https://github.com/ixiehao/ezNTFS";
 
 async function checkLiveStars(browser) {
   const page = await browser.newPage();
@@ -65,7 +65,7 @@ async function checkLiveStars(browser) {
     await page.clock.fastForward(300_000);
     await offline;
     assert.equal(await displayed.textContent(), "315");
-    assert.equal(await page.locator(".repo-stars").getAttribute("href"), stargazers);
+    assert.equal(await page.locator(".repo-stars").getAttribute("href"), repository);
   } finally {
     await page.close();
   }
@@ -97,7 +97,7 @@ try {
             assert.equal(await page.locator(".languages [aria-current=page]").count(), 1);
             assert(await page.locator("h1").isVisible());
             const starLink = page.locator(".hero .repo-stars");
-            assert.equal(await starLink.getAttribute("href"), stargazers);
+            assert.equal(await starLink.getAttribute("href"), repository);
             assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
             assert.equal(await page.locator(".workflow article").count(), 3);
             assert.equal(await page.locator(".installation li").count(), 3);
