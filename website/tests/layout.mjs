@@ -250,6 +250,7 @@ try {
             }));
             assert(metrics.overflow <= 1, name + " " + locale + " at " + width + "px overflows");
             assert(metrics.photo > 0);
+            assert.equal(await page.locator(".app-preview > img").count(), 1);
             assert.equal(metrics.css, "grid");
             const dependency = page.locator(".depend-install");
             const macfuseLink = dependency.locator("a");
