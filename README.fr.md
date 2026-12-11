@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · Français · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Lisez et écrivez sur des disques Windows au format NTFS depuis votre Mac. ezNTFS est gratuit et open source. Connectez un disque externe NTFS, choisissez **Monter en lecture et écriture**, puis copiez vos fichiers dans le Finder. Le disque conserve son format et son contenu.
+Vous pouvez ouvrir les fichiers de votre disque NTFS Windows sur Mac, mais impossible d’y enregistrer quoi que ce soit ? ezNTFS est gratuit et open source. Lisez et écrivez sur le disque dans le Finder, sans le reformater.
 
 Activez le montage automatique pour les disques que vous utilisez régulièrement. Pour les fichiers importants, **Copier et vérifier** relit chaque copie et contrôle son empreinte SHA-256 avant de mettre les fichiers à disposition. ezNTFS utilise NTFS-3G et macFUSE.
 
@@ -15,6 +15,8 @@ Activez le montage automatique pour les disques que vous utilisez régulièremen
 
 [Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Site officiel d’ezNTFS](https://ixiehao.github.io/ezNTFS/fr/)
 
+<img src="website/assets/ezntfs-fr.webp" width="660" alt="Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection">
+
 ## Langues de l’application
 
 La version 0.5.8 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
@@ -23,6 +25,10 @@ La version 0.5.8 pour Mac avec puce Apple et Mac Intel est disponible en anglais
 
 Décompressez le fichier ZIP, ouvrez **Install ezNTFS** et suivez les instructions. L’assistant vérifie la présence de macFUSE 5.5.0. Si nécessaire, il télécharge, vérifie et ouvre le programme d’installation officiel. Suivez les demandes d’autorisation ou de redémarrage de macOS. [Guide d’installation pour Mac Intel (anglais)](docs/INSTALL-INTEL.md)
 
+Si un composant manque, cliquez sur **Installer ou réparer les dépendances**.
+
+<img src="website/assets/guide/setup-fr.webp" width="510" alt="L’installation d’ezNTFS affiche les composants manquants et le bouton « Installer ou réparer les dépendances »">
+
 Si vous utilisez le PKG seul, fermez les fichiers ouverts sur les disques externes et éjectez ces disques en toute sécurité. Installez macFUSE 5.5.0 si nécessaire, puis ouvrez le PKG et autorisez l’installation. Si le téléchargement automatique échoue, installez macFUSE manuellement avant de rouvrir Install ezNTFS. [Version officielle de macFUSE](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 
 L’application et ses exécutables sont signés en mode ad hoc. Le PKG est non signé et n’a pas été notarié par Apple.
@@ -30,12 +36,27 @@ L’application et ses exécutables sont signés en mode ad hoc. Le PKG est non 
 ## Utiliser ezNTFS
 
 - Si un autre pilote NTFS utilise le disque, démontez-le avant de choisir **Monter en lecture et écriture**.
-- Dans **Réglages**, activez **Monter à la connexion**, puis cochez **Montage automatique** pour le disque concerné. Vous pouvez monter manuellement les disques sans identifiant stable.
+- Dans **Réglages**, activez **Monter à la connexion** et **Monter ce disque automatiquement**. Vous pouvez monter manuellement les disques sans identifiant stable.
+
+  <img src="website/assets/guide/auto-mount-fr.webp" width="330" alt="Réglages d’ezNTFS avec les deux options de montage automatique activées pour un disque de démonstration">
+
 - **Copier et vérifier** traite les fichiers ordinaires et les dossiers, y compris vides. Les copies apparaissent dans un nouveau dossier après vérification. Les dates et les attributs étendus dépendent du pilote. Les permissions macOS complètes, les liens physiques et les fichiers spéciaux ne sont pas pris en charge.
+
+  <img src="website/assets/guide/copy-fr.webp" width="550" alt="Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification">
+
 - La taille de bloc est réglable à 1, 4 (par défaut) ou 8 MiB. Fermez les fichiers, éjectez le disque en toute sécurité puis reconnectez-le pour appliquer le réglage.
 - Avant de débrancher le disque, fermez les fichiers et choisissez **Éjecter en toute sécurité**. Tous les volumes du disque sont éjectés. Si le disque est utilisé, fermez les fenêtres ou applications concernées et réessayez.
 
 La fermeture de la fenêtre laisse ezNTFS dans la barre des menus. Choisissez **Ouvrir ezNTFS** pour rouvrir la fenêtre.
+
+<details>
+<summary>Mesures d’écriture de gros fichiers</summary>
+
+Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur Seagate de 4 To a atteint environ 101 Mo/s en écriture (médiane de trois essais). Un SSD externe a atteint 320 Mo/s sur un essai. Chaque mesure porte sur l’écriture d’un nouveau fichier de 4 Gio et inclut la synchronisation finale. Le débit dépend du disque et de la charge.
+
+[Détails des tests (chinois)](docs/QA.md#056-build-43-大文件写入)
+
+</details>
 
 ## Aide et développement
 

@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Read and write Windows NTFS drives on your Mac. ezNTFS is a free, open-source NTFS tool for macOS. Connect a Windows-formatted external drive, choose **Mount Read-Write**, then copy files in Finder. You can keep the drive’s existing format and files.
+Can open files on a Windows NTFS drive but can’t save to it? ezNTFS lets you read and write external NTFS drives in Finder without reformatting. It’s free and open source.
 
 Turn on auto-mount for the drives you use regularly. For important files, **Copy & Verify** reads each copy back and checks its SHA-256 before handing over the batch. ezNTFS uses NTFS-3G and macFUSE.
 
@@ -15,7 +15,7 @@ Turn on auto-mount for the drives you use regularly. For important files, **Copy
 
 [Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
-<img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS 0.5.8 showing demo NTFS drives in read-write, unmounted, and read-only states">
+<img src="website/assets/ezntfs-en.webp" width="660" alt="ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection">
 
 ## Languages
 
@@ -26,6 +26,10 @@ The v0.5.8 download includes English, Simplified Chinese, Traditional Chinese, F
 [Intel Mac installation guide](docs/INSTALL-INTEL.md)
 
 Unzip the download, open **Install ezNTFS**, and follow the setup prompts. **ezNTFS automatically checks for macFUSE 5.5.0.** If a compatible version is installed, setup skips this step. Otherwise it downloads, verifies, and opens the official macFUSE installer. Follow any macOS prompts for administrator approval, extension approval, or a restart.
+
+If any components are missing, click **Install or Repair Dependencies** to start.
+
+<img src="website/assets/guide/setup-en.webp" width="510" alt="ezNTFS setup shows the missing components and the Install or Repair Dependencies button">
 
 For the standalone PKG:
 
@@ -42,12 +46,27 @@ For repairs, use **Environment Check → Install or Repair Dependencies** from t
 ## Use
 
 - **Mount Read-Write** lets you use the drive in Finder. Unmount it first if another NTFS driver is using it.
-- For automatic mounting, turn on **Mount on Connection** in Settings and **Auto Mount** for the drive. Use manual mounting for drives without a stable identifier.
+- In Settings, turn on **Mount on Connection** and **Auto Mount This Disk** for the drive you use. Drives without a stable identifier can still be mounted manually.
+
+  <img src="website/assets/guide/auto-mount-en.webp" width="330" alt="ezNTFS Settings with Mount on Connection and Auto Mount This Disk enabled for a demo drive">
+
 - **Copy & Verify** checks each copy with SHA-256 and puts the batch in a new folder once it passes. It handles regular files and folders, including empty ones. Dates and extended attributes depend on driver support. Full macOS permissions, hard-link relationships and special files are outside its scope.
+
+  <img src="website/assets/guide/copy-en.webp" width="550" alt="Read-Write status, Open in Finder and Copy &amp; Verify buttons, and a sample verification result">
+
 - In Settings, choose a read/write block size of 1 MiB, 4 MiB (default), or 8 MiB. Close files, safely eject, and reconnect the drive to apply the change.
 - Close open files before choosing **Safely Eject**. This ejects the whole drive, including all its volumes. If it’s busy, close the windows or apps using it and retry.
 
 Closing the window leaves ezNTFS in the menu bar. Choose **Open ezNTFS** to bring it back.
+
+<details>
+<summary>Large-file write tests</summary>
+
+In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard drive wrote at about 101 MB/s (median of three runs). An external SSD reached 320 MB/s in one run. Each run wrote a new 4 GiB file and included the final flush. Actual speeds vary by drive and workload.
+
+[Test notes](docs/QA.md#056-build-43-大文件写入)
+
+</details>
 
 ## Help
 

@@ -14,9 +14,9 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 `website/content.json` 集中维护版本、系统要求、依赖和八语正文。页面有实质内容更新时，将 `lastModified` 设为实际更新日期，供站点地图使用。发布新的安装包后更新版本与对应的真实 App 截图。网页、Markdown、站点地图和结构化数据均从同一份内容生成。截图来自隔离 App 的演示磁盘模式。窗口以及 Tabler 操作图标和原始许可证随站点提供。
 
-Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Release 里的实际附件名更新 `setupPackages.appleSilicon` 和 `setupPackages.intel`，核对两个 Setup ZIP 和最低系统版本。八语图文指南的截图放在 `website/assets/guide/`，按 `动作-语言.png` 命名，分别展示挂载前、复制校验和已弹出三个模拟状态。
+Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Release 里的实际附件名更新 `setupPackages.appleSilicon` 和 `setupPackages.intel`，核对两个 Setup ZIP 和最低系统版本。八语图文指南的截图放在 `website/assets/guide/`，按 `动作-语言.webp` 命名，展示挂载前、复制校验、安全弹出、自动挂载设置和安装依赖。主图和指南使用无损 WebP，按实际显示尺寸导出，每语种页面的截图合计上限为 140 KiB。首屏之外的图按需加载。
 
-用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。演示盘使用虚构名称和容量。导出时只截取应用窗口，指南图取操作区域，发布前清除截图附带的元数据，并逐语核对画面。
+用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。自动挂载图从 `ready` 的设置弹窗截取两个开关，安装图使用缺少依赖的隔离安装引导状态。演示盘使用虚构名称和容量。导出时只截取应用窗口或相关操作区域，发布前清除截图附带的元数据，并逐语核对画面。FAQ 中的大文件示例以[公开测试记录](QA.md#056-build-43-大文件写入)为准。
 
 独立的 1200 × 630 分享卡片位于 `website/assets/social/`。Open Graph 和 X 卡片使用对应语言的分享图，`SoftwareApplication.screenshot` 指向实际应用截图。
 

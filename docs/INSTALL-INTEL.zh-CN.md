@@ -12,7 +12,7 @@ Intel 正式版支持 macOS 12.7 Monterey 或更新版本。先在「 → 关
 
 安装引导会检查 macFUSE、NTFS-3G 和挂载服务。缺少 macFUSE 时，会下载并验证 macFUSE 5.5.0，再打开官方图形安装器。官方来源连接不通时会自动尝试镜像；已经装好兼容版本时会跳过这一步。
 
-<img src="images/intel-install-zh.png" width="510" alt="安装引导示意图，窗口下方有安装或修复依赖按钮">
+<img src="../website/assets/guide/setup-zh-Hans.webp" width="510" alt="安装引导示意图，窗口下方有安装或修复依赖按钮">
 
 macFUSE 安装成功后，关闭它的安装窗口。接着按提示安装 ezNTFS，输入管理员密码后等安装完成，最后在引导窗口点「打开 ezNTFS」。自动下载失败时，可手动安装官方 macFUSE，再重新打开 ezNTFS 安装引导。[macFUSE 5.5.0 官方下载](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 
@@ -26,6 +26,6 @@ macFUSE 安装成功后，关闭它的安装窗口。接着按提示安装 ezNTF
 
 插入硬盘后，等卡片显示「可读写」，再点「在访达中打开」。可以新建一个临时测试文件，打开确认后将它删除。如果硬盘仍显示「只读」，检查卡片上的「自动挂载」，或者点「挂载读写」。
 
-<img src="../website/assets/guide/copy-zh-Hans.png" width="600" alt="ezNTFS 界面示意图，示例硬盘显示可读写，有在访达中打开、复制并校验和安全弹出三个按钮">
+<img src="../website/assets/guide/copy-zh-Hans.webp" width="600" alt="ezNTFS 界面示意图，示例硬盘显示可读写，有在访达中打开、复制并校验和安全弹出三个按钮">
 
 关闭硬盘上的文件后点「安全弹出」，等 ezNTFS 确认，再拔下连接线。配图使用演示数据。

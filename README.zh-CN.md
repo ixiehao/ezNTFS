@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文 · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**ezNTFS 是一款原生的 macOS 外置 NTFS 硬盘读写工具，免费开源。** 把 Windows 用过的 NTFS 移动硬盘或 U 盘接到 Mac，点「挂载读写」，就能在访达里拷文件。硬盘格式和已有文件都照旧。
+Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。
 
 常用的盘可以单独开启自动挂载。拷重要素材时，可用「复制并校验」逐个读回副本，核对 SHA-256。底层读写由 NTFS-3G 和 macFUSE 提供。
 
@@ -15,7 +15,7 @@
 
 [发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
-<img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 0.5.8 的三块演示磁盘，分别显示可读写、未挂载和只读">
+<img src="docs/images/promo-cover-zh-Hans.webp" width="660" alt="ezNTFS：在 Mac 读写 NTFS 硬盘，免费开源，无需重新格式化。画面为外置硬盘示意图。">
 
 ## 应用语言
 
@@ -26,6 +26,10 @@
 [Intel Mac 图文安装教程](docs/INSTALL-INTEL.zh-CN.md)
 
 解压安装包后打开「Install ezNTFS」，按引导继续。**ezNTFS 会自动检测 macFUSE 5.5.0。** 已有兼容版本就跳过，否则会自动下载、验证并打开官方 macFUSE 安装器。管理员授权、扩展许可和重启按 macOS 提示完成。
+
+缺少组件时，点击 **安装或修复依赖**，按引导继续。
+
+<img src="website/assets/guide/setup-zh-Hans.webp" width="510" alt="ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮">
 
 如果使用独立 PKG：
 
@@ -41,13 +45,28 @@
 
 ## 使用
 
-- 设置中可选择 1 MiB、4 MiB（默认）或 8 MiB 读写块。关闭盘上文件、安全弹出并重新连接后生效。
 - **挂载读写**后，就可以在访达里往盘上拷贝文件。如果硬盘由其他 NTFS 驱动接管，先正常卸载。
-- 在设置里开启「插盘后自动挂载」，再打开这块盘的「自动挂载」。缺少稳定标识的硬盘可手动挂载。
+- 在设置里开启「插盘后自动挂载」和「自动挂载当前硬盘」。缺少稳定标识的硬盘可手动挂载。
+
+  <img src="website/assets/guide/auto-mount-zh-Hans.webp" width="330" alt="ezNTFS 设置中，演示硬盘已开启「插盘后自动挂载」和「自动挂载当前硬盘」">
+
 - **复制并校验**会读回副本，逐个核对 SHA-256。整批通过后，文件会放进一个新文件夹。支持普通文件和目录，包括空文件和空目录。日期和扩展属性取决于驱动支持。完整的 macOS 权限、硬链接关系和特殊文件超出此功能的范围。
+
+  <img src="website/assets/guide/copy-zh-Hans.webp" width="550" alt="硬盘显示「可读写」，可点击「在访达中打开」或「复制并校验」，下方是示例校验结果">
+
+- 设置中可选择 1 MiB、4 MiB（默认）或 8 MiB 读写块。关闭盘上文件、安全弹出并重新连接后生效。
 - 关闭盘上的文件，再点**安全弹出**。这会弹出整块硬盘及其所有卷。如果硬盘仍被占用，关掉相关窗口或应用后重试。
 
 关闭窗口后，ezNTFS 仍在菜单栏运行。点「打开 ezNTFS」就能回到主窗口。
+
+<details>
+<summary>大文件写入实测</summary>
+
+在 Apple 芯片 Mac 上测试 ezNTFS 0.5.6 Build 43 时，希捷 4 TB 机械硬盘写入约 101 MB/s（三轮中位数），外置 SSD 单轮达到 320 MB/s。每轮新建 4 GiB 文件，含末次刷盘。实际速度随硬盘和负载而变化。
+
+[测试记录](docs/QA.md#056-build-43-大文件写入)
+
+</details>
 
 ## 帮助
 

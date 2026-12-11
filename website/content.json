@@ -106,7 +106,7 @@
         "Read and write",
         "NTFS on Mac"
       ],
-      "intro": "Read and write Windows NTFS drives on your Mac. ezNTFS is free and open source. Copy files in Finder and keep your drive’s existing format.",
+      "intro": "Can open files on a Windows NTFS drive but can’t save to it? ezNTFS lets you read and write external NTFS drives in Finder without reformatting. It’s free and open source.",
       "screenshotAlt": "ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection",
       "screenshotLabel": "ezNTFS {version} shown with simulated drives.",
       "shareImageAlt": "ezNTFS. Free and open source. Read and write NTFS on Mac.",
@@ -126,14 +126,20 @@
           "Eject safely",
           "Close files on the drive and click Safely Eject. Disconnect the cable after ezNTFS confirms the eject.",
           "The ezNTFS confirmation shows that the disk is safely ejected and can be disconnected"
+        ],
+        [
+          "Auto-mount your usual drives",
+          "In Settings, turn on Mount on Connection and Auto Mount This Disk for the drive you use. The next time you plug it in, ezNTFS mounts it for read and write.",
+          "ezNTFS Settings with Mount on Connection and Auto Mount This Disk enabled for a demo drive"
         ]
       ],
       "installTitle": "Install ezNTFS",
       "installSteps": [
         "Unzip the download for your Mac and open Install ezNTFS.",
-        "Follow the setup prompts. ezNTFS automatically checks for macFUSE {fuse}. If a compatible version is already installed, setup skips this step. Otherwise it downloads, verifies, and opens the official installer.",
+        "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed.",
         "Follow any macOS prompts for administrator approval, extension approval, or a restart. When ezNTFS is ready, connect your NTFS drive and mount it read-write."
       ],
+      "setupImageAlt": "ezNTFS setup shows the missing components and the Install or Repair Dependencies button",
       "macfuseLink": "Open the official macFUSE download",
       "signTitle": "Package and permissions",
       "signing": "The app uses ad-hoc signing. The PKG is unsigned and has no Apple notarization.",
@@ -159,6 +165,10 @@
         [
           "Can I mount drives automatically?",
           "Enable Mount on Connection in Settings and check the Auto Mount switch for the drive. Drives without a stable identifier can be mounted manually."
+        ],
+        [
+          "How fast is it for large files?",
+          "In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard drive wrote at about 101 MB/s (median of three runs). An external SSD reached 320 MB/s in one run. Each run wrote a new 4 GiB file and included the final flush. Actual speeds vary by drive and workload."
         ],
         [
           "Are my files uploaded?",
@@ -216,7 +226,7 @@
         "在 Mac 上",
         "读写 NTFS 硬盘"
       ],
-      "intro": "ezNTFS 是免费开源的原生 macOS 应用。Windows 的 NTFS 移动硬盘或 U 盘插到 Mac 上，挂载后就能在访达里拷文件，硬盘格式照旧。",
+      "intro": "Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。",
       "screenshotAlt": "ezNTFS 窗口显示三个外置 NTFS 硬盘、各自的挂载状态以及自动挂载、复制和弹出操作",
       "screenshotLabel": "ezNTFS {version} 界面，使用演示磁盘。",
       "shareImageAlt": "ezNTFS 免费开源，在 Mac 上读写 NTFS 硬盘。",
@@ -236,14 +246,20 @@
           "安全弹出",
           "关闭盘上正在使用的文件，点「安全弹出」。看到弹出成功的提示后，再拔掉连接线。",
           "ezNTFS 显示「硬盘已安全弹出」，提示现在可以拔下硬盘"
+        ],
+        [
+          "常用硬盘，插上自动挂载",
+          "在设置中开启「插盘后自动挂载」和「自动挂载当前硬盘」。下次接入这块盘，ezNTFS 会自动挂载为可读写。",
+          "ezNTFS 设置中，演示硬盘已开启「插盘后自动挂载」和「自动挂载当前硬盘」"
         ]
       ],
       "installTitle": "安装 ezNTFS",
       "installSteps": [
         "下载适合这台 Mac 的版本，解压后打开「Install ezNTFS」。",
-        "按安装引导继续。ezNTFS 会自动检测 macFUSE {fuse}。已有兼容版本就直接跳过，否则会自动下载、验证并打开官方安装器。",
+        "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。",
         "按 macOS 提示完成管理员授权、扩展许可或重启。安装完成后打开 ezNTFS，插入 NTFS 硬盘并挂载读写。"
       ],
+      "setupImageAlt": "ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮",
       "macfuseLink": "打开 macFUSE 官方下载页",
       "signTitle": "安装包与权限",
       "signing": "App 使用 ad-hoc 签名。PKG 未签名，未经过 Apple 公证。",
@@ -269,6 +285,10 @@
         [
           "可以自动挂载硬盘吗？",
           "在设置中开启「插盘后自动挂载」，并确认这块盘的「自动挂载」已打开。缺少稳定标识的硬盘可手动挂载。"
+        ],
+        [
+          "写入大文件有多快？",
+          "在 Apple 芯片 Mac 上测试 ezNTFS 0.5.6 Build 43 时，希捷 4 TB 机械硬盘写入约 101 MB/s（三轮中位数），外置 SSD 单轮达到 320 MB/s。每轮新建 4 GiB 文件，含末次刷盘。实际速度随硬盘和负载而变化。"
         ],
         [
           "会上传文件吗？",
@@ -326,7 +346,7 @@
         "在 Mac 上",
         "讀寫 NTFS 硬碟"
       ],
-      "intro": "在 Finder 讀寫 Windows 的 NTFS 硬碟。ezNTFS 免費開源，保留原本的磁碟格式。",
+      "intro": "Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫入？ezNTFS 免費且開放原始碼，讓你直接在 Finder 讀寫，無須重新格式化，原有檔案照常保留。",
       "screenshotAlt": "ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕",
       "screenshotLabel": "ezNTFS {version} 的畫面，使用示範硬碟。",
       "shareImageAlt": "ezNTFS 免費開源，在 Mac 上讀寫 NTFS 硬碟。",
@@ -346,14 +366,20 @@
           "安全退出",
           "關閉硬碟上正在使用的檔案，按一下「安全退出」。等 ezNTFS 顯示已退出後，再拔除連接線。",
           "ezNTFS 顯示硬碟已安全退出，可以拔除連接線"
+        ],
+        [
+          "常用硬碟接上就自動掛載",
+          "在設定開啟「插入磁碟後自動掛載」和「自動掛載當前硬碟」。下次接上這顆硬碟，ezNTFS 會自動掛載為可讀寫。",
+          "ezNTFS 設定中，示範硬碟已開啟「插入磁碟後自動掛載」和「自動掛載當前硬碟」"
         ]
       ],
       "installTitle": "安裝 ezNTFS",
       "installSteps": [
         "解壓縮適合這部 Mac 的下載檔，開啟「Install ezNTFS」。",
-        "依照安裝指示繼續。ezNTFS 會檢查 macFUSE {fuse}，若已有相容版本就直接繼續，否則會下載、驗證並開啟官方安裝程式。",
+        "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。",
         "依照 macOS 提示完成管理員授權、核准延伸功能或重新啟動。安裝完成後，接上 NTFS 硬碟並掛載為讀寫。"
       ],
+      "setupImageAlt": "ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕",
       "macfuseLink": "開啟 macFUSE 官方下載頁",
       "signTitle": "安裝包與權限",
       "signing": "應用程式採用 ad-hoc 簽署。PKG 未簽署，也未通過 Apple 公證。",
@@ -379,6 +405,10 @@
         [
           "可以自動掛載硬碟嗎？",
           "請在設定中啟用「插入磁碟後自動掛載」，並確認該硬碟的「自動掛載」開關已開啟。沒有穩定識別碼的硬碟可以手動掛載。"
+        ],
+        [
+          "寫入大型檔案有多快？",
+          "在 Apple 晶片 Mac 上測試 ezNTFS 0.5.6 Build 43 時，Seagate 4 TB 傳統硬碟寫入約 101 MB/s（三次測試的中位數），外接 SSD 單次達到 320 MB/s。每次寫入新的 4 GiB 檔案，計入最後一次同步至磁碟。實際速度視硬碟和工作負載而定。"
         ],
         [
           "我的檔案會上傳嗎？",
@@ -436,7 +466,7 @@
         "Disques NTFS",
         "sur Mac"
       ],
-      "intro": "Lisez et écrivez sur vos disques NTFS dans le Finder. Gratuit et open source, ezNTFS conserve leur format.",
+      "intro": "Vous pouvez ouvrir les fichiers de votre disque NTFS Windows sur Mac, mais impossible d’y enregistrer quoi que ce soit ? ezNTFS est gratuit et open source. Lisez et écrivez sur le disque dans le Finder, sans le reformater.",
       "screenshotAlt": "Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection",
       "screenshotLabel": "Fenêtre d’ezNTFS {version} avec des disques simulés.",
       "shareImageAlt": "ezNTFS. Gratuit et open source. Lire et écrire sur NTFS sur Mac.",
@@ -456,14 +486,20 @@
           "Éjecter en toute sécurité",
           "Fermez les fichiers ouverts sur le disque et cliquez sur « Éjecter en toute sécurité ». Débranchez le câble après la confirmation d’ezNTFS.",
           "Confirmation d’ezNTFS indiquant que le disque est éjecté et peut être débranché"
+        ],
+        [
+          "Monter automatiquement vos disques habituels",
+          "Dans Réglages, activez « Monter à la connexion » et « Monter ce disque automatiquement ». À la prochaine connexion, ezNTFS montera ce disque en lecture et écriture.",
+          "Réglages d’ezNTFS avec les deux options de montage automatique activées pour un disque de démonstration"
         ]
       ],
       "installTitle": "Installer ezNTFS",
       "installSteps": [
         "Décompressez le fichier téléchargé pour votre Mac et ouvrez « Install ezNTFS ».",
-        "Suivez les instructions. ezNTFS vérifie la présence de macFUSE {fuse}. Si une version compatible est déjà installée, cette étape est ignorée. Sinon, ezNTFS télécharge, vérifie et ouvre le programme d’installation officiel.",
+        "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE.",
         "Suivez les demandes éventuelles de macOS concernant les droits administrateur, l’autorisation de l’extension ou le redémarrage. Une fois ezNTFS prêt, connectez votre disque NTFS et montez-le en lecture et écriture."
       ],
+      "setupImageAlt": "L’installation d’ezNTFS affiche les composants manquants et le bouton « Installer ou réparer les dépendances »",
       "macfuseLink": "Ouvrir la page de téléchargement officielle de macFUSE",
       "signTitle": "Paquet et autorisations",
       "signing": "L’application utilise une signature ad hoc. Le PKG n’est ni signé ni notarié par Apple.",
@@ -489,6 +525,10 @@
         [
           "Puis-je monter les disques automatiquement ?",
           "Activez « Monter à la connexion » dans les réglages et vérifiez le bouton « Montage automatique » du disque. Un disque sans identifiant stable peut être monté manuellement."
+        ],
+        [
+          "À quelle vitesse peut-on écrire de gros fichiers ?",
+          "Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur Seagate de 4 To a atteint environ 101 Mo/s en écriture (médiane de trois essais). Un SSD externe a atteint 320 Mo/s sur un essai. Chaque mesure porte sur l’écriture d’un nouveau fichier de 4 Gio et inclut la synchronisation finale. Le débit dépend du disque et de la charge."
         ],
         [
           "Mes fichiers sont-ils envoyés en ligne ?",
@@ -546,7 +586,7 @@
         "Чтение и запись",
         "NTFS на Mac"
       ],
-      "intro": "Работайте с файлами на дисках NTFS в Finder без смены формата. ezNTFS — бесплатная программа с открытым исходным кодом.",
+      "intro": "Диск NTFS на Mac открывается, но запись недоступна? ezNTFS — бесплатное приложение с открытым кодом. Читайте и записывайте файлы в Finder без форматирования.",
       "screenshotAlt": "Окно ezNTFS с тремя демонстрационными дисками NTFS, состояниями монтирования и кнопками копирования и извлечения",
       "screenshotLabel": "Окно ezNTFS {version} с демонстрационными дисками.",
       "shareImageAlt": "ezNTFS. Бесплатная программа с открытым исходным кодом для чтения и записи NTFS на Mac.",
@@ -566,14 +606,20 @@
           "Безопасно извлеките диск",
           "Закройте открытые файлы на диске и нажмите «Безопасно извлечь». Отсоедините кабель после подтверждения ezNTFS.",
           "Подтверждение ezNTFS: диск безопасно извлечён и его можно отключить"
+        ],
+        [
+          "Автомонтирование привычных дисков",
+          "В настройках включите «Монтировать при подключении» и «Автомонтирование этого диска». При следующем подключении ezNTFS смонтирует диск для чтения и записи.",
+          "В настройках ezNTFS обе опции автомонтирования включены для демонстрационного диска"
         ]
       ],
       "installTitle": "Установка ezNTFS",
       "installSteps": [
         "Распакуйте архив для своего Mac и откройте «Install ezNTFS».",
-        "Следуйте инструкциям установщика. ezNTFS проверяет наличие macFUSE {fuse}. Если совместимая версия уже установлена, этот шаг пропускается. В противном случае ezNTFS скачает, проверит и откроет официальный установщик.",
+        "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE.",
         "Выполните запросы macOS на подтверждение прав администратора, разрешение расширения или перезапуск. Затем подключите диск NTFS и смонтируйте его для чтения и записи."
       ],
+      "setupImageAlt": "Установка ezNTFS показывает отсутствующие компоненты и кнопку «Установить или восстановить компоненты»",
       "macfuseLink": "Открыть официальную страницу загрузки macFUSE",
       "signTitle": "Установщик и разрешения",
       "signing": "В приложении используется подпись ad hoc. PKG не подписан и не прошёл нотариальное заверение Apple.",
@@ -599,6 +645,10 @@
         [
           "Можно ли монтировать диски автоматически?",
           "Включите «Монтировать при подключении» в настройках и проверьте переключатель «Автомонтирование» у нужного диска. Диск без стабильного идентификатора можно смонтировать вручную."
+        ],
+        [
+          "Как быстро записываются большие файлы?",
+          "В тестах ezNTFS 0.5.6 Build 43 на Mac с чипом Apple жёсткий диск Seagate 4 ТБ показал около 101 МБ/с при записи (медиана трёх замеров). Внешний SSD в одном замере достиг 320 МБ/с. Каждый замер включал запись нового файла размером 4 ГиБ и финальную синхронизацию. Скорость зависит от диска и нагрузки."
         ],
         [
           "Отправляются ли мои файлы в интернет?",
@@ -656,7 +706,7 @@
         "Lee y escribe",
         "NTFS en Mac"
       ],
-      "intro": "Usa discos NTFS en Finder sin cambiar su formato. ezNTFS es gratis y de código abierto.",
+      "intro": "¿Puedes abrir los archivos de un disco NTFS de Windows desde tu Mac, pero no guardar nada en él? ezNTFS es gratuito y de código abierto. Lee y escribe en el disco desde Finder sin formatearlo.",
       "screenshotAlt": "Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión",
       "screenshotLabel": "ezNTFS {version} con discos de demostración.",
       "shareImageAlt": "ezNTFS. Gratis y de código abierto. Lee y escribe en NTFS desde el Mac.",
@@ -676,14 +726,20 @@
           "Expulsa el disco de forma segura",
           "Cierra los archivos abiertos en el disco y haz clic en «Expulsar de forma segura». Desconecta el cable cuando ezNTFS confirme la expulsión.",
           "Confirmación de ezNTFS de que el disco se ha expulsado y se puede desconectar"
+        ],
+        [
+          "Monta automáticamente los discos que usas a menudo",
+          "En Ajustes, activa «Montar al conectar» y «Montar este disco automáticamente». La próxima vez que conectes el disco, ezNTFS lo montará en lectura y escritura.",
+          "Ajustes de ezNTFS con las dos opciones de montaje automático activadas para un disco de demostración"
         ]
       ],
       "installTitle": "Instalar ezNTFS",
       "installSteps": [
         "Descomprime la descarga para tu Mac y abre «Install ezNTFS».",
-        "Sigue las instrucciones. ezNTFS comprueba si tienes macFUSE {fuse}. Si ya hay una versión compatible instalada, pasa al siguiente paso. Si no, descarga, verifica y abre el instalador oficial.",
+        "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE.",
         "Sigue los avisos de macOS sobre permisos de administrador, autorización de extensiones o reinicio. Cuando ezNTFS esté listo, conecta tu disco NTFS y móntalo en lectura y escritura."
       ],
+      "setupImageAlt": "El instalador de ezNTFS muestra los componentes que faltan y el botón «Instalar o reparar dependencias»",
       "macfuseLink": "Abrir la descarga oficial de macFUSE",
       "signTitle": "Paquete y permisos",
       "signing": "La aplicación usa firma ad hoc. El PKG no está firmado ni notarizado por Apple.",
@@ -709,6 +765,10 @@
         [
           "¿Puedo montar discos automáticamente?",
           "Activa «Montar al conectar» en los ajustes y comprueba el interruptor «Montaje automático» del disco. Los discos sin identificador estable se pueden montar manualmente."
+        ],
+        [
+          "¿A qué velocidad se escriben los archivos grandes?",
+          "En pruebas de ezNTFS 0.5.6 Build 43 en un Mac con chip de Apple, un disco duro Seagate de 4 TB escribió a unos 101 MB/s (mediana de tres pruebas). Un SSD externo alcanzó 320 MB/s en una prueba. Cada prueba escribió un archivo nuevo de 4 GiB e incluyó la sincronización final. La velocidad depende del disco y de la carga de trabajo."
         ],
         [
           "¿Se suben mis archivos a internet?",
@@ -766,7 +826,7 @@
         "Mac で NTFS を",
         "読み書き"
       ],
-      "intro": "外付け NTFS ドライブを、フォーマットせずに Finder で読み書き。無料で使えるオープンソースの Mac アプリです。",
+      "intro": "Windows で使っていた NTFS ドライブは、Mac でファイルを開けても書き込めないことがあります。無料のオープンソースアプリ ezNTFS なら、再フォーマットせずに Finder で読み書きできます。",
       "screenshotAlt": "3 台の外付け NTFS ディスクとマウント状態、自動マウント、コピー、取り出しを表示する ezNTFS のウインドウ",
       "screenshotLabel": "ezNTFS {version} の画面。ディスクはデモ用です。",
       "shareImageAlt": "ezNTFS は無料のオープンソースアプリ。Mac で NTFS を読み書きできます。",
@@ -786,14 +846,20 @@
           "安全に取り出す",
           "ドライブ上のファイルを閉じ、「安全に取り出す」を選びます。完了メッセージを確認してからケーブルを外してください。",
           "安全に取り出せたことと、接続を解除できることを示す ezNTFS の画面"
+        ],
+        [
+          "よく使うドライブを自動マウント",
+          "設定で「接続時に自動マウント」と「このディスクを自動マウント」をオンにします。次回接続すると、ezNTFS が読み書き可能な状態でマウントします。",
+          "設定画面で、デモ用ドライブの自動マウントに必要な 2 つのスイッチがオンになっている"
         ]
       ],
       "installTitle": "ezNTFS をインストール",
       "installSteps": [
         "Mac に合った版をダウンロードして解凍し、「Install ezNTFS」を開きます。",
-        "画面の案内に従って進めます。ezNTFS は macFUSE {fuse} を自動で確認します。対応版があればそのまま進み、必要な場合は公式パッケージをダウンロードして検証し、インストーラを開きます。",
+        "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。",
         "管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従います。完了後、ezNTFS を開いて NTFS ドライブを読み書きでマウントします。"
       ],
+      "setupImageAlt": "ezNTFS のインストール画面に未導入のコンポーネントと「依存コンポーネントをインストールまたは修復」ボタンが表示されている",
       "macfuseLink": "macFUSE の公式ダウンロードページを開く",
       "signTitle": "インストーラとアクセス権",
       "signing": "アプリは ad-hoc 署名済みです。PKG は未署名で、Apple の公証は受けていません。",
@@ -819,6 +885,10 @@
         [
           "自動でマウントできますか？",
           "設定で「接続時に自動マウント」を有効にし、対象ドライブの「自動マウント」を確認します。安定した識別子のないドライブは手動でマウントできます。"
+        ],
+        [
+          "大きなファイルの書き込み速度は？",
+          "Apple シリコン搭載 Mac で ezNTFS 0.5.6 Build 43 を測定したところ、Seagate の 4 TB HDD は約 101 MB/s（3 回の中央値）、外付け SSD は 1 回の測定で 320 MB/s でした。毎回、新規の 4 GiB ファイルを書き込み、最後の同期も計測に含めました。実際の速度はドライブや負荷によって異なります。"
         ],
         [
           "ファイルはアップロードされますか？",
@@ -876,7 +946,7 @@
         "Mac에서 NTFS",
         "읽기 및 쓰기"
       ],
-      "intro": "Finder에서 외장 NTFS 디스크를 읽고 쓰세요. ezNTFS는 무료 오픈 소스 앱이며 기존 디스크 포맷을 유지합니다.",
+      "intro": "Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리는데 저장이 안 되나요? 무료 오픈 소스 앱 ezNTFS를 사용하면 디스크를 다시 포맷하지 않고 Finder에서 파일을 읽고 쓸 수 있습니다.",
       "screenshotAlt": "데모 NTFS 디스크 3개의 마운트 상태와 자동 마운트, 복사, 추출 기능을 보여 주는 ezNTFS 창",
       "screenshotLabel": "데모 디스크를 표시한 ezNTFS {version} 화면입니다.",
       "shareImageAlt": "ezNTFS는 Mac에서 NTFS를 읽고 쓸 수 있는 무료 오픈 소스 앱입니다.",
@@ -896,14 +966,20 @@
           "디스크 안전하게 추출",
           "디스크에서 사용 중인 파일을 닫고 ‘안전하게 추출’을 누릅니다. ezNTFS의 완료 메시지를 확인한 뒤 케이블을 분리합니다.",
           "디스크가 안전하게 추출되어 분리할 수 있다는 ezNTFS 안내"
+        ],
+        [
+          "자주 쓰는 디스크 자동 마운트",
+          "설정에서 «연결 시 마운트»와 «이 디스크 자동 마운트»를 켜세요. 다음에 디스크를 연결하면 ezNTFS가 읽기 및 쓰기 모드로 마운트합니다.",
+          "ezNTFS 설정에서 데모 디스크의 자동 마운트 옵션 두 개가 켜져 있는 화면"
         ]
       ],
       "installTitle": "ezNTFS 설치",
       "installSteps": [
         "Mac에 맞는 파일을 압축 해제한 뒤 ‘Install ezNTFS’를 엽니다.",
-        "설치 안내를 따릅니다. ezNTFS가 macFUSE {fuse}를 확인합니다. 호환 버전이 이미 설치되어 있으면 계속 진행하고, 없으면 공식 설치 프로그램을 다운로드하고 검증하여 엽니다.",
+        "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다.",
         "macOS에서 관리자 승인, 확장 프로그램 허용 또는 재시동을 요청하면 안내를 따릅니다. 준비가 끝나면 NTFS 디스크를 연결하고 읽기 및 쓰기로 마운트합니다."
       ],
+      "setupImageAlt": "누락된 구성 요소와 «종속 구성 요소 설치 또는 복구» 버튼이 표시된 ezNTFS 설치 화면",
       "macfuseLink": "공식 macFUSE 다운로드 열기",
       "signTitle": "설치 패키지와 권한",
       "signing": "앱은 애드혹 서명을 사용합니다. PKG는 Apple의 서명이나 공증을 받지 않았습니다.",
@@ -929,6 +1005,10 @@
         [
           "디스크를 자동으로 마운트할 수 있나요?",
           "설정에서 ‘연결 시 마운트’를 켜고 해당 디스크의 ‘자동 마운트’가 켜져 있는지 확인하세요. 안정적인 식별자가 없는 디스크는 수동으로 마운트할 수 있습니다."
+        ],
+        [
+          "큰 파일을 얼마나 빠르게 쓸 수 있나요?",
+          "Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Seagate 4 TB HDD는 약 101 MB/s(세 번의 중앙값), 외장 SSD는 한 번의 테스트에서 320 MB/s를 기록했습니다. 매번 새 4 GiB 파일을 쓰고 마지막 디스크 동기화까지 측정했습니다. 실제 속도는 디스크와 작업 부하에 따라 달라집니다."
         ],
         [
           "내 파일이 업로드되나요?",

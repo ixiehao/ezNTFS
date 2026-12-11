@@ -18,7 +18,7 @@ SOURCE = ROOT / "website"
 SITE = "https://ixiehao.github.io/ezNTFS/"
 REPO = "https://github.com/ixiehao/ezNTFS"
 LANG_TAGS = {"en": "en", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW", "fr": "fr", "ru": "ru", "es": "es", "ja": "ja", "ko": "ko"}
-WORKFLOW = (("mount", "plug-connected"), ("copy", "copy"), ("eject", "player-eject"))
+WORKFLOW = (("mount", "plug-connected"), ("copy", "copy"), ("eject", "player-eject"), ("auto-mount", "settings"))
 
 data = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
 languages = data["languages"]
@@ -94,10 +94,11 @@ def icon(name):
 
 def screenshot_size(path):
     image = (SOURCE / path).read_bytes()
-    if image[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or len(image) < 24:
-        raise SystemExit(f"Expected a PNG screenshot: {path}")
+    if len(image) < 25 or image[:4] != b"RIFF" or image[8:16] != b"WEBPVP8L" or image[20] != 0x2f:
+        raise SystemExit(f"Expected a lossless WebP screenshot: {path}")
+    dimensions = unpack_from("<I", image, 21)[0]
     files[path] = image
-    return unpack_from(">II", image, 16)
+    return (dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1
 
 
 def canonical(lang):
@@ -123,9 +124,12 @@ def language_links(lang):
 def render(lang, copy):
     intel_guide = intel_guides.get(lang, intel_guides["en"])
     readme = f"{REPO}/blob/main/{readme_paths[lang]}"
-    screenshot = f"assets/ezntfs-{lang}.png"
+    screenshot = f"assets/ezntfs-{lang}.webp"
+    setup_screenshot = f"assets/guide/setup-{lang}.webp"
     share_image = f"assets/social/ezntfs-{lang}.png"
     screenshot_width, screenshot_height = screenshot_size(screenshot)
+    setup_width, setup_height = screenshot_size(setup_screenshot)
+    screenshot_bytes = len(files[screenshot]) + len(files[setup_screenshot])
     files[share_image] = (SOURCE / share_image).read_bytes()
     schema = {
         "@context": "https://schema.org", "@type": "SoftwareApplication",
@@ -157,16 +161,19 @@ def render(lang, copy):
     workflow_steps = []
     workflow_markdown = []
     for (step, icon_name), (title, body, alt) in zip(WORKFLOW, copy["workflow"]):
-        image_path = f"assets/guide/{step}-{lang}.png"
+        image_path = f"assets/guide/{step}-{lang}.webp"
         width, height = screenshot_size(image_path)
+        screenshot_bytes += len(files[image_path])
         image_url = f"{prefix}/{image_path}"
         workflow_steps.append(
-            f'<article class="workflow-step"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
+            f'<article class="workflow-step" id="{step}"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
             f'{escape(title)}</h3><p>{escape(body)}</p></div>'
             f'<img class="step-shot" src="{image_url}" width="{width}" height="{height}"'
             f' alt="{escape(alt)}" loading="lazy" decoding="async"></article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
+    if screenshot_bytes > 140 * 1024:
+        raise SystemExit(f"Screenshots for {lang} total {screenshot_bytes} bytes, above the 140 KiB page budget.")
     question_html = [
         f"<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>"
         for question, answer in copy["questions"]
@@ -189,6 +196,7 @@ def render(lang, copy):
             "screenshot": screenshot, "screenshot_alt": text["screenshotAlt"],
             "screenshot_width": screenshot_width, "screenshot_height": screenshot_height,
             "screenshot_label": text["screenshotLabel"].format(version=version),
+            "setup_screenshot": setup_screenshot, "setup_width": setup_width, "setup_height": setup_height,
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
             "app_cards": "\n          ".join(app_cards),
@@ -228,6 +236,7 @@ def render(lang, copy):
         *workflow_markdown,
         f'## {copy["installTitle"]}', "", compatibility,
         "", *[f"{i}. {step}" for i, step in enumerate(steps, 1)], "",
+        f'![{copy["setupImageAlt"]}]({prefix}/{setup_screenshot})', "",
         f'### {copy["macfuseManualTitle"]}', "", copy["macfuseManual"].format(fuse=data["macFUSE"]),
         f'[{copy["macfuseLink"]}]({macfuse})', "",
         copy["signing"], "", copy["upgrade"], "",

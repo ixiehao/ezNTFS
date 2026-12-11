@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 
 const directory = fileURLToPath(new URL("../../dist/website/", import.meta.url));
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp" };
 const server = createServer(async (request, response) => {
   try {
     const requestPath = new URL(request.url, "http://localhost").pathname;
@@ -131,7 +131,7 @@ try {
             const starLink = page.locator(".hero .repo-stars");
             assert.equal(await starLink.getAttribute("href"), repository);
             assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
-            assert.equal(await page.locator(".workflow article").count(), 3);
+            assert.equal(await page.locator(".workflow article").count(), 4);
             assert.equal(await page.locator(".installation li").count(), 3);
             const moreApps = page.locator(".more-apps");
             assert.equal(await moreApps.locator("h2").textContent(), languages[contentLanguage].moreAppsTitle);
@@ -205,8 +205,11 @@ try {
             assert(await installGuide.isVisible());
             assert.equal(await installGuide.getAttribute("href"),
               `${repository}/blob/main/docs/${intelGuides[locale] ?? intelGuides.en}`);
-            for (const step of ["mount", "copy", "eject"]) {
-              const screenshot = page.locator(`.workflow-step > img.step-shot[src$="/guide/${step}-${contentLanguage}.png"]`);
+            for (const [step, parent] of [
+              ["mount", "#mount"], ["copy", "#copy"], ["eject", "#eject"],
+              ["auto-mount", "#auto-mount"], ["setup", ".install-aside"],
+            ]) {
+              const screenshot = page.locator(`${parent} > img.step-shot[src$="/guide/${step}-${contentLanguage}.webp"]`);
               await screenshot.scrollIntoViewIfNeeded();
               await screenshot.evaluate((img) => img.decode());
               assert(await screenshot.evaluate((img) => img.width > 0 && img.naturalWidth === Number(img.getAttribute("width")) && img.naturalHeight === Number(img.getAttribute("height"))));
@@ -216,10 +219,10 @@ try {
             const description = await page.locator('meta[name="description"]').getAttribute("content");
             assert.match(description, /NTFS/);
             assert.match(await page.title(), /^ezNTFS/);
+            assert.equal(await page.locator(".intro").textContent(), languages[contentLanguage].intro);
             if (locale === "en") {
               assert.match(await page.title(), /Free NTFS for Mac/);
               assert.match(description, /free and open-source NTFS tool/);
-              assert.match(await page.locator(".intro").textContent(), /Read and write Windows NTFS drives on your Mac/);
             }
             if (locale === "zh-CN") {
               assert.match(await page.locator("h1").textContent(), /在 Mac 上\s+读写 NTFS 硬盘/);
@@ -232,7 +235,7 @@ try {
             assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute("content"), site + shareImage);
             assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute("content"),
               languages[contentLanguage].shareImageAlt);
-            assert.equal(app.screenshot, `${site}assets/ezntfs-${contentLanguage}.png`);
+            assert.equal(app.screenshot, `${site}assets/ezntfs-${contentLanguage}.webp`);
             if (width === 1440) {
               const share = await page.request.get(base + shareImage);
               assert.equal(share.headers()["content-type"], "image/png");

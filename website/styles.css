@@ -77,9 +77,11 @@ h3 { font-size: 1.15rem; letter-spacing: -.018em; }
 .workflow-step h3 { display: flex; align-items: center; gap: .6rem; }
 .card-icon { display: inline-grid; flex: none; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .65rem; background: #eaf1ff; color: var(--blue); }
 .step-shot { width: 100%; height: auto; }
+#auto-mount .step-shot { width: auto; justify-self: center; }
 .workflow p, .package p, .questions p { color: var(--muted); margin: .7rem 0 0; }
 .installation { background: #f4f7fd; border-block: 1px solid var(--line); }
 .install-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(1.85rem, 6vw, 5rem); padding-block: 3.8rem; align-items: start; }
+.install-aside { display: grid; gap: 1rem; min-width: 0; }
 ol { margin: 1.35rem 0 0; padding-left: 1.55rem; }
 li { padding-left: .35rem; margin-bottom: .6rem; }
 li::marker { color: var(--blue); font-weight: 700; }

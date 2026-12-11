@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-在 Mac 上讀寫 Windows 的 NTFS 磁碟。ezNTFS 是免費開放原始碼的 macOS 工具。連接外接 NTFS 磁碟，選擇 **掛載讀寫**，即可在 Finder 複製檔案並保留原有格式和內容。
+Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫入？ezNTFS 免費且開放原始碼，讓你直接在 Finder 讀寫，無須重新格式化，原有檔案照常保留。
 
 可為常用磁碟啟用自動掛載。如果檔案很重要，**複製並驗證** 會重新讀取副本並以 SHA-256 驗證，通過後再交付。ezNTFS 使用 NTFS-3G 和 macFUSE。
 
@@ -15,6 +15,8 @@
 
 [版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
 
+<img src="website/assets/ezntfs-zh-Hant.webp" width="660" alt="ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕">
+
 ## 介面語言
 
 0.5.8 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
@@ -23,6 +25,10 @@
 
 解壓縮下載的 ZIP，開啟 **Install ezNTFS** 並依照提示操作。安裝程式會自動確認 macFUSE 5.5.0。若缺少相容版本，會下載並驗證官方安裝套件。依 macOS 提示授權、允許延伸功能或重新啟動。[Intel Mac 安裝指南（簡體中文）](docs/INSTALL-INTEL.zh-CN.md)
 
+缺少元件時，點選 **安裝或修復相依元件** 並依引導操作。
+
+<img src="website/assets/guide/setup-zh-Hant.webp" width="510" alt="ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕">
+
 若使用獨立 PKG，先關閉外接磁碟上的檔案並安全退出磁碟。確認 macFUSE 5.5.0 已安裝，再開啟 ezNTFS PKG，依照 macOS 提示授權。自動下載失敗時，可以先手動安裝 macFUSE，再重新開啟 Install ezNTFS。[macFUSE 官方下載](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 
 應用程式和執行檔使用 ad-hoc 簽署。PKG 未簽署，也未經 Apple 公證。
@@ -30,12 +36,27 @@
 ## 使用方式
 
 - 若磁碟已由其他 NTFS 驅動程式掛載，請先卸載，再選擇 **掛載讀寫**。
-- 在 **設定** 開啟 **插入磁碟後自動掛載**，並在個別磁碟開啟 **自動掛載**。沒有穩定識別碼的磁碟可以手動掛載。
+- 在 **設定** 開啟 **插入磁碟後自動掛載** 和 **自動掛載當前硬碟**。沒有穩定識別碼的硬碟可手動掛載。
+
+  <img src="website/assets/guide/auto-mount-zh-Hant.webp" width="330" alt="ezNTFS 設定中，示範硬碟已開啟「插入磁碟後自動掛載」和「自動掛載當前硬碟」">
+
 - **複製並驗證** 支援一般檔案和資料夾。通過 SHA-256 驗證後，副本才會出現在新資料夾。日期及延伸屬性取決於驅動程式。完整的 macOS 權限、硬連結關係及特殊檔案不在支援範圍內。
+
+  <img src="website/assets/guide/copy-zh-Hant.webp" width="550" alt="硬碟顯示可讀寫，並顯示 Finder、複製與驗證按鈕，以及驗證結果">
+
 - 可選擇 1 MiB、4 MiB（預設）或 8 MiB 的讀寫區塊。先關閉檔案並安全退出，重新連接後新設定才會生效。
 - 拔下磁碟前，請關閉檔案並按 **安全退出**。這會退出整個磁碟及其所有磁碟區。若磁碟正在使用，請關閉正在使用磁碟的視窗或應用程式，再試一次。
 
 關閉主視窗後，ezNTFS 仍會留在選單列。選擇 **開啟 ezNTFS** 即可恢復視窗。
+
+<details>
+<summary>大型檔案寫入實測</summary>
+
+在 Apple 晶片 Mac 上測試 ezNTFS 0.5.6 Build 43 時，Seagate 4 TB 傳統硬碟寫入約 101 MB/s（三次測試的中位數），外接 SSD 單次達到 320 MB/s。每次寫入新的 4 GiB 檔案，計入最後一次同步至磁碟。實際速度視硬碟和工作負載而定。
+
+[測試紀錄](docs/QA.md#056-build-43-大文件写入)
+
+</details>
 
 ## 說明與開發
 

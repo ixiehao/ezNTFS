@@ -24,6 +24,6 @@ If ezNTFS asks for **Full Disk Access**, enable the mount service, **Service.app
 
 Wait for **Read-Write** to appear on the drive card, then click **Open in Finder**. To check write access, create a temporary file, reopen it, and delete it when done. If the drive stays **Read-Only**, check its **Auto Mount** setting or click **Mount Read-Write**.
 
-<img src="../website/assets/guide/copy-en.png" width="600" alt="Demo NTFS drive in ezNTFS showing Read-Write, Open in Finder, and Safely Eject">
+<img src="../website/assets/guide/copy-en.webp" width="600" alt="Demo NTFS drive in ezNTFS showing Read-Write, Open in Finder, and Safely Eject">
 
 Close the files on the drive, click **Safely Eject**, and wait for confirmation before disconnecting the cable. The image shows a demo drive.
