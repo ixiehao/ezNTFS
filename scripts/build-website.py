@@ -145,8 +145,8 @@ def render(lang, copy):
         workflow_steps.append(
             f'<article class="workflow-step"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
             f'{escape(title)}</h3><p>{escape(body)}</p></div>'
-            f'<a class="step-shot" href="{image_url}"><img src="{image_url}" width="{width}" height="{height}"'
-            f' alt="{escape(alt)}" loading="lazy" decoding="async"></a></article>'
+            f'<img class="step-shot" src="{image_url}" width="{width}" height="{height}"'
+            f' alt="{escape(alt)}" loading="lazy" decoding="async"></article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
     question_html = [

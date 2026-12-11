@@ -205,12 +205,12 @@ try {
             assert.equal(await installGuide.getAttribute("href"),
               `${repository}/blob/main/docs/${intelGuides[locale] ?? intelGuides.en}`);
             for (const step of ["mount", "copy", "eject"]) {
-              const screenshot = page.locator(`.step-shot img[src$="/guide/${step}-${contentLanguage}.png"]`);
+              const screenshot = page.locator(`.workflow-step > img.step-shot[src$="/guide/${step}-${contentLanguage}.png"]`);
               await screenshot.scrollIntoViewIfNeeded();
               await screenshot.evaluate((img) => img.decode());
               assert(await screenshot.evaluate((img) => img.width > 0 && img.naturalWidth === Number(img.getAttribute("width")) && img.naturalHeight === Number(img.getAttribute("height"))));
               assert(await screenshot.getAttribute("alt"));
-              assert.equal(await screenshot.locator("..").getAttribute("href"), await screenshot.getAttribute("src"));
+              assert(await screenshot.evaluate((img) => !img.closest("a") && getComputedStyle(img).borderStyle === "none"));
             }
             const description = await page.locator('meta[name="description"]').getAttribute("content");
             assert.match(description, /NTFS/);
