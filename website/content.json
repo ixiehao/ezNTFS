@@ -9,38 +9,10 @@
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
   "otherApps": {
-    "shotmap": {
-      "name": "ShotMap",
-      "site": "https://ixiehao.github.io/ShotMap/",
-      "icon": "shotmap.png",
-      "languagePaths": {
-        "zh-Hans": "zh/",
-        "zh-Hant": "zh/",
-        "fr": "fr/",
-        "ru": "ru/",
-        "es": "es/",
-        "ja": "ja/",
-        "ko": "ko/"
-      }
-    },
     "lumaview": {
       "name": "LumaView",
       "site": "https://ixiehao.github.io/LumaView/",
       "icon": "lumaview.png",
-      "languagePaths": {
-        "zh-Hans": "zh/",
-        "zh-Hant": "zh/",
-        "fr": "fr/",
-        "ru": "ru/",
-        "es": "es/",
-        "ja": "ja/",
-        "ko": "ko/"
-      }
-    },
-    "mp4flow": {
-      "name": "MP4Flow",
-      "site": "https://ixiehao.github.io/MP4Flow/",
-      "icon": "mp4flow.png",
       "languagePaths": {
         "zh-Hans": "zh/",
         "zh-Hant": "zh/",
@@ -59,6 +31,34 @@
         "zh-Hans": "zh/",
         "zh-Hant": "zh/",
         "ja": "ja/"
+      }
+    },
+    "mp4flow": {
+      "name": "MP4Flow",
+      "site": "https://ixiehao.github.io/MP4Flow/",
+      "icon": "mp4flow.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "fr": "fr/",
+        "ru": "ru/",
+        "es": "es/",
+        "ja": "ja/",
+        "ko": "ko/"
+      }
+    },
+    "shotmap": {
+      "name": "ShotMap",
+      "site": "https://ixiehao.github.io/ShotMap/",
+      "icon": "shotmap.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "fr": "fr/",
+        "ru": "ru/",
+        "es": "es/",
+        "ja": "ja/",
+        "ko": "ko/"
       }
     },
     "video-locator": {
