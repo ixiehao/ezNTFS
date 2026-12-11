@@ -54,6 +54,13 @@ Closing the window leaves ezNTFS in the menu bar. Choose **Open ezNTFS** to brin
 - If macOS blocks disk access, open **Help → Check Dependencies**. Use **Open Full Disk Access** and **Show in Finder** to add or enable the mount service. Then click **Retry Mount**. [Privacy and permissions](docs/PRIVACY.md)
 - Use **Help → Check for Updates** for the latest stable release. Choose your preferred language from the **Language** menu. [Report an issue](https://github.com/ixiehao/ezNTFS/issues)
 
+## More apps from the same developer
+
+- [ShotMap](https://ixiehao.github.io/ShotMap/) — See each video as a contact sheet and find footage faster.
+- [LumaView](https://ixiehao.github.io/LumaView/) — Browse images and photos in a folder on your Mac.
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/) — Convert and edit videos. Requires FFmpeg and ffprobe.
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/) — Convert images and make GIFs. Requires Apple silicon and macOS 26 or later.
+
 ## Development
 
 [Documentation](docs/README.md) · [Build](docs/DEVELOPMENT.md) · [Testing](docs/QA.md) · [Releasing](docs/RELEASING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

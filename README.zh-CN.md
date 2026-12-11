@@ -54,6 +54,13 @@
 - 如果 macOS 拒绝访问硬盘，打开「帮助 → 检查依赖」，在权限提示中点「打开权限设置」。如果列表里没有 Service.app，点「在访达中显示」定位后添加。开启后点「重试挂载」。[隐私与权限](docs/PRIVACY.md)
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
+## 同一位开发者的其他应用
+
+- [ShotMap](https://ixiehao.github.io/ShotMap/zh/) — 把视频拼成一张截图，快速查找素材。
+- [LumaView](https://ixiehao.github.io/LumaView/zh/) — 快速浏览文件夹里的图片和照片。
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/) — 转换和简单剪辑视频，需安装 FFmpeg 和 ffprobe。
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 转换图片和制作 GIF，适用于 Apple 芯片及 macOS 26 或更高版本。
+
 ## 开发
 
 [文档](docs/README.md) · [构建](docs/DEVELOPMENT.md) · [测试](docs/QA.md) · [发布](docs/RELEASING.md) · [参与开发](CONTRIBUTING.md) · [安全](SECURITY.md)

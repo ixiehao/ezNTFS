@@ -93,6 +93,14 @@ li::marker { color: var(--blue); font-weight: 700; }
 .questions { display: grid; grid-template-columns: minmax(0, .52fr) minmax(0, 1fr); gap: 2rem; }
 .questions details { border-bottom: 1px solid var(--line); padding: .8rem 0; }
 .questions details:first-child { border-top: 1px solid var(--line); }
+.more-apps { background: #f4f7fd; border-top: 1px solid var(--line); padding-block: 3.5rem; }
+.more-apps h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.more-apps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.more-app-card { display: grid; gap: .45rem; align-content: start; padding: 1.35rem; border: 1px solid var(--line); border-radius: .9rem; background: #fff; text-decoration: none; }
+.more-app-card:hover { border-color: #9bb8e7; box-shadow: 0 6px 20px #16367512; }
+.more-app-card strong { display: flex; justify-content: space-between; gap: .75rem; color: var(--blue); font-size: 1.15rem; }
+.more-app-card > span { color: var(--muted); }
+.more-apps-link { display: inline-block; margin-top: 1.2rem; }
 summary { cursor: pointer; font-weight: 670; }
 footer { background: #f4f7fd; border-top: 1px solid var(--line); }
 .footer-inner { display: flex; justify-content: space-between; gap: 1rem 2rem; align-items: center; flex-wrap: wrap; padding-block: 1.65rem; }
@@ -109,6 +117,8 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
   .questions, .install-grid { padding-block: 3rem; }
   .workflow { padding-block: 2.5rem 2rem; }
   .questions { gap: 1.25rem; }
+  .more-apps { padding-block: 2.5rem; }
+  .more-apps-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 34rem) {
   .wrap { width: calc(100% - 2rem); }

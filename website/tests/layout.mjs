@@ -133,6 +133,17 @@ try {
             assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
             assert.equal(await page.locator(".workflow article").count(), 3);
             assert.equal(await page.locator(".installation li").count(), 3);
+            const moreApps = page.locator(".more-apps");
+            assert.equal(await moreApps.locator("h2").textContent(), languages[contentLanguage].moreAppsTitle);
+            const appCards = moreApps.locator(".more-app-card");
+            assert.equal(await appCards.count(), 2);
+            const appLocale = contentLanguage === "en" ? "" :
+              ["zh-Hans", "zh-Hant"].includes(contentLanguage) ? "zh/" : `${contentLanguage}/`;
+            assert.equal(await appCards.nth(0).getAttribute("href"), `https://ixiehao.github.io/ShotMap/${appLocale}`);
+            assert.equal(await appCards.nth(1).getAttribute("href"), `https://ixiehao.github.io/LumaView/${appLocale}`);
+            assert.equal(await appCards.nth(0).locator(":scope > span").textContent(), languages[contentLanguage].shotmapDescription);
+            assert.equal(await appCards.nth(1).locator(":scope > span").textContent(), languages[contentLanguage].lumaviewDescription);
+            assert.equal(await moreApps.locator(".more-apps-link").getAttribute("href"), "https://ixiehao.github.io/");
             if (smallPhone) {
               await page.evaluate(() => document.fonts.ready);
               const downloads = await page.locator("#download .download-card").evaluateAll((links) =>

@@ -107,7 +107,11 @@
       "appLanguagesTitle": "App languages",
       "stableAppLanguages": "The v{version} downloads for Apple silicon and Intel include English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean.",
       "appLanguageSelection": "The app follows your system language by default. You can change it from the Language menu.",
-      "languageReadmes": "Read the GitHub documentation in your language"
+      "languageReadmes": "Read the GitHub documentation in your language",
+      "moreAppsTitle": "Organize your photos and videos",
+      "shotmapDescription": "Turn each video into a contact sheet to find your footage faster.",
+      "lumaviewDescription": "Browse photos and images in a folder on your Mac.",
+      "allApps": "More apps from the same developer"
     },
     "zh-Hans": {
       "name": "简体中文",
@@ -207,7 +211,11 @@
       "appLanguagesTitle": "应用语言",
       "stableAppLanguages": "v{version} 的 Apple 芯片版和 Intel 版均支持英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。",
       "appLanguageSelection": "应用默认跟随系统语言，也可在「语言」菜单手动切换。",
-      "languageReadmes": "查看 GitHub 多语言说明"
+      "languageReadmes": "查看 GitHub 多语言说明",
+      "moreAppsTitle": "整理照片和视频",
+      "shotmapDescription": "把视频拼成一张截图，快速查找素材。",
+      "lumaviewDescription": "快速浏览文件夹里的图片和照片。",
+      "allApps": "查看同一位开发者的其他应用"
     },
     "zh-Hant": {
       "name": "繁體中文",
@@ -307,7 +315,11 @@
       "appLanguagesTitle": "應用程式語言",
       "stableAppLanguages": "v{version} 的 Apple 晶片版與 Intel 版均支援英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文和韓文。",
       "appLanguageSelection": "應用程式預設跟隨系統語言，也可在「語言」選單手動切換。",
-      "languageReadmes": "在 GitHub 閱讀繁體中文說明"
+      "languageReadmes": "在 GitHub 閱讀繁體中文說明",
+      "moreAppsTitle": "整理照片和影片",
+      "shotmapDescription": "把影片製作成縮圖拼圖，快速尋找素材。",
+      "lumaviewDescription": "快速瀏覽資料夾裡的圖片和照片。",
+      "allApps": "查看同一位開發者的其他應用程式"
     },
     "fr": {
       "name": "Français",
@@ -407,7 +419,11 @@
       "appLanguagesTitle": "Langues de l’application",
       "stableAppLanguages": "La version v{version} pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen.",
       "appLanguageSelection": "Par défaut, l’application suit la langue du système. Vous pouvez la modifier dans le menu « Langue ».",
-      "languageReadmes": "Lire la documentation en français sur GitHub"
+      "languageReadmes": "Lire la documentation en français sur GitHub",
+      "moreAppsTitle": "Organisez vos photos et vidéos",
+      "shotmapDescription": "Créez une planche-contact pour retrouver vos séquences vidéo.",
+      "lumaviewDescription": "Parcourez les photos et les images d’un dossier sur votre Mac.",
+      "allApps": "Découvrir les autres apps du développeur"
     },
     "ru": {
       "name": "Русский",
@@ -507,7 +523,11 @@
       "appLanguagesTitle": "Языки приложения",
       "stableAppLanguages": "В версии v{version} для Mac с чипом Apple и Intel доступны английский, упрощённый и традиционный китайский, французский, русский, испанский, японский и корейский.",
       "appLanguageSelection": "По умолчанию используется язык системы. Его можно изменить в меню «Язык».",
-      "languageReadmes": "Читать документацию на русском на GitHub"
+      "languageReadmes": "Читать документацию на русском на GitHub",
+      "moreAppsTitle": "Организуйте фотографии и видео",
+      "shotmapDescription": "Создавайте листы кадров, чтобы быстрее находить нужное видео.",
+      "lumaviewDescription": "Просматривайте фотографии и изображения в папке на Mac.",
+      "allApps": "Другие приложения разработчика"
     },
     "es": {
       "name": "Español",
@@ -607,7 +627,11 @@
       "appLanguagesTitle": "Idiomas de la aplicación",
       "stableAppLanguages": "La versión v{version} para Mac con chip de Apple e Intel incluye inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano.",
       "appLanguageSelection": "La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú «Idioma».",
-      "languageReadmes": "Leer la documentación en español en GitHub"
+      "languageReadmes": "Leer la documentación en español en GitHub",
+      "moreAppsTitle": "Organiza tus fotos y vídeos",
+      "shotmapDescription": "Crea una hoja de contactos de cada vídeo para encontrar tus clips.",
+      "lumaviewDescription": "Explora las fotos e imágenes de una carpeta en tu Mac.",
+      "allApps": "Más apps del mismo desarrollador"
     },
     "ja": {
       "name": "日本語",
@@ -707,7 +731,11 @@
       "appLanguagesTitle": "アプリの対応言語",
       "stableAppLanguages": "v{version} の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。",
       "appLanguageSelection": "アプリは既定でシステムの言語を使用します。「言語」メニューから変更できます。",
-      "languageReadmes": "GitHub の各言語の説明を読む"
+      "languageReadmes": "GitHub の各言語の説明を読む",
+      "moreAppsTitle": "写真や動画を整理",
+      "shotmapDescription": "動画を一覧画像にまとめ、見たい場面をすばやく探せます。",
+      "lumaviewDescription": "フォルダ内の画像や写真を快適に閲覧できます。",
+      "allApps": "同じ開発者のアプリをもっと見る"
     },
     "ko": {
       "name": "한국어",
@@ -807,7 +835,11 @@
       "appLanguagesTitle": "앱 지원 언어",
       "stableAppLanguages": "v{version} Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다.",
       "appLanguageSelection": "앱은 기본적으로 시스템 언어를 따릅니다. ‘언어’ 메뉴에서 변경할 수 있습니다.",
-      "languageReadmes": "GitHub에서 한국어 문서 읽기"
+      "languageReadmes": "GitHub에서 한국어 문서 읽기",
+      "moreAppsTitle": "사진과 동영상 정리하기",
+      "shotmapDescription": "동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.",
+      "lumaviewDescription": "Mac의 폴더에서 사진과 이미지를 편하게 둘러보세요.",
+      "allApps": "같은 개발자의 다른 앱 보기"
     }
   }
 }

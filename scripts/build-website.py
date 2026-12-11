@@ -116,6 +116,9 @@ def language_links(lang):
 def render(lang, copy):
     intel_guide = intel_guides.get(lang, intel_guides["en"])
     readme = f"{REPO}/blob/main/{readme_paths[lang]}"
+    app_locale = {"en": "", "zh-Hans": "zh/", "zh-Hant": "zh/"}.get(lang, f"{lang}/")
+    shotmap_url = f"https://ixiehao.github.io/ShotMap/{app_locale}"
+    lumaview_url = f"https://ixiehao.github.io/LumaView/{app_locale}"
     screenshot = f"assets/ezntfs-{lang}.png"
     share_image = f"assets/social/ezntfs-{lang}.png"
     screenshot_width, screenshot_height = screenshot_size(screenshot)
@@ -170,6 +173,7 @@ def render(lang, copy):
             "screenshot_label": text["screenshotLabel"].format(version=version),
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
+            "shotmap_url": shotmap_url, "lumaview_url": lumaview_url,
             "star_icon": inline_icon(SOURCE / "star.svg"), "stars_key": stars_key,
             "language_icon": inline_icon(SOURCE / "world.svg"), "language_key": language_key,
             "language_readme": readme,
@@ -214,6 +218,10 @@ def render(lang, copy):
         f'[{copy["languageReadmes"]}]({readme})', "",
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
+        "", f'## {copy["moreAppsTitle"]}', "",
+        f'- [ShotMap]({shotmap_url}) — {copy["shotmapDescription"]}',
+        f'- [LumaView]({lumaview_url}) — {copy["lumaviewDescription"]}',
+        f'- [{copy["allApps"]}](https://ixiehao.github.io/)',
     ]
     files[copy["directory"] + "index.html"] = document.encode()
     files[copy["directory"] + "index.md"] = ("\n".join(markdown) + "\n").encode()

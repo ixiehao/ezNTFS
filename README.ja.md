@@ -54,6 +54,13 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 - macOS にディスクへのアクセスを拒否された場合は、「ヘルプ → 依存ツールを確認…」を開きます。権限の案内から設定を開き、Service.app を「フルディスクアクセス」に追加してオンにします。一覧にない場合は「Finder で表示」で場所を確認できます。許可したら「マウントを再試行」を選びます。[プライバシーとアクセス権](docs/PRIVACY.md)
 - 「ヘルプ → アップデートを確認」で最新の安定版を確認できます。表示言語は「言語」メニューから変更できます。[問題を報告](https://github.com/ixiehao/ezNTFS/issues)
 
+## 同じ開発者のアプリ
+
+- [ShotMap](https://ixiehao.github.io/ShotMap/ja/) — 動画を一覧画像にまとめ、見たい場面をすばやく探せます。
+- [LumaView](https://ixiehao.github.io/LumaView/ja/) — フォルダ内の画像や写真を快適に閲覧できます。
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/) — 動画の変換や簡単な編集ができます。FFmpeg と ffprobe が必要です。
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 画像の変換や GIF の作成ができます。Apple Silicon と macOS 26 以降が必要です。
+
 ## 開発
 
 [ドキュメント](docs/README.md) · [ビルド](docs/DEVELOPMENT.md) · [テスト](docs/QA.md) · [リリース](docs/RELEASING.md) · [貢献](CONTRIBUTING.md) · [セキュリティ](SECURITY.md)
