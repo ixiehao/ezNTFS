@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · Français · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Vous pouvez ouvrir les fichiers de votre disque NTFS Windows sur Mac, mais impossible d’y enregistrer quoi que ce soit ? ezNTFS est gratuit et open source. Lisez et écrivez sur le disque dans le Finder, sans le reformater.
+Votre Mac peut lire un disque NTFS, mais pas y écrire ? Avec ezNTFS, écrivez dans le Finder sans reformater le disque. Gratuit et open source.
 
 Activez le montage automatique pour les disques que vous utilisez régulièrement. Pour les fichiers importants, **Copier et vérifier** relit chaque copie et contrôle son empreinte SHA-256 avant de mettre les fichiers à disposition. ezNTFS utilise NTFS-3G et macFUSE.
 

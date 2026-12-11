@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Can open files on a Windows NTFS drive but can’t save to it? ezNTFS lets you read and write external NTFS drives in Finder without reformatting. It’s free and open source.
+Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.
 
 Turn on auto-mount for the drives you use regularly. For important files, **Copy & Verify** reads each copy back and checks its SHA-256 before handing over the batch. ezNTFS uses NTFS-3G and macFUSE.
 

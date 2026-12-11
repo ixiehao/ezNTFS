@@ -106,7 +106,7 @@
         "Read and write",
         "NTFS on Mac"
       ],
-      "intro": "Can open files on a Windows NTFS drive but can’t save to it? ezNTFS lets you read and write external NTFS drives in Finder without reformatting. It’s free and open source.",
+      "intro": "Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.",
       "screenshotAlt": "ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection",
       "screenshotLabel": "ezNTFS {version} shown with simulated drives.",
       "shareImageAlt": "ezNTFS. Free and open source. Read and write NTFS on Mac.",
@@ -466,7 +466,7 @@
         "Disques NTFS",
         "sur Mac"
       ],
-      "intro": "Vous pouvez ouvrir les fichiers de votre disque NTFS Windows sur Mac, mais impossible d’y enregistrer quoi que ce soit ? ezNTFS est gratuit et open source. Lisez et écrivez sur le disque dans le Finder, sans le reformater.",
+      "intro": "Votre Mac peut lire un disque NTFS, mais pas y écrire ? Avec ezNTFS, écrivez dans le Finder sans reformater le disque. Gratuit et open source.",
       "screenshotAlt": "Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection",
       "screenshotLabel": "Fenêtre d’ezNTFS {version} avec des disques simulés.",
       "shareImageAlt": "ezNTFS. Gratuit et open source. Lire et écrire sur NTFS sur Mac.",
@@ -706,7 +706,7 @@
         "Lee y escribe",
         "NTFS en Mac"
       ],
-      "intro": "¿Puedes abrir los archivos de un disco NTFS de Windows desde tu Mac, pero no guardar nada en él? ezNTFS es gratuito y de código abierto. Lee y escribe en el disco desde Finder sin formatearlo.",
+      "intro": "¿Tu Mac lee el disco NTFS, pero no puede escribir en él? Con ezNTFS, gratis y de código abierto, lee y escribe desde Finder sin formatear el disco.",
       "screenshotAlt": "Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión",
       "screenshotLabel": "ezNTFS {version} con discos de demostración.",
       "shareImageAlt": "ezNTFS. Gratis y de código abierto. Lee y escribe en NTFS desde el Mac.",
