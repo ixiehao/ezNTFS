@@ -22,10 +22,14 @@ WORKFLOW = (("mount", "plug-connected"), ("copy", "copy"), ("eject", "player-eje
 
 data = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
 languages = data["languages"]
+other_apps = data["otherApps"]
 if set(languages) != set(LANG_TAGS) or any(
     copy.keys() != languages["en"].keys() for copy in languages.values()
 ):
     raise SystemExit("Website translation keys must match the English page.")
+if any(copy["appDescriptions"].keys() != other_apps.keys() or not all(copy["appDescriptions"].values())
+       for copy in languages.values()):
+    raise SystemExit("Each other app needs a description in every language.")
 version = data["version"]
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise SystemExit("Expected a stable release version.")
@@ -71,6 +75,9 @@ files = {
     "assets/ezntfs.svg": (ROOT / "Resources/Brand/AppIcon.svg").read_bytes(),
     "assets/Tabler-Icons-LICENSE.txt": (ROOT / "Resources/Tabler/LICENSE").read_bytes(),
 }
+for app in other_apps.values():
+    image_path = f"assets/apps/{app['icon']}"
+    files[image_path] = (SOURCE / image_path).read_bytes()
 asset_key = sha256(css).hexdigest()[:12]
 stars_key = sha256(stars_script).hexdigest()[:12]
 language_key = sha256(language_script).hexdigest()[:12]
@@ -116,9 +123,6 @@ def language_links(lang):
 def render(lang, copy):
     intel_guide = intel_guides.get(lang, intel_guides["en"])
     readme = f"{REPO}/blob/main/{readme_paths[lang]}"
-    app_locale = {"en": "", "zh-Hans": "zh/", "zh-Hant": "zh/"}.get(lang, f"{lang}/")
-    shotmap_url = f"https://ixiehao.github.io/ShotMap/{app_locale}"
-    lumaview_url = f"https://ixiehao.github.io/LumaView/{app_locale}"
     screenshot = f"assets/ezntfs-{lang}.png"
     share_image = f"assets/social/ezntfs-{lang}.png"
     screenshot_width, screenshot_height = screenshot_size(screenshot)
@@ -134,6 +138,20 @@ def render(lang, copy):
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
     }
     prefix = ".." if copy["directory"] else "."
+    app_cards = []
+    app_markdown = []
+    for app_id, app in other_apps.items():
+        name = app["name"]
+        url = app["site"] + app["languagePaths"].get(lang, "")
+        description = copy["appDescriptions"][app_id]
+        image_url = f"{prefix}/assets/apps/{app['icon']}"
+        app_cards.append(
+            f'<a class="more-app-card" href="{escape(url)}">'
+            f'<img src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
+            f'<span class="more-app-copy"><strong>{escape(name)}</strong><span>{escape(description)}</span></span>'
+            '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
+        )
+        app_markdown.append(f'- [{name}]({url}) — {description}')
     if len(copy["workflow"]) != len(WORKFLOW):
         raise SystemExit(f"Expected {len(WORKFLOW)} workflow steps for {lang}.")
     workflow_steps = []
@@ -173,7 +191,7 @@ def render(lang, copy):
             "screenshot_label": text["screenshotLabel"].format(version=version),
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
-            "shotmap_url": shotmap_url, "lumaview_url": lumaview_url,
+            "app_cards": "\n          ".join(app_cards),
             "star_icon": inline_icon(SOURCE / "star.svg"), "stars_key": stars_key,
             "language_icon": inline_icon(SOURCE / "world.svg"), "language_key": language_key,
             "language_readme": readme,
@@ -219,8 +237,7 @@ def render(lang, copy):
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
         "", f'## {copy["moreAppsTitle"]}', "",
-        f'- [ShotMap]({shotmap_url}) — {copy["shotmapDescription"]}',
-        f'- [LumaView]({lumaview_url}) — {copy["lumaviewDescription"]}',
+        *app_markdown,
         f'- [{copy["allApps"]}](https://ixiehao.github.io/)',
     ]
     files[copy["directory"] + "index.html"] = document.encode()

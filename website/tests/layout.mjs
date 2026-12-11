@@ -23,7 +23,7 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = "http://127.0.0.1:" + server.address().port + "/ezNTFS/";
 const site = "https://ixiehao.github.io/ezNTFS/";
-const { languages } = JSON.parse(await readFile(new URL("../content.json", import.meta.url), "utf8"));
+const { languages, otherApps } = JSON.parse(await readFile(new URL("../content.json", import.meta.url), "utf8"));
 const chineseTags = { "zh-Hans": "zh-CN", "zh-Hant": "zh-TW" };
 const locales = Object.entries(languages).map(([code, { directory }]) => [directory, chineseTags[code] ?? code, code]);
 const intelGuides = {
@@ -136,13 +136,14 @@ try {
             const moreApps = page.locator(".more-apps");
             assert.equal(await moreApps.locator("h2").textContent(), languages[contentLanguage].moreAppsTitle);
             const appCards = moreApps.locator(".more-app-card");
-            assert.equal(await appCards.count(), 2);
-            const appLocale = contentLanguage === "en" ? "" :
-              ["zh-Hans", "zh-Hant"].includes(contentLanguage) ? "zh/" : `${contentLanguage}/`;
-            assert.equal(await appCards.nth(0).getAttribute("href"), `https://ixiehao.github.io/ShotMap/${appLocale}`);
-            assert.equal(await appCards.nth(1).getAttribute("href"), `https://ixiehao.github.io/LumaView/${appLocale}`);
-            assert.equal(await appCards.nth(0).locator(":scope > span").textContent(), languages[contentLanguage].shotmapDescription);
-            assert.equal(await appCards.nth(1).locator(":scope > span").textContent(), languages[contentLanguage].lumaviewDescription);
+            assert.equal(await appCards.count(), Object.keys(otherApps).length);
+            for (const [index, [appId, app]] of Object.entries(otherApps).entries()) {
+              const card = appCards.nth(index);
+              assert.equal(await card.getAttribute("href"), app.site + (app.languagePaths[contentLanguage] ?? ""));
+              assert.equal(await card.locator("strong").textContent(), app.name);
+              assert.equal(await card.locator(".more-app-copy > span").textContent(), languages[contentLanguage].appDescriptions[appId]);
+              assert.equal(await card.locator("img").evaluate((img) => new URL(img.src).pathname), `/ezNTFS/assets/apps/${app.icon}`);
+            }
             assert.equal(await moreApps.locator(".more-apps-link").getAttribute("href"), "https://ixiehao.github.io/");
             if (smallPhone) {
               await page.evaluate(() => document.fonts.ready);
@@ -252,6 +253,11 @@ try {
             assert(metrics.photo > 0);
             assert.equal(await page.locator(".app-preview > img").count(), 1);
             assert.equal(metrics.css, "grid");
+            await moreApps.locator("h2").scrollIntoViewIfNeeded();
+            for (const image of await appCards.locator("img").all()) {
+              await image.scrollIntoViewIfNeeded();
+              await image.evaluate((img) => img.decode());
+            }
             const dependency = page.locator(".depend-install");
             const macfuseLink = dependency.locator("a");
             assert(!(await macfuseLink.isVisible()));

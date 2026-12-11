@@ -8,6 +8,80 @@
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
+  "otherApps": {
+    "shotmap": {
+      "name": "ShotMap",
+      "site": "https://ixiehao.github.io/ShotMap/",
+      "icon": "shotmap.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "fr": "fr/",
+        "ru": "ru/",
+        "es": "es/",
+        "ja": "ja/",
+        "ko": "ko/"
+      }
+    },
+    "lumaview": {
+      "name": "LumaView",
+      "site": "https://ixiehao.github.io/LumaView/",
+      "icon": "lumaview.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "fr": "fr/",
+        "ru": "ru/",
+        "es": "es/",
+        "ja": "ja/",
+        "ko": "ko/"
+      }
+    },
+    "mp4flow": {
+      "name": "MP4Flow",
+      "site": "https://ixiehao.github.io/MP4Flow/",
+      "icon": "mp4flow.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "fr": "fr/",
+        "ru": "ru/",
+        "es": "es/",
+        "ja": "ja/",
+        "ko": "ko/"
+      }
+    },
+    "any2webp": {
+      "name": "Any2WebP",
+      "site": "https://ixiehao.github.io/Any2WebP/",
+      "icon": "any2webp.png",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "ja": "ja/"
+      }
+    },
+    "video-locator": {
+      "name": "Video Locator",
+      "site": "https://ixiehao.github.io/VideoLocator/",
+      "icon": "video-locator.svg",
+      "languagePaths": {
+        "zh-Hans": "zh/",
+        "zh-Hant": "zh/",
+        "ja": "ja/"
+      }
+    },
+    "yomigoyomi": {
+      "name": "Yomigoyomi",
+      "site": "https://ixiehao.github.io/Yomigoyomi/",
+      "icon": "yomigoyomi.png",
+      "languagePaths": {
+        "zh-Hans": "zh-hans/",
+        "zh-Hant": "zh-hant/",
+        "ja": "ja/"
+      }
+    }
+  },
   "languages": {
     "en": {
       "name": "English",
@@ -108,10 +182,16 @@
       "stableAppLanguages": "The v{version} downloads for Apple silicon and Intel include English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean.",
       "appLanguageSelection": "The app follows your system language by default. You can change it from the Language menu.",
       "languageReadmes": "Read the GitHub documentation in your language",
-      "moreAppsTitle": "Organize your photos and videos",
-      "shotmapDescription": "Turn each video into a contact sheet to find your footage faster.",
-      "lumaviewDescription": "Browse photos and images in a folder on your Mac.",
-      "allApps": "More apps from the same developer"
+      "moreAppsTitle": "Other apps",
+      "appDescriptions": {
+        "shotmap": "Turn each video into a contact sheet to find your footage faster.",
+        "lumaview": "Browse photos and images in a folder on your Mac.",
+        "mp4flow": "Convert, trim, and merge videos on your Mac.",
+        "any2webp": "Batch-convert images and short clips to WebP or GIF.",
+        "video-locator": "Search your local videos and jump to the matching scene.",
+        "yomigoyomi": "Read Japanese with furigana and audio on your Mac."
+      },
+      "allApps": "View all apps"
     },
     "zh-Hans": {
       "name": "简体中文",
@@ -212,10 +292,16 @@
       "stableAppLanguages": "v{version} 的 Apple 芯片版和 Intel 版均支持英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。",
       "appLanguageSelection": "应用默认跟随系统语言，也可在「语言」菜单手动切换。",
       "languageReadmes": "查看 GitHub 多语言说明",
-      "moreAppsTitle": "整理照片和视频",
-      "shotmapDescription": "把视频拼成一张截图，快速查找素材。",
-      "lumaviewDescription": "快速浏览文件夹里的图片和照片。",
-      "allApps": "查看同一位开发者的其他应用"
+      "moreAppsTitle": "其它应用",
+      "appDescriptions": {
+        "shotmap": "把视频拼成一张截图，快速查找素材。",
+        "lumaview": "快速浏览文件夹里的图片和照片。",
+        "mp4flow": "在 Mac 上转换、剪切和合并视频。",
+        "any2webp": "批量将图片和短视频转换为 WebP 或 GIF。",
+        "video-locator": "在本地视频库中搜索画面，直接跳到对应时间点。",
+        "yomigoyomi": "用假名注音和朗读辅助练习日语阅读。"
+      },
+      "allApps": "查看全部应用"
     },
     "zh-Hant": {
       "name": "繁體中文",
@@ -316,10 +402,16 @@
       "stableAppLanguages": "v{version} 的 Apple 晶片版與 Intel 版均支援英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文和韓文。",
       "appLanguageSelection": "應用程式預設跟隨系統語言，也可在「語言」選單手動切換。",
       "languageReadmes": "在 GitHub 閱讀繁體中文說明",
-      "moreAppsTitle": "整理照片和影片",
-      "shotmapDescription": "把影片製作成縮圖拼圖，快速尋找素材。",
-      "lumaviewDescription": "快速瀏覽資料夾裡的圖片和照片。",
-      "allApps": "查看同一位開發者的其他應用程式"
+      "moreAppsTitle": "其他應用程式",
+      "appDescriptions": {
+        "shotmap": "把影片製作成縮圖拼圖，快速尋找素材。",
+        "lumaview": "快速瀏覽資料夾裡的圖片和照片。",
+        "mp4flow": "在 Mac 上轉換、剪輯和合併影片。",
+        "any2webp": "批次將圖片和短片轉換為 WebP 或 GIF。",
+        "video-locator": "在本機影片庫搜尋畫面，直接跳到對應時間點。",
+        "yomigoyomi": "搭配假名標註與朗讀練習日文閱讀。"
+      },
+      "allApps": "查看所有應用程式"
     },
     "fr": {
       "name": "Français",
@@ -420,10 +512,16 @@
       "stableAppLanguages": "La version v{version} pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen.",
       "appLanguageSelection": "Par défaut, l’application suit la langue du système. Vous pouvez la modifier dans le menu « Langue ».",
       "languageReadmes": "Lire la documentation en français sur GitHub",
-      "moreAppsTitle": "Organisez vos photos et vidéos",
-      "shotmapDescription": "Créez une planche-contact pour retrouver vos séquences vidéo.",
-      "lumaviewDescription": "Parcourez les photos et les images d’un dossier sur votre Mac.",
-      "allApps": "Découvrir les autres apps du développeur"
+      "moreAppsTitle": "Autres applications",
+      "appDescriptions": {
+        "shotmap": "Créez une planche-contact pour retrouver vos séquences vidéo.",
+        "lumaview": "Parcourez les photos et les images d’un dossier sur votre Mac.",
+        "mp4flow": "Convertissez, découpez et assemblez vos vidéos sur Mac.",
+        "any2webp": "Convertissez des images et des clips en WebP ou GIF par lot.",
+        "video-locator": "Recherchez une scène dans vos vidéos locales et accédez-y directement.",
+        "yomigoyomi": "Lisez en japonais avec les furigana et la lecture audio sur Mac."
+      },
+      "allApps": "Voir toutes les applications"
     },
     "ru": {
       "name": "Русский",
@@ -524,10 +622,16 @@
       "stableAppLanguages": "В версии v{version} для Mac с чипом Apple и Intel доступны английский, упрощённый и традиционный китайский, французский, русский, испанский, японский и корейский.",
       "appLanguageSelection": "По умолчанию используется язык системы. Его можно изменить в меню «Язык».",
       "languageReadmes": "Читать документацию на русском на GitHub",
-      "moreAppsTitle": "Организуйте фотографии и видео",
-      "shotmapDescription": "Создавайте листы кадров, чтобы быстрее находить нужное видео.",
-      "lumaviewDescription": "Просматривайте фотографии и изображения в папке на Mac.",
-      "allApps": "Другие приложения разработчика"
+      "moreAppsTitle": "Другие приложения",
+      "appDescriptions": {
+        "shotmap": "Создавайте листы кадров, чтобы быстрее находить нужное видео.",
+        "lumaview": "Просматривайте фотографии и изображения в папке на Mac.",
+        "mp4flow": "Конвертируйте, обрезайте и объединяйте видео на Mac.",
+        "any2webp": "Пакетно преобразуйте изображения и короткие ролики в WebP или GIF.",
+        "video-locator": "Находите нужные сцены в локальных видео и сразу переходите к ним.",
+        "yomigoyomi": "Читайте на японском с фуриганой и озвучкой на Mac."
+      },
+      "allApps": "Все приложения"
     },
     "es": {
       "name": "Español",
@@ -628,10 +732,16 @@
       "stableAppLanguages": "La versión v{version} para Mac con chip de Apple e Intel incluye inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano.",
       "appLanguageSelection": "La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú «Idioma».",
       "languageReadmes": "Leer la documentación en español en GitHub",
-      "moreAppsTitle": "Organiza tus fotos y vídeos",
-      "shotmapDescription": "Crea una hoja de contactos de cada vídeo para encontrar tus clips.",
-      "lumaviewDescription": "Explora las fotos e imágenes de una carpeta en tu Mac.",
-      "allApps": "Más apps del mismo desarrollador"
+      "moreAppsTitle": "Otras aplicaciones",
+      "appDescriptions": {
+        "shotmap": "Crea una hoja de contactos de cada vídeo para encontrar tus clips.",
+        "lumaview": "Explora las fotos e imágenes de una carpeta en tu Mac.",
+        "mp4flow": "Convierte, recorta y une vídeos en tu Mac.",
+        "any2webp": "Convierte imágenes y clips por lotes a WebP o GIF.",
+        "video-locator": "Busca escenas en tus vídeos locales y salta al momento exacto.",
+        "yomigoyomi": "Lee en japonés con furigana y audio en tu Mac."
+      },
+      "allApps": "Ver todas las aplicaciones"
     },
     "ja": {
       "name": "日本語",
@@ -732,10 +842,16 @@
       "stableAppLanguages": "v{version} の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。",
       "appLanguageSelection": "アプリは既定でシステムの言語を使用します。「言語」メニューから変更できます。",
       "languageReadmes": "GitHub の各言語の説明を読む",
-      "moreAppsTitle": "写真や動画を整理",
-      "shotmapDescription": "動画を一覧画像にまとめ、見たい場面をすばやく探せます。",
-      "lumaviewDescription": "フォルダ内の画像や写真を快適に閲覧できます。",
-      "allApps": "同じ開発者のアプリをもっと見る"
+      "moreAppsTitle": "その他のアプリ",
+      "appDescriptions": {
+        "shotmap": "動画を一覧画像にまとめ、見たい場面をすばやく探せます。",
+        "lumaview": "フォルダ内の画像や写真を快適に閲覧できます。",
+        "mp4flow": "Mac で動画の変換、カット、結合ができます。",
+        "any2webp": "画像や短い動画を WebP または GIF に一括変換します。",
+        "video-locator": "ローカルの動画から場面を検索し、その時間に移動できます。",
+        "yomigoyomi": "ふりがなと読み上げで日本語の読解を練習できます。"
+      },
+      "allApps": "すべてのアプリを見る"
     },
     "ko": {
       "name": "한국어",
@@ -836,10 +952,16 @@
       "stableAppLanguages": "v{version} Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다.",
       "appLanguageSelection": "앱은 기본적으로 시스템 언어를 따릅니다. ‘언어’ 메뉴에서 변경할 수 있습니다.",
       "languageReadmes": "GitHub에서 한국어 문서 읽기",
-      "moreAppsTitle": "사진과 동영상 정리하기",
-      "shotmapDescription": "동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.",
-      "lumaviewDescription": "Mac의 폴더에서 사진과 이미지를 편하게 둘러보세요.",
-      "allApps": "같은 개발자의 다른 앱 보기"
+      "moreAppsTitle": "다른 앱",
+      "appDescriptions": {
+        "shotmap": "동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.",
+        "lumaview": "Mac의 폴더에서 사진과 이미지를 편하게 둘러보세요.",
+        "mp4flow": "Mac에서 동영상을 변환하고 자르고 합치세요.",
+        "any2webp": "이미지와 짧은 영상을 WebP 또는 GIF로 일괄 변환하세요.",
+        "video-locator": "로컬 동영상에서 장면을 찾아 해당 시점으로 이동하세요.",
+        "yomigoyomi": "후리가나와 음성으로 일본어 읽기를 연습하세요."
+      },
+      "allApps": "모든 앱 보기"
     }
   }
 }
