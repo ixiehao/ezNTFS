@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 
 const directory = fileURLToPath(new URL("../../dist/website/", import.meta.url));
-const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
 const server = createServer(async (request, response) => {
   try {
     const requestPath = new URL(request.url, "http://localhost").pathname;
@@ -33,11 +33,49 @@ const intelGuides = {
 const alternatePages = Object.fromEntries(locales.map(([path, locale]) => [locale, site + path]));
 alternatePages["x-default"] = site;
 const browserTypes = { chromium, webkit };
+const starsAPI = "https://api.github.com/repos/ixiehao/ezNTFS";
+const stargazers = "https://github.com/ixiehao/ezNTFS/stargazers";
+
+async function checkLiveStars(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.clock.install();
+    let count = 301;
+    let status = 200;
+    await page.route(starsAPI, (route) => status
+      ? route.fulfill({ status, json: { stargazers_count: count } })
+      : route.abort("internetdisconnected"));
+    await page.goto(base + "zh/");
+    const displayed = page.locator(".stars-count");
+    await page.waitForFunction(() => document.querySelector(".stars-count").textContent === "301");
+    assert.equal(await displayed.getAttribute("title"), null);
+
+    count = 315;
+    await page.clock.fastForward(300_000);
+    await page.waitForFunction(() => document.querySelector(".stars-count").textContent === "315");
+
+    status = 403;
+    const limited = page.waitForResponse((response) => response.url() === starsAPI && response.status() === 403);
+    await page.clock.fastForward(300_000);
+    await limited;
+    assert.equal(await displayed.textContent(), "315");
+
+    status = 0;
+    const offline = page.waitForEvent("requestfailed", (request) => request.url() === starsAPI);
+    await page.clock.fastForward(300_000);
+    await offline;
+    assert.equal(await displayed.textContent(), "315");
+    assert.equal(await page.locator(".repo-stars").getAttribute("href"), stargazers);
+  } finally {
+    await page.close();
+  }
+}
 
 try {
   for (const name of (process.env.EZNTFS_BROWSERS ?? "chromium,webkit").split(",")) {
     const browser = await browserTypes[name].launch();
     try {
+      await checkLiveStars(browser);
       for (const [path, locale] of locales) {
         for (const width of [320, 768, 1440]) {
           const smallPhone = width === 320;
@@ -58,8 +96,9 @@ try {
             );
             assert.equal(await page.locator(".languages [aria-current=page]").count(), 1);
             assert(await page.locator("h1").isVisible());
-            assert.equal(await page.locator(".hero .milestone").getAttribute("href"),
-              "https://github.com/ixiehao/ezNTFS/stargazers");
+            const starLink = page.locator(".hero .repo-stars");
+            assert.equal(await starLink.getAttribute("href"), stargazers);
+            assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
             assert.equal(await page.locator(".workflow article").count(), 3);
             assert.equal(await page.locator(".installation li").count(), 3);
             if (smallPhone) {

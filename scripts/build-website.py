@@ -6,6 +6,7 @@ from datetime import date
 from hashlib import sha256
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 from string import Template
@@ -49,19 +50,28 @@ checksum = f"{assets}/SHA256SUMS.txt"
 macfuse = f"https://github.com/macfuse/macfuse/releases/tag/macfuse-{data['macFUSE']}"
 template = Template((SOURCE / "index.template.html").read_text(encoding="utf-8"))
 css = (SOURCE / "styles.css").read_bytes()
+stars_script = (SOURCE / "stars.js").read_bytes()
+stars_snapshot = os.environ.get("EZNTFS_GITHUB_STARS", "")
+if stars_snapshot and not re.fullmatch(r"[0-9]+", stars_snapshot):
+    raise SystemExit("Expected a nonnegative GitHub star count.")
 files = {
     ".nojekyll": b"",
     "styles.css": css,
+    "stars.js": stars_script,
     "assets/ezntfs.svg": (ROOT / "Resources/Brand/AppIcon.svg").read_bytes(),
     "assets/Tabler-Icons-LICENSE.txt": (ROOT / "Resources/Tabler/LICENSE").read_bytes(),
 }
 asset_key = sha256(css).hexdigest()[:12]
+stars_key = sha256(stars_script).hexdigest()[:12]
+
+
+def inline_icon(path):
+    svg = path.read_text(encoding="utf-8")
+    return svg[svg.index("<svg"):].replace("<svg", '<svg aria-hidden="true" focusable="false"', 1)
 
 
 def icon(name):
-    path = ROOT / "Resources/Tabler.xcassets" / f"{name}.imageset" / f"{name}.svg"
-    svg = path.read_text(encoding="utf-8")
-    return svg[svg.index("<svg"):].replace("<svg", '<svg aria-hidden="true" focusable="false"', 1)
+    return inline_icon(ROOT / "Resources/Tabler.xcassets" / f"{name}.imageset" / f"{name}.svg")
 
 
 def canonical(lang):
@@ -127,6 +137,8 @@ def render(lang, copy):
     release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
     stable_app_languages = copy["stableAppLanguages"].format(version=version)
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
+    stars_attrs = f' title="{text["starCountSnapshot"]}"' if stars_snapshot else " hidden"
+    stars_text = f"{int(stars_snapshot):,}" if stars_snapshot else ""
     document = template.substitute(
         **{
             **text,
@@ -137,6 +149,8 @@ def render(lang, copy):
             "screenshot_label": text["screenshotLabel"].format(version=version),
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
+            "star_icon": inline_icon(SOURCE / "star.svg"), "stars_key": stars_key,
+            "stars_attrs": stars_attrs, "stars_text": stars_text,
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
             "release_url": release, "download_url": download, "checksum_url": checksum,
@@ -155,7 +169,7 @@ def render(lang, copy):
         }
     )
     markdown = [
-        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["starMilestone"]}]({REPO}/stargazers)',
+        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["githubStars"]}]({REPO}/stargazers)',
         "", f'## {copy["downloadTitle"]}', "",
         f'- {copy["stableChip"]} · {copy["stableLabel"]} · v{version} · '
         f'{copy["requirements"].format(macos=data["minimumMacOS"])} · [{copy["download"]}]({download})',

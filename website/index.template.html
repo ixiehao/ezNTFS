@@ -23,6 +23,7 @@
   <meta name="twitter:image:alt" content="$shareImageAlt">
   <link rel="icon" href="$prefix/assets/ezntfs.svg" type="image/svg+xml">
   <link rel="stylesheet" href="$prefix/styles.css?v=$asset_key">
+  <script src="$prefix/stars.js?v=$stars_key" type="module"></script>
   <link rel="alternate" type="text/markdown" href="index.md" title="$title">
   <link rel="describedby" href="$prefix/llms.txt">
   <script type="application/ld+json">$schema</script>
@@ -45,7 +46,11 @@
     <section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-copy">
-          <a class="milestone" href="$repository/stargazers">$starMilestone</a>
+          <a class="repo-stars" href="$repository/stargazers">
+            $star_icon
+            <span>$githubStars</span>
+            <span class="stars-count"$stars_attrs>$stars_text</span>
+          </a>
           <h1>$heading_first <em>$heading_second</em></h1>
           <p class="intro">$intro</p>
           <section class="downloads" id="download" aria-labelledby="download-title">

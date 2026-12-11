@@ -26,7 +26,17 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: website/package-lock.json
+      - name: Read fallback star count
+        id: repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count) && [[ "$stars" =~ ^[0-9]+$ ]]; then
+            printf 'stars=%s\n' "$stars" >> "$GITHUB_OUTPUT"
+          fi
       - name: Generate static website
+        env:
+          EZNTFS_GITHUB_STARS: ${{ steps.repository.outputs.stars }}
         run: |
           python3 scripts/build-website.py
           python3 scripts/build-website.py --check
