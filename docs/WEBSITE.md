@@ -18,7 +18,7 @@ Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Relea
 
 用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。自动挂载图从 `ready` 的设置弹窗截取两个开关，安装图使用缺少依赖的隔离安装引导状态。演示盘使用虚构名称和容量。导出时只截取应用窗口或相关操作区域，发布前清除截图附带的元数据，并逐语核对画面。FAQ 中的大文件示例以[公开测试记录](QA.md#056-build-43-大文件写入)为准。
 
-独立的 1200 × 630 分享卡片位于 `website/assets/social/`。Open Graph 和 X 卡片使用对应语言的分享图，`SoftwareApplication.screenshot` 指向实际应用截图。
+独立的 1200 × 630 PNG 分享卡片位于 `website/assets/social/`。Open Graph 和 X 卡片使用对应语言的分享图，`SoftwareApplication.screenshot` 指向实际应用截图。用 Oxipng 无损压缩卡片，逐张核对解码后的像素、尺寸和体积。发布后从现有 HTTPS 地址检查 `image/png` 和分享标签。
 
 Stars 链接指向 GitHub 仓库首页。页面打开时通过 GitHub 公开 API 匿名读取数量，可见时每五分钟刷新。Pages 部署时用只读令牌获取一次计数作为断网或限流时的后备值，令牌只在构建步骤中使用。
 

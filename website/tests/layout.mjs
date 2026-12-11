@@ -232,6 +232,9 @@ try {
             assert.equal(await page.locator('meta[property="og:description"]').getAttribute("content"), description);
             const shareImage = `assets/social/ezntfs-${contentLanguage}.png`;
             assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), site + shareImage);
+            assert.equal(await page.locator('meta[property="og:image:type"]').getAttribute("content"), "image/png");
+            assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute("content"), "1200");
+            assert.equal(await page.locator('meta[property="og:image:height"]').getAttribute("content"), "630");
             assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute("content"), site + shareImage);
             assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute("content"),
               languages[contentLanguage].shareImageAlt);
