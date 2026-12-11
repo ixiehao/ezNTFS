@@ -16,7 +16,7 @@ SOURCE = ROOT / "website"
 SITE = "https://ixiehao.github.io/ezNTFS/"
 REPO = "https://github.com/ixiehao/ezNTFS"
 LANG_TAGS = {"en": "en", "zh-Hans": "zh-CN", "ja": "ja"}
-WORKFLOW = (("mount", "plug-connected", 206), ("copy", "copy", 280), ("eject", "player-eject", 124))
+WORKFLOW = (("mount", "plug-connected", 190), ("copy", "copy", 236), ("eject", "player-eject", 97))
 
 data = json.loads((SOURCE / "content.json").read_text(encoding="utf-8"))
 languages = data["languages"]
@@ -87,7 +87,9 @@ def language_links(lang):
 def render(lang, copy):
     intel_guide = intel_guides[lang]
     screenshot = f"assets/ezntfs-{lang}.png"
+    share_image = f"assets/social/ezntfs-{lang}.png"
     files[screenshot] = (SOURCE / screenshot).read_bytes()
+    files[share_image] = (SOURCE / share_image).read_bytes()
     schema = {
         "@context": "https://schema.org", "@type": "SoftwareApplication",
         "name": "ezNTFS", "description": copy["description"], "url": canonical(lang),
@@ -110,7 +112,7 @@ def render(lang, copy):
         workflow_steps.append(
             f'<article class="workflow-step"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
             f'{escape(title)}</h3><p>{escape(body)}</p></div>'
-            f'<a class="step-shot" href="{image_url}"><img src="{image_url}" width="600" height="{height}"'
+            f'<a class="step-shot" href="{image_url}"><img src="{image_url}" width="640" height="{height}"'
             f' alt="{escape(alt)}" loading="lazy" decoding="async"></a></article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
@@ -130,9 +132,9 @@ def render(lang, copy):
             **text,
             "lang": LANG_TAGS[lang], "canonical": canonical(lang),
             "prefix": prefix, "alternates": alternate_links(),
-            "language_links": language_links(lang), "share_image": SITE + screenshot,
+            "language_links": language_links(lang), "share_image": SITE + share_image,
             "screenshot": screenshot, "screenshot_alt": text["screenshotAlt"],
-            "screenshot_label": text["screenshotLabel"],
+            "screenshot_label": text["screenshotLabel"].format(version=version),
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),

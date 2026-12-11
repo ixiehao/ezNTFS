@@ -15,7 +15,7 @@
 
 [发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
-<img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 的三块演示硬盘及挂载状态">
+<img src="website/assets/ezntfs-zh-Hans.png" width="660" alt="ezNTFS 0.5.8 的三块演示磁盘，分别显示可读写、未挂载和只读">
 
 ## 应用语言
 

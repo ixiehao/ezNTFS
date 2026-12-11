@@ -24,7 +24,7 @@ final class AppModel: ObservableObject {
     enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage }
     enum Preview: String {
         case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery, writeFailure
-        case pendingRecovery, mountPointConflict
+        case pendingRecovery, mountPointConflict, ejected
     }
     enum LoginStatus { case notRegistered, enabled, requiresApproval }
 
@@ -228,8 +228,8 @@ final class AppModel: ObservableObject {
     }
 
     private func configurePreview(_ preview: Preview) {
-        let identity = DiskFingerprint(serial: "PREVIEW", vendor: 0x0480, product: 0,
-                                       partitionOffset: 1_048_576, partitionBytes: 2_000_396_836_864)
+        let identity = DiskFingerprint(serial: "PREVIEW", vendor: 1, product: 1,
+                                       partitionOffset: 1_048_576, partitionBytes: 1_000_000_000_000)
         remembered = [identity]
         if preview == .dependencies {
             dependencyReport = DependencyReport(macFUSE: .ready(path: "/example/macFUSE", version: "5.5.0"),
@@ -239,32 +239,36 @@ final class AppModel: ObservableObject {
             return
         }
         guard preview != .disconnected else { return }
+        if preview == .ejected {
+            ejectedDevices = [2]
+            return
+        }
 
-        let path = "/Volumes/ezNTFS Preview"
+        let path = "/Volumes/Demo Archive"
         let readOnly = preview == .readOnly || preview == .permissionDenied || preview == .mountRecovery
             || preview == .mountPointConflict
             || preview == .pendingRecovery
         let mount = VolumeMount(path: path, kind: readOnly ? "ntfs" : "macfuse",
-                                readOnly: readOnly, availableCapacity: 497_320_000_000)
+                                readOnly: readOnly, availableCapacity: 640_000_000_000)
         disks = [ExternalVolume(connection: 1, deviceConnection: 2, fingerprint: identity, partition: "disk4s1",
-                                wholeDisk: "disk4", name: "TOSHIBA EXT",
+                                wholeDisk: "disk4", name: "Demo Archive",
                                 mount: mount, fileSystemConfirmed: true)]
         selection = 1
         if preview == .multiple || preview == .permissionDenied {
             let second = DiskFingerprint(serial: "PREVIEW-2", vendor: 1, product: 2,
-                                         partitionOffset: 1_048_576, partitionBytes: 512_000_000_000)
-            let writable = VolumeMount(path: "/Volumes/Preview 2", kind: "macfuse", readOnly: false,
+                                         partitionOffset: 1_048_576, partitionBytes: 500_000_000_000)
+            let writable = VolumeMount(path: "/Volumes/Demo Backup", kind: "macfuse", readOnly: false,
                                        availableCapacity: 248_000_000_000)
             disks.append(ExternalVolume(connection: 3, deviceConnection: 4, fingerprint: second, partition: "disk5s2",
-                                        wholeDisk: "disk5", name: "Work Backup",
+                                        wholeDisk: "disk5", name: "Demo Backup",
                                         mount: preview == .permissionDenied ? writable : nil, fileSystemConfirmed: true))
             let third = DiskFingerprint(serial: "PREVIEW-3", vendor: 1, product: 3,
-                                        partitionOffset: 1_048_576, partitionBytes: 4_000_000_000_000)
-            let native = VolumeMount(path: "/Volumes/Preview 3",
+                                        partitionOffset: 1_048_576, partitionBytes: 2_000_000_000_000)
+            let native = VolumeMount(path: "/Volumes/Demo Media",
                                      kind: preview == .permissionDenied ? "macfuse" : "ntfs",
-                                     readOnly: preview != .permissionDenied, availableCapacity: 2_210_000_000_000)
+                                     readOnly: preview != .permissionDenied, availableCapacity: 1_150_000_000_000)
             disks.append(ExternalVolume(connection: 5, deviceConnection: 6, fingerprint: third, partition: "disk6s2",
-                                        wholeDisk: "disk6", name: "Seagate Backup Plus Drive", mount: native, fileSystemConfirmed: true))
+                                        wholeDisk: "disk6", name: "Demo Media", mount: native, fileSystemConfirmed: true))
         }
         if preview == .writeFailure {
             warnDriver(disks[0], detail: Disks.ejectWriteFailureMessage)

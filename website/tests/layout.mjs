@@ -144,6 +144,19 @@ try {
             }
             assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), await page.title());
             assert.equal(await page.locator('meta[property="og:description"]').getAttribute("content"), description);
+            const shareImage = `assets/social/ezntfs-${contentLanguage}.png`;
+            assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), site + shareImage);
+            assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute("content"), site + shareImage);
+            assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute("content"),
+              languages[contentLanguage].shareImageAlt);
+            assert.equal(app.screenshot, `${site}assets/ezntfs-${contentLanguage}.png`);
+            if (width === 1440) {
+              const share = await page.request.get(base + shareImage);
+              assert.equal(share.headers()["content-type"], "image/png");
+              const png = await share.body();
+              assert.equal(png.readUInt32BE(16), 1200);
+              assert.equal(png.readUInt32BE(20), 630);
+            }
             assert.equal(app.description, description);
             assert.equal(app.inLanguage, locale);
             assert.equal(app.url, site + path);

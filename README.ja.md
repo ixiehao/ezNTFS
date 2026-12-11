@@ -15,7 +15,7 @@ ezNTFS は、Mac で Windows の外付け NTFS ドライブを読み書きする
 
 [リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
 
-<img src="website/assets/ezntfs-ja.png" width="660" alt="3 台のデモ用 NTFS ドライブとマウント状態を表示する ezNTFS">
+<img src="website/assets/ezntfs-ja.png" width="660" alt="ezNTFS 0.5.8 のデモ画面。NTFS ドライブの読み書き可、未マウント、読み取り専用の状態を表示">
 
 ## アプリの対応言語
 

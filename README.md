@@ -15,7 +15,7 @@ Turn on auto-mount for the drives you use regularly. For important files, **Copy
 
 [Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
-<img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS showing three example NTFS drives and their mount status">
+<img src="website/assets/ezntfs-en.png" width="660" alt="ezNTFS 0.5.8 showing demo NTFS drives in read-write, unmounted, and read-only states">
 
 ## Languages
 

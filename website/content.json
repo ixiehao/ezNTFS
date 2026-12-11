@@ -4,7 +4,7 @@
     "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
     "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-06",
+  "lastModified": "2026-12-11",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -34,7 +34,8 @@
       ],
       "intro": "Read and write Windows NTFS drives on your Mac. ezNTFS is free and open source. Copy files in Finder and keep your drive’s existing format.",
       "screenshotAlt": "ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection",
-      "screenshotLabel": "ezNTFS shown with simulated drives.",
+      "screenshotLabel": "ezNTFS {version} shown with simulated drives.",
+      "shareImageAlt": "ezNTFS. Free and open source. Read and write NTFS on Mac.",
       "workflowTitle": "Read and write an NTFS drive on Mac",
       "workflow": [
         [
@@ -132,7 +133,8 @@
       ],
       "intro": "ezNTFS 是免费开源的原生 macOS 应用。Windows 的 NTFS 移动硬盘或 U 盘插到 Mac 上，挂载后就能在访达里拷文件，硬盘格式照旧。",
       "screenshotAlt": "ezNTFS 窗口显示三个外置 NTFS 硬盘、各自的挂载状态以及自动挂载、复制和弹出操作",
-      "screenshotLabel": "ezNTFS 实际界面，使用模拟硬盘。",
+      "screenshotLabel": "ezNTFS {version} 界面，使用演示磁盘。",
+      "shareImageAlt": "ezNTFS 免费开源，在 Mac 上读写 NTFS 硬盘。",
       "workflowTitle": "怎么在 Mac 上写入 NTFS 移动硬盘",
       "workflow": [
         [
@@ -230,7 +232,8 @@
       ],
       "intro": "外付け NTFS ドライブを、フォーマットせずに Finder で読み書き。無料で使えるオープンソースの Mac アプリです。",
       "screenshotAlt": "3 台の外付け NTFS ディスクとマウント状態、自動マウント、コピー、取り出しを表示する ezNTFS のウインドウ",
-      "screenshotLabel": "ezNTFS の画面。ディスクはデモ用です。",
+      "screenshotLabel": "ezNTFS {version} の画面。ディスクはデモ用です。",
+      "shareImageAlt": "ezNTFS は無料のオープンソースアプリ。Mac で NTFS を読み書きできます。",
       "workflowTitle": "Mac で外付け NTFS ドライブを使う",
       "workflow": [
         [

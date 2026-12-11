@@ -14,8 +14,13 @@
   <meta property="og:description" content="$description">
   <meta property="og:url" content="$canonical">
   <meta property="og:image" content="$share_image">
-  <meta property="og:image:alt" content="$screenshot_alt">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="$shareImageAlt">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="$share_image">
+  <meta name="twitter:image:alt" content="$shareImageAlt">
   <link rel="icon" href="$prefix/assets/ezntfs.svg" type="image/svg+xml">
   <link rel="stylesheet" href="$prefix/styles.css?v=$asset_key">
   <link rel="alternate" type="text/markdown" href="index.md" title="$title">
@@ -70,7 +75,7 @@
           </section>
         </div>
         <figure class="app-preview">
-          <img src="$prefix/$screenshot" width="1320" height="1120" alt="$screenshot_alt" fetchpriority="high">
+          <a href="$prefix/$screenshot"><img src="$prefix/$screenshot" width="1320" height="1120" alt="$screenshot_alt" fetchpriority="high"></a>
           <figcaption>$screenshot_label</figcaption>
         </figure>
       </div>
