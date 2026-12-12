@@ -132,6 +132,10 @@ try {
             assert.equal(await starLink.getAttribute("href"), repository);
             assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
             assert.equal(await page.locator(".workflow article").count(), 4);
+            const copyFeature = page.locator("#workflow > #copy:first-child");
+            const [copyTitle, copyDescription] = languages[contentLanguage].workflow[1];
+            assert.equal((await copyFeature.getByRole("heading", { level: 2 }).textContent()).trim(), copyTitle);
+            assert.equal(await copyFeature.locator("p").textContent(), copyDescription);
             assert.equal(await page.locator(".installation li").count(), 3);
             const moreApps = page.locator(".more-apps");
             assert.equal(await moreApps.locator("h2").textContent(), languages[contentLanguage].moreAppsTitle);
