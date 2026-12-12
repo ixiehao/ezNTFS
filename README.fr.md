@@ -4,7 +4,11 @@
 
 Votre Mac peut lire un disque NTFS, mais pas y écrire ? Avec ezNTFS, écrivez dans le Finder sans reformater le disque. Gratuit et open source.
 
-Activez le montage automatique pour les disques que vous utilisez régulièrement. Pour les fichiers importants, **Copier et vérifier** relit chaque copie et contrôle son empreinte SHA-256 avant de mettre les fichiers à disposition. ezNTFS utilise NTFS-3G et macFUSE.
+Activez le montage automatique pour les disques que vous utilisez régulièrement. ezNTFS utilise NTFS-3G et macFUSE.
+
+## Copier et vérifier
+
+Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.
 
 ## Télécharger la version stable 0.5.8
 
@@ -40,7 +44,7 @@ L’application et ses exécutables sont signés en mode ad hoc. Le PKG est non 
 
   <img src="website/assets/guide/auto-mount-fr.webp" width="330" alt="Réglages d’ezNTFS avec les deux options de montage automatique activées pour un disque de démonstration">
 
-- **Copier et vérifier** traite les fichiers ordinaires et les dossiers, y compris vides. Les copies apparaissent dans un nouveau dossier après vérification. Les dates et les attributs étendus dépendent du pilote. Les permissions macOS complètes, les liens physiques et les fichiers spéciaux ne sont pas pris en charge.
+- **Copier et vérifier** traite les fichiers ordinaires et les dossiers, y compris vides. Les dates et les attributs étendus dépendent du pilote. Les permissions macOS complètes, les liens physiques et les fichiers spéciaux ne sont pas pris en charge.
 
   <img src="website/assets/guide/copy-fr.webp" width="550" alt="Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification">
 
@@ -54,7 +58,7 @@ La fermeture de la fenêtre laisse ezNTFS dans la barre des menus. Choisissez **
 
 Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur Seagate de 4 To a atteint environ 101 Mo/s en écriture (médiane de trois essais). Un SSD externe a atteint 320 Mo/s sur un essai. Chaque mesure porte sur l’écriture d’un nouveau fichier de 4 Gio et inclut la synchronisation finale. Le débit dépend du disque et de la charge.
 
-[Détails des tests (chinois)](docs/QA.md#056-build-43-大文件写入)
+[Résumé des vérifications (en chinois)](docs/QA.md#056-build-43-大文件写入)
 
 </details>
 

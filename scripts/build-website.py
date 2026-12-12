@@ -165,11 +165,22 @@ def render(lang, copy):
         width, height = screenshot_size(image_path)
         screenshot_bytes += len(files[image_path])
         image_url = f"{prefix}/{image_path}"
-        workflow_steps.append(
-            f'<article class="workflow-step" id="{step}"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
-            f'{escape(title)}</h3><p>{escape(body)}</p></div>'
+        image = (
             f'<img class="step-shot" src="{image_url}" width="{width}" height="{height}"'
-            f' alt="{escape(alt)}" loading="lazy" decoding="async"></article>'
+            f' alt="{escape(alt)}" loading="lazy" decoding="async">'
+        )
+        step_icon = f'<span class="card-icon">{icon(icon_name)}</span>'
+        if step == "copy":
+            copy_feature = (
+                '<article class="workflow-step copy-feature" id="copy" aria-labelledby="copy-title">'
+                f'<div><h2 id="copy-title">{step_icon}{escape(title)}</h2><p>{escape(body)}</p></div>'
+                f'{image}</article>'
+            )
+            copy_markdown = [f'## {title}', "", body, "", f'![{alt}]({image_url})', ""]
+            continue
+        workflow_steps.append(
+            f'<article class="workflow-step" id="{step}"><div><h3>{step_icon}{escape(title)}</h3>'
+            f'<p>{escape(body)}</p></div>{image}</article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
     if screenshot_bytes > 140 * 1024:
@@ -212,7 +223,7 @@ def render(lang, copy):
             "compatibility": escape(compatibility),
             "intel_download_url": intel_download, "intel_guide_url": intel_guide,
             "intel_requirements": text["requirements"].format(macos=data["minimumIntelMacOS"]),
-            "workflow_title": text["workflowTitle"],
+            "copy_feature": copy_feature, "workflow_title": text["workflowTitle"],
             "workflow_steps": "\n        ".join(workflow_steps), "questions": "\n      ".join(question_html),
             "install_title": text["installTitle"], "sign_title": text["signTitle"],
             "macfuse_link": text["macfuseLink"],
@@ -232,7 +243,7 @@ def render(lang, copy):
         "", f'## {copy["release"]} · v{version}', "", f'**{copy["releaseSummary"]}**', "",
         compatibility, "", release_install, "", copy["releaseValidation"], "",
         f'[GitHub · v{version}]({release})',
-        "", f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
+        "", *copy_markdown, f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
         *workflow_markdown,
         f'## {copy["installTitle"]}', "", compatibility,
         "", *[f"{i}. {step}" for i, step in enumerate(steps, 1)], "",

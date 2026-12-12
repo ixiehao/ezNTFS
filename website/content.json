@@ -4,7 +4,7 @@
     "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
     "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-11",
+  "lastModified": "2026-12-12",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -114,12 +114,12 @@
       "workflow": [
         [
           "Mount for read and write",
-          "Connect your NTFS drive and click Mount Read-Write. Wait for the status to show Read-Write.",
+          "Connect your NTFS drive and click Mount Read-Write. Wait for the status to show Read-Write. Then click Open in Finder to copy files to the drive.",
           "An NTFS drive marked Read-Only with the Mount Read-Write button in ezNTFS"
         ],
         [
-          "Copy files in Finder",
-          "Click Open in Finder, then copy files to the drive. For important files, Copy & Verify checks the copies with SHA-256.",
+          "Copy & Verify",
+          "Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.",
           "Read-Write status, Open in Finder and Copy & Verify buttons, and a sample verification result"
         ],
         [
@@ -234,12 +234,12 @@
       "workflow": [
         [
           "挂载读写",
-          "插入 NTFS 硬盘，点「挂载读写」，等状态变为「可读写」。",
+          "插入 NTFS 硬盘，点「挂载读写」，等状态变为「可读写」。 然后点「在访达中打开」，即可把文件复制到硬盘。",
           "ezNTFS 中的模拟 NTFS 硬盘显示「只读」，卡片上有蓝色「挂载读写」按钮"
         ],
         [
-          "在访达中复制文件",
-          "点「在访达中打开」，把文件复制到硬盘。重要文件可用「复制并校验」核对 SHA-256。",
+          "复制并校验",
+          "往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。",
           "硬盘显示「可读写」，可点击「在访达中打开」或「复制并校验」，下方是示例校验结果"
         ],
         [
@@ -354,12 +354,12 @@
       "workflow": [
         [
           "掛載讀寫",
-          "接上 NTFS 硬碟，按一下「掛載讀寫」，等候狀態顯示「可讀寫」。",
+          "接上 NTFS 硬碟，按一下「掛載讀寫」，等候狀態顯示「可讀寫」。 接著按一下「在 Finder 中開啟」，即可將檔案複製到硬碟。",
           "標示為「唯讀」的示範硬碟，以及「掛載讀寫」按鈕"
         ],
         [
-          "在 Finder 複製檔案",
-          "按一下「在 Finder 中開啟」，將檔案複製到硬碟。重要檔案可使用「複製並驗證」比對 SHA-256。",
+          "複製並驗證",
+          "要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。",
           "硬碟顯示可讀寫，並顯示 Finder、複製與驗證按鈕，以及驗證結果"
         ],
         [
@@ -474,12 +474,12 @@
       "workflow": [
         [
           "Monter en lecture et écriture",
-          "Connectez le disque NTFS, puis cliquez sur « Monter en lecture et écriture ». Attendez que l’état du disque passe en lecture et écriture.",
+          "Connectez le disque NTFS, puis cliquez sur « Monter en lecture et écriture ». Attendez que l’état du disque passe en lecture et écriture. Cliquez ensuite sur « Ouvrir dans le Finder » pour copier vos fichiers sur le disque.",
           "Disque de démonstration en lecture seule, avec le bouton Monter en lecture et écriture"
         ],
         [
-          "Copier les fichiers dans le Finder",
-          "Cliquez sur « Ouvrir dans le Finder », puis copiez vos fichiers. Pour les fichiers importants, « Copier et vérifier » contrôle les copies avec SHA-256.",
+          "Copier et vérifier",
+          "Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.",
           "Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification"
         ],
         [
@@ -594,12 +594,12 @@
       "workflow": [
         [
           "Смонтируйте диск для записи",
-          "Подключите диск NTFS и нажмите «Монтировать для чтения и записи». Дождитесь, пока диск станет доступен для записи.",
+          "Подключите диск NTFS и нажмите «Монтировать для чтения и записи». Дождитесь, пока диск станет доступен для записи. Затем нажмите «Открыть в Finder», чтобы скопировать файлы на диск.",
           "Демонстрационный диск в режиме «Только чтение» и кнопка монтирования для чтения и записи"
         ],
         [
-          "Скопируйте файлы в Finder",
-          "Нажмите «Открыть в Finder» и скопируйте файлы на диск. Для важных файлов команда «Копировать и проверить» сверяет копии по SHA-256.",
+          "Копировать и проверить",
+          "Чтобы перенести несколько больших видео, подключите диск NTFS для чтения и записи и выберите «Копировать и проверить». После записи и сброса данных на диск ezNTFS считывает каждую копию и сверяет её SHA-256 с оригиналом. Копии появятся в новой папке, только когда все файлы пройдут проверку.",
           "Диск доступен для чтения и записи, видны кнопки Finder и копирования и результат проверки"
         ],
         [
@@ -714,12 +714,12 @@
       "workflow": [
         [
           "Monta el disco en lectura y escritura",
-          "Conecta el disco NTFS y haz clic en «Montar en lectura y escritura». Espera a que el estado indique que puedes escribir en él.",
+          "Conecta el disco NTFS y haz clic en «Montar en lectura y escritura». Espera a que el estado indique que puedes escribir en él. Después haz clic en «Abrir en el Finder» para copiar archivos al disco.",
           "Disco NTFS de demostración en modo de solo lectura y botón para montarlo en lectura y escritura"
         ],
         [
-          "Copia archivos en Finder",
-          "Haz clic en «Abrir en el Finder» y copia los archivos al disco. Para archivos importantes, «Copiar y verificar» comprueba las copias con SHA-256.",
+          "Copiar y verificar",
+          "Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.",
           "Disco en lectura y escritura, botones de Finder y de copia, y ejemplo de verificación"
         ],
         [
@@ -834,12 +834,12 @@
       "workflow": [
         [
           "読み書きでマウント",
-          "NTFS ドライブを接続し、「読み書きでマウント」を選びます。表示が「読み書き可」に切り替わるまで待ちます。",
+          "NTFS ドライブを接続し、「読み書きでマウント」を選びます。表示が「読み書き可」に切り替わるまで待ちます。 続けて「Finder で開く」を選ぶと、ドライブにファイルをコピーできます。",
           "読み取り専用の NTFS ドライブと「読み書きでマウント」ボタン"
         ],
         [
-          "Finder でファイルをコピー",
-          "「Finder で開く」を選び、ファイルをドライブにコピーします。「コピーして検証」では SHA-256 を照合できます。",
+          "コピーして検証",
+          "大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。",
           "読み書きできるドライブの操作ボタンと、コピーを検証した結果の例"
         ],
         [
@@ -954,12 +954,12 @@
       "workflow": [
         [
           "읽기 및 쓰기로 마운트",
-          "NTFS 디스크를 연결하고 ‘읽기 및 쓰기로 마운트’를 누릅니다. 읽기와 쓰기가 가능한 상태로 바뀔 때까지 기다립니다.",
+          "NTFS 디스크를 연결하고 ‘읽기 및 쓰기로 마운트’를 누릅니다. 읽기와 쓰기가 가능한 상태로 바뀔 때까지 기다립니다. 이어서 ‘Finder에서 열기’를 누르면 디스크에 파일을 복사할 수 있습니다.",
           "읽기 전용 데모 디스크와 읽기 및 쓰기로 마운트 버튼"
         ],
         [
-          "Finder에서 파일 복사",
-          "‘Finder에서 열기’를 누르고 디스크로 파일을 복사합니다. 중요한 파일은 ‘복사 및 검증’에서 SHA-256으로 확인할 수 있습니다.",
+          "복사 및 검증",
+          "대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.",
           "읽기 및 쓰기 상태, Finder와 복사 버튼, 검증 결과 예시"
         ],
         [

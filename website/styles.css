@@ -75,6 +75,8 @@ h3 { font-size: 1.15rem; letter-spacing: -.018em; }
 .workflow-steps { margin-top: 1.35rem; }
 .workflow-step { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: center; gap: 1.6rem; border-top: 1px solid var(--line); padding-block: 1.4rem; }
 .workflow-step h3 { display: flex; align-items: center; gap: .6rem; }
+.copy-feature { border: 0; border-radius: .9rem; padding: clamp(1rem, 3vw, 2rem); margin-bottom: clamp(2rem, 5vw, 3.5rem); background: #f4f7fd; }
+.copy-feature h2 { display: flex; align-items: center; gap: .6rem; color: var(--blue); }
 .card-icon { display: inline-grid; flex: none; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .65rem; background: #eaf1ff; color: var(--blue); }
 .step-shot { width: 100%; height: auto; }
 #auto-mount .step-shot { width: auto; justify-self: center; }

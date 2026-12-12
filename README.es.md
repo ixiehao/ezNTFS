@@ -4,7 +4,11 @@
 
 ¿Tu Mac lee el disco NTFS, pero no puede escribir en él? Con ezNTFS, gratis y de código abierto, lee y escribe desde Finder sin formatear el disco.
 
-Activa el montaje automático para los discos que usas a menudo. Para archivos importantes, **Copiar y verificar** vuelve a leer las copias y las comprueba con SHA-256 antes de entregarlas. ezNTFS utiliza NTFS-3G y macFUSE.
+Activa el montaje automático para los discos que usas a menudo. ezNTFS utiliza NTFS-3G y macFUSE.
+
+## Copiar y verificar
+
+Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.
 
 ## Descargar la versión estable 0.5.8
 
@@ -40,7 +44,7 @@ La aplicación y sus ejecutables tienen firma ad hoc. El PKG no está firmado ni
 
   <img src="website/assets/guide/auto-mount-es.webp" width="330" alt="Ajustes de ezNTFS con las dos opciones de montaje automático activadas para un disco de demostración">
 
-- **Copiar y verificar** admite archivos normales y carpetas, incluidas las vacías. Las copias aparecen en una carpeta nueva una vez verificadas. Las fechas y los atributos extendidos dependen del controlador. No se admiten los permisos completos de macOS, los enlaces duros ni los archivos especiales.
+- **Copiar y verificar** admite archivos normales y carpetas, incluidos archivos y carpetas vacíos. Las fechas y los atributos extendidos dependen del controlador. No se admiten los permisos completos de macOS, los enlaces duros ni los archivos especiales.
 
   <img src="website/assets/guide/copy-es.webp" width="550" alt="Disco en lectura y escritura, botones de Finder y de copia, y ejemplo de verificación">
 
@@ -54,7 +58,7 @@ Al cerrar la ventana, ezNTFS sigue disponible en la barra de menús. Elige **Abr
 
 En pruebas de ezNTFS 0.5.6 Build 43 en un Mac con chip de Apple, un disco duro Seagate de 4 TB escribió a unos 101 MB/s (mediana de tres pruebas). Un SSD externo alcanzó 320 MB/s en una prueba. Cada prueba escribió un archivo nuevo de 4 GiB e incluyó la sincronización final. La velocidad depende del disco y de la carga de trabajo.
 
-[Detalles de las pruebas (en chino)](docs/QA.md#056-build-43-大文件写入)
+[Resumen de las verificaciones (en chino)](docs/QA.md#056-build-43-大文件写入)
 
 </details>
 
