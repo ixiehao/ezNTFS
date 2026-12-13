@@ -16,11 +16,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Release 里的实际附件名更新 `setupPackages.appleSilicon` 和 `setupPackages.intel`，核对两个 Setup ZIP 和最低系统版本。八语图文指南的截图放在 `website/assets/guide/`，按 `动作-语言.webp` 命名，展示挂载前、复制校验、安全弹出、自动挂载设置和安装依赖。主图和指南使用无损 WebP，按实际显示尺寸导出，每语种页面的截图合计上限为 140 KiB。首屏之外的图按需加载。
 
-用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。自动挂载图从 `ready` 的设置弹窗截取两个开关，安装图使用缺少依赖的隔离安装引导状态。演示盘使用虚构名称和容量。导出时只截取应用窗口或相关操作区域，发布前清除截图附带的元数据，并逐语核对画面。FAQ 中的大文件示例以[验证摘要](QA.md#056-build-43-大文件写入)为准。
+用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。两组自动挂载和安装依赖示意图沿用 App 的本地化控件名称和演示盘，采用官网配色。在已安装 Playwright Chromium 和 `cwebp` 的 Mac 上运行 `node website/render-install-guides.mjs` 可重制八语无损 WebP。逐语核对画面和图像元数据。FAQ 中的大文件示例以[验证摘要](QA.md#056-build-43-大文件写入)为准。
 
 独立的 1200 × 630 PNG 分享卡片位于 `website/assets/social/`。Open Graph 和 X 卡片使用对应语言的分享图，`SoftwareApplication.screenshot` 指向实际应用截图。用 Oxipng 无损压缩卡片，逐张核对解码后的像素、尺寸和体积。发布后从现有 HTTPS 地址检查 `image/png` 和分享标签。
 
-Stars 链接指向 GitHub 仓库首页。页面打开时通过 GitHub 公开 API 匿名读取数量，可见时每五分钟刷新。Pages 部署时用只读令牌获取一次计数作为断网或限流时的后备值，令牌只在构建步骤中使用。
+Stars 链接指向 GitHub 仓库首页。页面打开时读取 GitHub 公开 API，可见时每两分钟刷新，限流后按响应退避。`Refresh website GitHub stars` 工作流每十分钟通过 GitHub Actions 令牌查询仓库，只有数字变更才写入独立的 `website-data` 分支。匿名请求失败时页面读取该 JSON 快照。Pages 构建时的计数和本页最近一次成功获取的数字可用于离线显示。令牌只在 Actions 中使用。
 
 `stableAppLanguages` 以公开安装包的实际语言资源为准，`appLanguageSelection` 说明如何在应用内切换语言。发行包含新翻译的安装包后，更新各语言官网页面的对应内容和各语言 README 的支持说明。
 

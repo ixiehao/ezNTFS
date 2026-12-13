@@ -79,17 +79,25 @@ h3 { font-size: 1.15rem; letter-spacing: -.018em; }
 .copy-feature h2 { display: flex; align-items: center; gap: .6rem; color: var(--blue); }
 .card-icon { display: inline-grid; flex: none; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .65rem; background: #eaf1ff; color: var(--blue); }
 .step-shot { width: 100%; height: auto; }
-#auto-mount .step-shot { width: auto; justify-self: center; }
+#auto-mount .step-shot { max-width: 32rem; width: 100%; justify-self: start; }
 .workflow p, .package p, .questions p { color: var(--muted); margin: .7rem 0 0; }
 .installation { background: #f4f7fd; border-block: 1px solid var(--line); }
-.install-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(1.85rem, 6vw, 5rem); padding-block: 3.8rem; align-items: start; }
-.install-aside { display: grid; gap: 1rem; min-width: 0; }
+.install-inner { padding-block: 3.8rem; }
+.install-grid, .install-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); }
+.install-grid { align-items: start; margin-top: 1.6rem; gap: clamp(1rem, 4vw, 3rem); }
+.install-steps { margin: 0; padding: 0; list-style: none; counter-reset: install-step; }
+.install-steps li { position: relative; margin: 0; padding: .85rem 0 .85rem 2.8rem; counter-increment: install-step; }
+.install-steps li + li { border-top: 1px solid var(--line); }
+.install-steps li::before { content: counter(install-step); position: absolute; top: .9rem; left: 0; display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: 50%; color: var(--blue); background: #e4edff; font-weight: 750; }
+.install-steps strong { font-size: 1.06rem; }
+.install-steps p { margin: .25rem 0 0; color: var(--muted); }
+.install-aside { max-width: 32rem; min-width: 0; }
+.install-help { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.8rem; }
 ol { margin: 1.35rem 0 0; padding-left: 1.55rem; }
 li { padding-left: .35rem; margin-bottom: .6rem; }
 li::marker { color: var(--blue); font-weight: 700; }
 .package { background: #fff; border: 1px solid var(--line); border-radius: .9rem; padding: 1.4rem; }
 .package a { display: inline-block; margin-top: .85rem; }
-.package-languages { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .depend-install { margin-top: 1.2rem; }
 .depend-install p { color: var(--muted); margin: .4rem 0 .2rem; }
 .questions { display: grid; grid-template-columns: minmax(0, .52fr) minmax(0, 1fr); gap: 2rem; }
@@ -114,10 +122,10 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
 @media (max-width: 48rem) {
   .top-inner { min-height: 0; flex-wrap: wrap; justify-content: space-between; gap: .6rem; padding-block: .65rem; }
   .section-links { order: 1; margin: 0; width: 100%; }
-  .hero-inner, .install-grid, .questions { grid-template-columns: minmax(0, 1fr); }
+  .hero-inner, .install-grid, .install-help, .questions { grid-template-columns: minmax(0, 1fr); }
   .hero-inner { gap: 2rem; }
   .workflow-step { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
-  .questions, .install-grid { padding-block: 3rem; }
+  .questions, .install-inner { padding-block: 3rem; }
   .workflow { padding-block: 2.5rem 2rem; }
   .questions { gap: 1.25rem; }
   .more-apps { padding-block: 2.5rem; }

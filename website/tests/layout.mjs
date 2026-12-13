@@ -35,16 +35,24 @@ const alternatePages = Object.fromEntries(locales.map(([path, locale]) => [local
 alternatePages["x-default"] = site;
 const browserTypes = { chromium, webkit };
 const starsAPI = "https://api.github.com/repos/ixiehao/ezNTFS";
+const starsSnapshot = /^https:\/\/raw\.githubusercontent\.com\/ixiehao\/ezNTFS\/website-data\/stars\.json\?v=/;
 const repository = "https://github.com/ixiehao/ezNTFS";
 
 async function checkLiveStars(browser) {
   const page = await browser.newPage();
   try {
-    await page.clock.install();
+    const started = Date.now() + 60_000;
+    await page.clock.install({ time: new Date(started) });
     let count = 301;
     let status = 200;
-    await page.route(starsAPI, (route) => status
-      ? route.fulfill({ status, json: { stargazers_count: count } })
+    let apiRequests = 0;
+    let snapshot = { stargazers_count: 309, sampled_at: new Date(started - 60_000).toISOString() };
+    await page.route(starsAPI, (route) => {
+      apiRequests += 1;
+      return route.fulfill({ status, headers: { "retry-after": "600" }, json: { stargazers_count: count } });
+    });
+    await page.route(starsSnapshot, (route) => snapshot
+      ? route.fulfill({ json: snapshot })
       : route.abort("internetdisconnected"));
     await page.goto(base + "zh/");
     const displayed = page.locator(".stars-count");
@@ -52,20 +60,26 @@ async function checkLiveStars(browser) {
     assert.equal(await displayed.getAttribute("title"), null);
 
     count = 315;
-    await page.clock.fastForward(300_000);
+    await page.clock.fastForward(120_000);
     await page.waitForFunction(() => document.querySelector(".stars-count").textContent === "315");
 
     status = 403;
-    const limited = page.waitForResponse((response) => response.url() === starsAPI && response.status() === 403);
-    await page.clock.fastForward(300_000);
-    await limited;
+    const stale = page.waitForResponse((response) => starsSnapshot.test(response.url()));
+    await page.clock.fastForward(120_000);
+    await stale;
     assert.equal(await displayed.textContent(), "315");
 
-    status = 0;
-    const offline = page.waitForEvent("requestfailed", (request) => request.url() === starsAPI);
-    await page.clock.fastForward(300_000);
+    snapshot = { stargazers_count: 321, sampled_at: new Date(started + 350_000).toISOString() };
+    await page.clock.fastForward(120_000);
+    await page.waitForFunction(() => document.querySelector(".stars-count").textContent === "321");
+    assert.equal(apiRequests, 3);
+    assert.equal(await displayed.getAttribute("title"), languages["zh-Hans"].starCountSnapshot);
+
+    snapshot = null;
+    const offline = page.waitForEvent("requestfailed", (request) => starsSnapshot.test(request.url()));
+    await page.clock.fastForward(120_000);
     await offline;
-    assert.equal(await displayed.textContent(), "315");
+    assert.equal(await displayed.textContent(), "321");
     assert.equal(await page.locator(".repo-stars").getAttribute("href"), repository);
   } finally {
     await page.close();
@@ -137,6 +151,8 @@ try {
             assert.equal((await copyFeature.getByRole("heading", { level: 2 }).textContent()).trim(), copyTitle);
             assert.equal(await copyFeature.locator("p").textContent(), copyDescription);
             assert.equal(await page.locator(".installation li").count(), 3);
+            assert.deepEqual(await page.locator(".install-steps strong").allTextContents(), languages[contentLanguage].installStepTitles);
+            assert(await page.locator(".install-help .depend-install summary").isVisible());
             const moreApps = page.locator(".more-apps");
             assert.equal(await moreApps.locator("h2").textContent(), languages[contentLanguage].moreAppsTitle);
             const appCards = moreApps.locator(".more-app-card");
