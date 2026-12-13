@@ -1,0 +1,50 @@
+name: Refresh website GitHub stars
+
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ezntfs-website-stars
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refresh the public snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count)
+          [[ "$stars" =~ ^(0|[1-9][0-9]*)$ ]]
+
+          branch=website-data
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git switch --create "$branch" FETCH_HEAD
+          else
+            status=$?
+            [[ "$status" == 2 ]] || exit "$status"
+            git switch --orphan "$branch"
+          fi
+
+          if [[ -f stars.json ]] && jq -e --argjson stars "$stars" '.stargazers_count == $stars' stars.json >/dev/null; then
+            exit 0
+          fi
+          jq -n --argjson stars "$stars" --arg at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+            '{stargazers_count: $stars, sampled_at: $at}' > stars.json
+          git add -- stars.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Refresh website stars'
+          git push origin "HEAD:refs/heads/$branch"
