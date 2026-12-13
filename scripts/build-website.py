@@ -65,6 +65,7 @@ css = (SOURCE / "styles.css").read_bytes()
 stars_script = (SOURCE / "stars.js").read_bytes()
 language_script = (SOURCE / "language-picker.js").read_bytes()
 stars_snapshot = os.environ.get("EZNTFS_GITHUB_STARS", "")
+stars_observed_at = os.environ.get("EZNTFS_GITHUB_STARS_AT", "")
 if stars_snapshot and not re.fullmatch(r"[0-9]+", stars_snapshot):
     raise SystemExit("Expected a nonnegative GitHub star count.")
 files = {
@@ -197,7 +198,10 @@ def render(lang, copy):
     release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
     stable_app_languages = copy["stableAppLanguages"].format(version=version)
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
-    stars_attrs = f' title="{text["starCountSnapshot"]}"' if stars_snapshot else " hidden"
+    stars_attrs = (
+        f' title="{text["starCountSnapshot"]}" data-snapshot-at="{escape(stars_observed_at)}"'
+        if stars_snapshot else " hidden"
+    )
     stars_text = f"{int(stars_snapshot):,}" if stars_snapshot else ""
     document = template.substitute(
         **{

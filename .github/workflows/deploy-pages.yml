@@ -33,10 +33,12 @@ jobs:
         run: |
           if stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count) && [[ "$stars" =~ ^[0-9]+$ ]]; then
             printf 'stars=%s\n' "$stars" >> "$GITHUB_OUTPUT"
+            printf 'observed_at=%s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
           fi
       - name: Generate static website
         env:
           EZNTFS_GITHUB_STARS: ${{ steps.repository.outputs.stars }}
+          EZNTFS_GITHUB_STARS_AT: ${{ steps.repository.outputs.observed_at }}
         run: |
           python3 scripts/build-website.py
           python3 scripts/build-website.py --check

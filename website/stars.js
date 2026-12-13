@@ -5,7 +5,7 @@ const snapshotURL = "https://raw.githubusercontent.com/ixiehao/ezNTFS/website-da
 const interval = 2 * 60 * 1000;
 let nextRefresh = 0;
 let apiRetryAt = 0;
-let displayedAt = 0;
+let displayedAt = Date.parse(count?.dataset.snapshotAt) || 0;
 let refreshing = false;
 
 async function readStars(url, snapshot = false) {

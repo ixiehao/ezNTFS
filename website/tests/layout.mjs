@@ -41,11 +41,12 @@ const repository = "https://github.com/ixiehao/ezNTFS";
 async function checkLiveStars(browser) {
   const page = await browser.newPage();
   try {
-    await page.clock.install({ time: new Date("2026-12-13T00:00:00Z") });
+    const started = Date.now() + 60_000;
+    await page.clock.install({ time: new Date(started) });
     let count = 301;
     let status = 200;
     let apiRequests = 0;
-    let snapshot = { stargazers_count: 309, sampled_at: "2026-12-12T23:59:00Z" };
+    let snapshot = { stargazers_count: 309, sampled_at: new Date(started - 60_000).toISOString() };
     await page.route(starsAPI, (route) => {
       apiRequests += 1;
       return route.fulfill({ status, headers: { "retry-after": "600" }, json: { stargazers_count: count } });
@@ -68,7 +69,7 @@ async function checkLiveStars(browser) {
     await stale;
     assert.equal(await displayed.textContent(), "315");
 
-    snapshot = { stargazers_count: 321, sampled_at: "2026-12-13T00:05:50Z" };
+    snapshot = { stargazers_count: 321, sampled_at: new Date(started + 350_000).toISOString() };
     await page.clock.fastForward(120_000);
     await page.waitForFunction(() => document.querySelector(".stars-count").textContent === "321");
     assert.equal(apiRequests, 3);
