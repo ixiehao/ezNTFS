@@ -97,7 +97,8 @@
 "health.repairUnknown" = "External disk usage could not be confirmed. Safely eject all external disks and try again.";
 "health.retry" = "Retry";
 "health.waitingForEject" = "Waiting for external disks to be ejected";
-"health.service" = "Mount Service";
+"health.service" = "ezNTFS Mount Service";
+"health.serviceBundled" = "Included in the ezNTFS installer.";
 "health.title" = "Environment Check";
 "health.unavailable" = "Unavailable";
 "language.system" = "Follow System";

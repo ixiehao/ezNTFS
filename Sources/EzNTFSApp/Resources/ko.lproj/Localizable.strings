@@ -97,7 +97,8 @@
 "health.repairUnknown" = "외장 디스크의 사용 여부를 확인할 수 없습니다. 모든 외장 디스크를 안전하게 추출하고 다시 시도하십시오.";
 "health.retry" = "다시 시도";
 "health.waitingForEject" = "외장 디스크 추출 대기 중";
-"health.service" = "마운트 서비스";
+"health.service" = "ezNTFS 마운트 서비스";
+"health.serviceBundled" = "ezNTFS 설치 프로그램에 포함되어 있습니다.";
 "health.title" = "환경 확인";
 "health.unavailable" = "사용할 수 없음";
 "language.system" = "시스템 설정 따르기";

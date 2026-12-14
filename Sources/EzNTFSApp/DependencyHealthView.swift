@@ -143,6 +143,11 @@ struct DependencyHealthView: View {
                 .foregroundStyle(model.checkingDependencies ? Color.secondary : (ready ? .green : .red))
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.callout.weight(.semibold))
+                if service {
+                    Text(language.text("health.serviceBundled"))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 switch status {
                 case .ready(_, let version):
                     Text(service ? language.text(model.setup ? "setup.serviceInstalled" : "health.connected") :

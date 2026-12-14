@@ -97,7 +97,8 @@
 "health.repairUnknown" = "Не удалось проверить, используются ли внешние диски. Безопасно извлеките все внешние диски и повторите попытку.";
 "health.retry" = "Повторить";
 "health.waitingForEject" = "Ожидание извлечения внешних дисков";
-"health.service" = "Служба монтирования";
+"health.service" = "Служба монтирования ezNTFS";
+"health.serviceBundled" = "Входит в пакет установки ezNTFS.";
 "health.title" = "Проверка среды";
 "health.unavailable" = "Недоступно";
 "language.system" = "Как в системе";

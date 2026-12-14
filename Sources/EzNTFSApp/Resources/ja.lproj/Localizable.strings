@@ -97,7 +97,8 @@
 "health.repairUnknown" = "外付けディスクの使用状況を確認できませんでした。すべての外付けディスクを安全に取り出してから、再試行してください。";
 "health.retry" = "再試行";
 "health.waitingForEject" = "外付けディスクの取り出しを待機中";
-"health.service" = "マウントサービス";
+"health.service" = "ezNTFS マウントサービス";
+"health.serviceBundled" = "ezNTFS のインストーラに同梱されています。";
 "health.title" = "動作環境の確認";
 "health.unavailable" = "利用できません";
 "language.system" = "システムに従う";

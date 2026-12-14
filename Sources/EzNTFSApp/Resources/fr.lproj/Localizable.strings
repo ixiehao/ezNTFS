@@ -97,7 +97,8 @@
 "health.repairUnknown" = "Impossible de confirmer l’utilisation des disques externes. Éjectez-les tous en toute sécurité, puis réessayez.";
 "health.retry" = "Réessayer";
 "health.waitingForEject" = "En attente de l’éjection des disques externes";
-"health.service" = "Service de montage";
+"health.service" = "Service de montage ezNTFS";
+"health.serviceBundled" = "Fourni avec le programme d’installation d’ezNTFS.";
 "health.title" = "Vérification de l’environnement";
 "health.unavailable" = "Indisponible";
 "language.system" = "Suivre le système";

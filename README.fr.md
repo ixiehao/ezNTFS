@@ -10,20 +10,20 @@ Activez le montage automatique pour les disques que vous utilisez régulièremen
 
 Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.
 
-## Télécharger la version stable 0.5.8
+## Télécharger la version stable 0.5.9
 
 | Mac | Système minimum | Installation |
 | --- | --- | --- |
-| Mac avec puce Apple | macOS 14 | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
-| Mac Intel | macOS 12.7 Monterey | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
+| Mac avec puce Apple | macOS 14 | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-AppleSilicon-Setup.zip) |
+| Mac Intel | macOS 12.7 Monterey | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-Intel-Monterey-Setup.zip) |
 
-[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Site officiel d’ezNTFS](https://ixiehao.github.io/ezNTFS/fr/)
+[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.9) · [Site officiel d’ezNTFS](https://ixiehao.github.io/ezNTFS/fr/)
 
 <img src="website/assets/ezntfs-fr.webp" width="660" alt="Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection">
 
 ## Langues de l’application
 
-La version 0.5.8 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
+La version 0.5.9 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
 
 ## Installer
 
