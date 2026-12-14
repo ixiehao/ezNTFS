@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const setupOnly = process.argv.includes("--setup-only");
 const site = JSON.parse(await readFile(join(root, "website/content.json"), "utf8"));
 const guide = join(root, "website/assets/guide");
 const settings = await readFile(join(root, "Resources/Tabler.xcassets/settings.imageset/settings.svg"), "utf8");
@@ -29,6 +30,7 @@ small { display: block; margin-top: 3px; font-size: 14px; color: #4b5871; }
 .switch::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: white; }
 .status { display: flex; gap: 12px; align-items: center; }
 .status::before { content: "!"; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #fff2df; color: #86500a; font-size: 14px; font-weight: 750; flex: none; }
+.row > small { flex-shrink: 0; }
 .action { background: #1248bc; color: #fff; padding: 9px 13px; font-size: 15px; font-weight: 660; border-radius: 8px; display: table; margin: 12px 0 0 auto; text-align: center; }
 `;
 
@@ -38,24 +40,26 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage({viewport: {width: 512, height: 600}, deviceScaleFactor: 2});
   const outputs = [];
-  for (const locale of Object.keys(site.languages)) {
+  for (const [locale, {setupService}] of Object.entries(site.languages)) {
     const strings = JSON.parse(execFileSync("/usr/bin/plutil", [
       "-convert", "json", "-o", "-", join(root, "Sources/EzNTFSApp/Resources", locale + ".lproj/Localizable.strings"),
     ]));
     const label = (key) => escape(strings[key]);
     const toggle = (title, hint) =>
       `<div class="row"><div><strong>${title}</strong><small>${hint}</small></div><span class="switch"></span></div>`;
-    const state = (title) =>
-      `<div class="row"><div class="status"><strong>${title}</strong></div><small>${label("health.missing")}</small></div>`;
+    const state = (title, hint = "") =>
+      `<div class="row"><div class="status"><div><strong>${title}</strong>${hint ? `<small>${hint}</small>` : ""}</div></div><small>${label("health.missing")}</small></div>`;
     const panels = {
       "auto-mount": `<header><span class="badge">${settings.slice(settings.indexOf("<svg"))}</span>${label("settings.title")}</header>
         <div class="rows">${toggle(label("settings.autoMount"), label("settings.autoMountHint"))}
           ${toggle(label("settings.diskAutoMount"), "Demo Archive")}</div>`,
       setup: `<header><img width="36" height="36" src="data:image/svg+xml;base64,${appIcon}">${label("health.title")}</header>
-        <div class="rows">${state("macFUSE")}${state("NTFS-3G")}${state(label("health.service"))}</div>
+        <div class="rows">${state("macFUSE")}${state("NTFS-3G")}
+          ${state(escape(setupService.name), escape(setupService.bundled))}</div>
         <span class="action">${label("health.install")}</span>`,
     };
     for (const [type, markup] of Object.entries(panels)) {
+      if (setupOnly && type !== "setup") continue;
       const name = `${type}-${locale}`;
       const png = join(temporary, name + ".png");
       const webp = join(temporary, name + ".webp");

@@ -4,7 +4,7 @@
     "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
     "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-13",
+  "lastModified": "2026-12-14",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -142,9 +142,13 @@
       ],
       "installSteps": [
         "Unzip the download for your Mac and open Install ezNTFS.",
-        "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed.",
+        "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed. The ezNTFS Mount Service is installed with the app.",
         "Follow any macOS prompts for administrator approval, extension approval, or a restart. When ezNTFS is ready, connect your NTFS drive and mount it read-write."
       ],
+      "setupService": {
+        "name": "ezNTFS Mount Service",
+        "bundled": "Included in the ezNTFS installer."
+      },
       "setupImageAlt": "ezNTFS setup shows the missing components and the Install or Repair Dependencies button",
       "macfuseLink": "Open the official macFUSE download",
       "signTitle": "Package and permissions",
@@ -268,9 +272,13 @@
       ],
       "installSteps": [
         "下载适合这台 Mac 的版本，解压后打开「Install ezNTFS」。",
-        "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。",
+        "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。ezNTFS 挂载服务会随应用一并安装。",
         "按 macOS 提示完成管理员授权、扩展许可或重启。安装完成后打开 ezNTFS，插入 NTFS 硬盘并挂载读写。"
       ],
+      "setupService": {
+        "name": "ezNTFS 挂载服务",
+        "bundled": "由 ezNTFS 安装包一并安装。"
+      },
       "setupImageAlt": "ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮",
       "macfuseLink": "打开 macFUSE 官方下载页",
       "signTitle": "安装包与权限",
@@ -394,9 +402,13 @@
       ],
       "installSteps": [
         "解壓縮適合這部 Mac 的下載檔，開啟「Install ezNTFS」。",
-        "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。",
+        "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。ezNTFS 掛載服務會隨 App 一併安裝。",
         "依照 macOS 提示完成管理員授權、核准延伸功能或重新啟動。安裝完成後，接上 NTFS 硬碟並掛載為讀寫。"
       ],
+      "setupService": {
+        "name": "ezNTFS 掛載服務",
+        "bundled": "由 ezNTFS 安裝套件一併安裝。"
+      },
       "setupImageAlt": "ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕",
       "macfuseLink": "開啟 macFUSE 官方下載頁",
       "signTitle": "安裝包與權限",
@@ -520,9 +532,13 @@
       ],
       "installSteps": [
         "Décompressez le fichier téléchargé pour votre Mac et ouvrez « Install ezNTFS ».",
-        "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE.",
+        "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE. Le service de montage ezNTFS est installé avec l’application.",
         "Suivez les demandes éventuelles de macOS concernant les droits administrateur, l’autorisation de l’extension ou le redémarrage. Une fois ezNTFS prêt, connectez votre disque NTFS et montez-le en lecture et écriture."
       ],
+      "setupService": {
+        "name": "Service de montage ezNTFS",
+        "bundled": "Fourni avec le programme d’installation d’ezNTFS."
+      },
       "setupImageAlt": "L’installation d’ezNTFS affiche les composants manquants et le bouton « Installer ou réparer les dépendances »",
       "macfuseLink": "Ouvrir la page de téléchargement officielle de macFUSE",
       "signTitle": "Paquet et autorisations",
@@ -646,9 +662,13 @@
       ],
       "installSteps": [
         "Распакуйте архив для своего Mac и откройте «Install ezNTFS».",
-        "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE.",
+        "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE. Служба монтирования ezNTFS устанавливается вместе с приложением.",
         "Выполните запросы macOS на подтверждение прав администратора, разрешение расширения или перезапуск. Затем подключите диск NTFS и смонтируйте его для чтения и записи."
       ],
+      "setupService": {
+        "name": "Служба монтирования ezNTFS",
+        "bundled": "Входит в пакет установки ezNTFS."
+      },
       "setupImageAlt": "Установка ezNTFS показывает отсутствующие компоненты и кнопку «Установить или восстановить компоненты»",
       "macfuseLink": "Открыть официальную страницу загрузки macFUSE",
       "signTitle": "Установщик и разрешения",
@@ -772,9 +792,13 @@
       ],
       "installSteps": [
         "Descomprime la descarga para tu Mac y abre «Install ezNTFS».",
-        "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE.",
+        "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE. El servicio de montaje de ezNTFS se instala junto con la aplicación.",
         "Sigue los avisos de macOS sobre permisos de administrador, autorización de extensiones o reinicio. Cuando ezNTFS esté listo, conecta tu disco NTFS y móntalo en lectura y escritura."
       ],
+      "setupService": {
+        "name": "Servicio de montaje de ezNTFS",
+        "bundled": "Incluido en el instalador de ezNTFS."
+      },
       "setupImageAlt": "El instalador de ezNTFS muestra los componentes que faltan y el botón «Instalar o reparar dependencias»",
       "macfuseLink": "Abrir la descarga oficial de macFUSE",
       "signTitle": "Paquete y permisos",
@@ -898,9 +922,13 @@
       ],
       "installSteps": [
         "Mac に合った版をダウンロードして解凍し、「Install ezNTFS」を開きます。",
-        "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。",
+        "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。ezNTFS マウントサービスはアプリと一緒にインストールされます。",
         "管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従います。完了後、ezNTFS を開いて NTFS ドライブを読み書きでマウントします。"
       ],
+      "setupService": {
+        "name": "ezNTFS マウントサービス",
+        "bundled": "ezNTFS のインストーラに同梱されています。"
+      },
       "setupImageAlt": "ezNTFS のインストール画面に未導入のコンポーネントと「依存コンポーネントをインストールまたは修復」ボタンが表示されている",
       "macfuseLink": "macFUSE の公式ダウンロードページを開く",
       "signTitle": "インストーラとアクセス権",
@@ -1024,9 +1052,13 @@
       ],
       "installSteps": [
         "Mac에 맞는 파일을 압축 해제한 뒤 ‘Install ezNTFS’를 엽니다.",
-        "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다.",
+        "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다. ezNTFS 마운트 서비스는 앱과 함께 설치됩니다.",
         "macOS에서 관리자 승인, 확장 프로그램 허용 또는 재시동을 요청하면 안내를 따릅니다. 준비가 끝나면 NTFS 디스크를 연결하고 읽기 및 쓰기로 마운트합니다."
       ],
+      "setupService": {
+        "name": "ezNTFS 마운트 서비스",
+        "bundled": "ezNTFS 설치 프로그램에 포함되어 있습니다."
+      },
       "setupImageAlt": "누락된 구성 요소와 «종속 구성 요소 설치 또는 복구» 버튼이 표시된 ezNTFS 설치 화면",
       "macfuseLink": "공식 macFUSE 다운로드 열기",
       "signTitle": "설치 패키지와 권한",
