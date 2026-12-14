@@ -97,7 +97,8 @@
 "health.repairUnknown" = "暂时无法确认移动硬盘的使用状态。请安全弹出所有移动硬盘后重试。";
 "health.retry" = "重试";
 "health.waitingForEject" = "等待安全弹出移动硬盘";
-"health.service" = "挂载服务";
+"health.service" = "ezNTFS 挂载服务";
+"health.serviceBundled" = "由 ezNTFS 安装包一并安装。";
 "health.title" = "环境检查";
 "health.unavailable" = "不可用";
 "language.system" = "跟随系统";

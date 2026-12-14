@@ -97,7 +97,8 @@
 "health.repairUnknown" = "No se pudo confirmar si los discos externos están en uso. Expúlsalos todos de forma segura e inténtalo de nuevo.";
 "health.retry" = "Reintentar";
 "health.waitingForEject" = "Esperando a que se expulsen los discos externos";
-"health.service" = "Servicio de montaje";
+"health.service" = "Servicio de montaje de ezNTFS";
+"health.serviceBundled" = "Incluido en el instalador de ezNTFS.";
 "health.title" = "Comprobación del entorno";
 "health.unavailable" = "No disponible";
 "language.system" = "Seguir al sistema";

@@ -10,20 +10,20 @@ NTFS на Mac только для чтения? С ezNTFS можно запис�
 
 Чтобы перенести несколько больших видео, подключите диск NTFS для чтения и записи и выберите «Копировать и проверить». После записи и сброса данных на диск ezNTFS считывает каждую копию и сверяет её SHA-256 с оригиналом. Копии появятся в новой папке, только когда все файлы пройдут проверку.
 
-## Скачать стабильную версию 0.5.8
+## Скачать стабильную версию 0.5.9
 
 | Mac | Минимальная версия системы | Установщик |
 | --- | --- | --- |
-| Mac с чипом Apple | macOS 14 | [ZIP для Mac с чипом Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
-| Mac с Intel | macOS 12.7 Monterey | [ZIP для Mac с Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
+| Mac с чипом Apple | macOS 14 | [ZIP для Mac с чипом Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-AppleSilicon-Setup.zip) |
+| Mac с Intel | macOS 12.7 Monterey | [ZIP для Mac с Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-Intel-Monterey-Setup.zip) |
 
-[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [Официальный сайт ezNTFS](https://ixiehao.github.io/ezNTFS/ru/)
+[Примечания к выпуску и контрольные суммы](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.9) · [Официальный сайт ezNTFS](https://ixiehao.github.io/ezNTFS/ru/)
 
 <img src="website/assets/ezntfs-ru.webp" width="660" alt="Окно ezNTFS с тремя демонстрационными дисками NTFS, состояниями монтирования и кнопками копирования и извлечения">
 
 ## Языки интерфейса
 
-Версия 0.5.8 для Mac с чипом Apple и Mac с Intel доступна на английском, упрощённом и традиционном китайском, французском, русском, испанском, японском и корейском. По умолчанию используется язык системы. Его можно изменить в меню **Язык**.
+Версия 0.5.9 для Mac с чипом Apple и Mac с Intel доступна на английском, упрощённом и традиционном китайском, французском, русском, испанском, японском и корейском. По умолчанию используется язык системы. Его можно изменить в меню **Язык**.
 
 ## Установка
 

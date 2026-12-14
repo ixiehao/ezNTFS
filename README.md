@@ -10,20 +10,20 @@ Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and mac
 
 Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.
 
-## Download 0.5.8 (stable)
+## Download 0.5.9 (stable)
 
 | Mac | Minimum system | Installer |
 | --- | --- | --- |
-| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
+| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-Intel-Monterey-Setup.zip) |
 
-[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
+[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.9) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
 <img src="website/assets/ezntfs-en.webp" width="660" alt="ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection">
 
 ## Languages
 
-The v0.5.8 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
+The v0.5.9 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
 
 ## Install
 

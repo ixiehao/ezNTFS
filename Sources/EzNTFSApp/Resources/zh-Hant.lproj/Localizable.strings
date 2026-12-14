@@ -97,7 +97,8 @@
 "health.repairUnknown" = "暫時無法確認外接硬碟的使用狀態。請安全退出所有外接硬碟後重試。";
 "health.retry" = "重試";
 "health.waitingForEject" = "等待安全退出外接硬碟";
-"health.service" = "掛載服務";
+"health.service" = "ezNTFS 掛載服務";
+"health.serviceBundled" = "由 ezNTFS 安裝套件一併安裝。";
 "health.title" = "環境檢查";
 "health.unavailable" = "不可用";
 "language.system" = "依照系統設定";
