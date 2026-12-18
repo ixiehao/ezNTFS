@@ -192,3 +192,7 @@
 "button.dismissNotice" = "Fermer l’avis";
 "error.pendingRecovery" = "Les écritures précédentes sur « %@ » n’ont pas pu être confirmées. Si le Finder peut ouvrir le volume en lecture seule, vérifiez les fichiers récents et conservez les originaux.";
 "error.pendingRecoveryEject" = "Un volume de ce disque doit être vérifié. Laissez le disque connecté et contrôlez les fichiers récents en lecture seule.";
+"disk.mountConfirmationPending" = "Confirmation du montage";
+"error.mountConfirmationPending" = "Le délai de confirmation du montage en lecture et écriture a expiré. Laissez le disque connecté et vérifiez à nouveau.";
+"error.retryMountConfirmation" = "Vérifier à nouveau le montage";
+"notice.mountConfirmationRetrying" = "Le délai de confirmation du montage en lecture et écriture de « %@ » a expiré. Nouvelle vérification…";

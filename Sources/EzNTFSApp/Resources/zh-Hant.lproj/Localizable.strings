@@ -192,3 +192,7 @@
 "button.dismissNotice" = "關閉提示";
 "error.pendingRecovery" = "「%@」上次寫入的結果未確認。若 Finder 中可以唯讀開啟，請核對最近寫入的檔案，並保留原始檔案。";
 "error.pendingRecoveryEject" = "硬碟上有磁碟區需要先核驗。請保持連接，並在唯讀模式下核對最近寫入的檔案。";
+"disk.mountConfirmationPending" = "待確認讀寫掛載";
+"error.mountConfirmationPending" = "讀寫掛載確認逾時。請保持硬碟連線，再次檢查掛載狀態。";
+"error.retryMountConfirmation" = "重新檢查掛載";
+"notice.mountConfirmationRetrying" = "「%@」的讀寫掛載確認逾時，正在重新檢查…";

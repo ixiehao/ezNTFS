@@ -12,6 +12,11 @@ final class DriverSessions: @unchecked Sendable {
         let recoveryRecord: RecoveryGate.Record
         var fileSystemID: Data?
 
+        func matches(_ volume: ExternalVolume) -> Bool {
+            target.connection == volume.connection && target.partition == volume.partition
+                && target.fingerprint == volume.fingerprint && target.wholeDisk == volume.wholeDisk
+        }
+
         func manages(_ mount: VolumeMount) -> Bool {
             process.isReady && path == mount.path && fileSystemID != nil && fileSystemID == mount.fileSystemID
         }
@@ -56,16 +61,52 @@ final class DriverSessions: @unchecked Sendable {
     }
 
     @discardableResult
-    func status(_ target: ExternalVolume, uid: uid_t) throws -> Int64 {
+    func status(_ target: ExternalVolume, uid: uid_t, confirmingMount: Bool = false) throws -> Int64 {
         try lock.withLock {
-            let group = try checked(target.storageConnection, uid: uid)
-            try reapExited(except: target.storageConnection)
+            let id = target.storageConnection
+            let group = try checked(id, uid: uid)
+            try reapExited(except: id)
             try recovery.check(target, boot: bootID(), trusting: group.map(\.recoveryRecord))
-            if target.isWritable, let mount = target.mount {
-                guard let session = group.first(where: {
-                    $0.target.partition == target.partition && $0.target.connection == target.connection && $0.manages(mount)
-                }), let batchBytes = session.process.liveBatchBytes else { throw unknown }
-                return batchBytes
+
+            if let index = group.firstIndex(where: { $0.matches(target) }) {
+                let session = group[index]
+                if session.fileSystemID == nil {
+                    if session.process.hasExited {
+                        if session.process.confirmedUnopened || session.process.failure == nil {
+                            try retire(session)
+                            if target.mount?.kind == "macfuse" { throw unknown }
+                            throw EZError(Mounting.confirmationEndedMessage)
+                        }
+                        throw unknown
+                    }
+                    // The live target came from the kernel's mount table keyed by the
+                    // verified partition. Bind only our original foreground launch.
+                    guard let mount = target.mount, mount.kind == "macfuse" else {
+                        throw EZError(Mounting.confirmationPendingMessage)
+                    }
+                    guard mount.path == session.path, let fsid = mount.fileSystemID else { throw unknown }
+                    guard let batchBytes = session.process.liveBatchBytes else {
+                        _ = try checked(id, uid: uid)
+                        throw EZError(Mounting.confirmationPendingMessage)
+                    }
+                    active[id]?[index].fileSystemID = fsid
+                    return mount.readOnly ? 0 : batchBytes
+                }
+                if let mount = target.mount, session.manages(mount), let batchBytes = session.process.liveBatchBytes {
+                    return mount.readOnly ? 0 : batchBytes
+                }
+                if confirmingMount, target.mount?.kind != "macfuse" {
+                    if session.process.hasExited, session.process.failure == nil {
+                        try retire(session)
+                        throw EZError(Mounting.confirmationEndedMessage)
+                    }
+                    throw EZError(Mounting.confirmationPendingMessage)
+                }
+            }
+            if target.isWritable { throw unknown }
+            if confirmingMount {
+                if target.mount?.kind == "macfuse" { throw unknown }
+                throw EZError(Mounting.confirmationEndedMessage)
             }
             return 0
         }

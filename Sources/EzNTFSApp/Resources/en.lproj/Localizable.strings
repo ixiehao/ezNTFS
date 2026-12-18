@@ -192,3 +192,7 @@
 "button.dismissNotice" = "Dismiss notice";
 "error.pendingRecovery" = "The previous writes to “%@” could not be confirmed. If the volume is available in Finder as read-only, check recent files and keep the originals.";
 "error.pendingRecoveryEject" = "A volume on this drive needs verification. Keep the drive connected and check recent files in read-only mode.";
+"disk.mountConfirmationPending" = "Confirming mount";
+"error.mountConfirmationPending" = "Read-write mount confirmation timed out. Keep the drive connected and check again.";
+"error.retryMountConfirmation" = "Check Mount Again";
+"notice.mountConfirmationRetrying" = "Read-write mount confirmation timed out for “%@”. Checking again…";

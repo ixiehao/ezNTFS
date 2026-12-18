@@ -8,15 +8,24 @@ struct DriverSessionTests {
     private let env = ProcessInfo.processInfo.environment
     private let boot = UUID()
     private let fm = FileManager.default
-    private func target(_ n: UInt64) -> ExternalVolume {
+    private func target(_ n: UInt64, mount: VolumeMount? = nil) -> ExternalVolume {
         ExternalVolume(connection: n, deviceConnection: 1000,
             fingerprint: DiskFingerprint(serial: "image", vendor: 0, product: 0, partitionOffset: n, partitionBytes: 0),
-            partition: "disk999s\(n)", wholeDisk: "disk999", name: "Test", mount: nil, fileSystemConfirmed: true)
+            partition: "disk999s\(n)", wholeDisk: "disk999", name: "Test", mount: mount, fileSystemConfirmed: true)
     }
     private func directory() throws -> URL {
         let root = URL(fileURLWithPath: "/private/tmp/ezsector.\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: root, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         return root
+    }
+
+    private func expectStatusError(_ message: String, _ status: () throws -> Int64) throws {
+        do {
+            _ = try status()
+            Issue.record("Unexpected successful mount status")
+        } catch let error as EZError {
+            #expect(error.message == message)
+        }
     }
 
     @Test func siblingFailureAndRestartCannotAuthorizeEject() throws {
@@ -46,6 +55,69 @@ struct DriverSessionTests {
             try DriverSessions(directory: root, boot: boot).eject(target(1), uid: getuid(), mounts: {
                 ["disk999s2": VolumeMount(path: "mock", kind: "macfuse", readOnly: false)]
             }, unmount: { Issue.record("Unexpected unmount") }, ejectDisk: { Issue.record("Unexpected eject") })
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func lateConfirmationRequiresLiveDriverAndSameMount(reportIOFailure: Bool) throws {
+        let root = try directory()
+        defer { try? fm.removeItem(at: root) }
+        let start = root.appendingPathComponent("start")
+        let stop = root.appendingPathComponent("stop")
+        let sessions = DriverSessions(directory: root, boot: boot)
+        let path = root.appendingPathComponent("mount").path
+        let uid = getuid()
+        let ready = DispatchSemaphore(value: 0)
+        let process = try sessions.launch(target(1), uid: uid, path: path) {
+            try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
+                while [ ! -f "$1" ]; do sleep 0.02; done
+                printf 'EZNTFS/1 READY 536870912\\n'
+                while [ ! -f "$2" ]; do sleep 0.02; done
+                printf 'EZNTFS/1 %s\\n' "$3"
+                """, "driver", start.path, stop.path, reportIOFailure ? "ERROR" : "DONE"],
+                batchAllocation: true, onReady: { ready.signal() })
+        }
+        defer {
+            _ = fm.createFile(atPath: start.path, contents: Data())
+            _ = fm.createFile(atPath: stop.path, contents: Data())
+            _ = try? process.waitForCleanExit(timeout: 2)
+        }
+        var mount = VolumeMount(path: path, kind: "macfuse", readOnly: false)
+        mount.fileSystemID = Data([1, 2])
+        let mounted = target(1, mount: mount)
+        try expectStatusError(Mounting.confirmationPendingMessage) {
+            try sessions.status(target(1), uid: uid, confirmingMount: true)
+        }
+        try expectStatusError(Mounting.confirmationPendingMessage) {
+            try sessions.status(mounted, uid: uid, confirmingMount: true)
+        }
+        try Data().write(to: start)
+        try #require(ready.wait(timeout: .now() + .seconds(2)) == .success)
+        try #require(process.isReady)
+        try expectStatusError(Disks.ejectUnconfirmedMessage) {
+            try sessions.status(target(2, mount: mount), uid: uid, confirmingMount: true)
+        }
+        try expectStatusError(Disks.ejectUnconfirmedMessage) {
+            try sessions.status(mounted, uid: uid &+ 1, confirmingMount: true)
+        }
+        var wrongPath = VolumeMount(path: path + "-other", kind: "macfuse", readOnly: false)
+        wrongPath.fileSystemID = mount.fileSystemID
+        try expectStatusError(Disks.ejectUnconfirmedMessage) {
+            try sessions.status(target(1, mount: wrongPath), uid: uid, confirmingMount: true)
+        }
+        if reportIOFailure {
+            try Data().write(to: stop)
+            _ = try? process.waitForCleanExit(timeout: 2)
+            try #require(process.reportedIOFailure)
+            try expectStatusError(Disks.ejectWriteFailureMessage) {
+                try sessions.status(mounted, uid: uid, confirmingMount: true)
+            }
+        } else {
+            #expect(try sessions.status(mounted, uid: uid, confirmingMount: true) == 536_870_912)
+            mount.fileSystemID = Data([3, 4])
+            try expectStatusError(Disks.ejectUnconfirmedMessage) {
+                try sessions.status(target(1, mount: mount), uid: uid, confirmingMount: true)
+            }
         }
     }
 

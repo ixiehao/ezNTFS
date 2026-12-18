@@ -201,7 +201,7 @@ struct WorkspaceView: View {
         if horizontal { Spacer(minLength: 8) }
         action(language.text("disk.eject"), icon: .eject, identifier: "eject-\(disk.partition)") {
             model.eject(diskID: disk.id)
-        }.disabled(busy).help(language.text("disk.ejectHelp"))
+        }.disabled(busy || model.isConfirmingMountOnDevice(disk)).help(language.text("disk.ejectHelp"))
     }
 
     private func diskTransport(_ disk: ExternalVolume) -> String {
@@ -272,6 +272,7 @@ struct WorkspaceView: View {
         if model.activityVolume == disk.id, model.activity == .mounting { return (language.text("disk.mounting"), .secondary) }
         if model.activityVolume == disk.id, model.activity == .ejecting { return (language.text("disk.ejecting"), .secondary) }
         if model.needsRecoveryVerification(disk) { return (language.text("disk.recoveryPending"), .orange) }
+        if model.isMountConfirmationPending(disk) { return (language.text("disk.mountConfirmationPending"), .orange) }
         if model.isPaused(disk) { return (language.text("disk.attention"), .red) }
         if disk.isWritable { return (language.text("disk.writable"), readyColor) }
         guard let mount = disk.mount else { return (language.text("disk.unmounted"), .secondary) }
@@ -319,7 +320,7 @@ struct WorkspaceView: View {
                     }
                     HStack(spacing: 8) {
                         if canRetryMount {
-                            Button(language.text("error.retryMount"), action: model.retryFailedMount)
+                            Button(language.text(retryMountLabel), action: model.retryFailedMount)
                                 .buttonStyle(.bordered)
                                 .disabled(model.activity != nil)
                         }
@@ -343,7 +344,16 @@ struct WorkspaceView: View {
     }
 
     private var canRetryMount: Bool {
-        model.failedMountID.map { id in model.disks.contains { $0.id == id && $0.canMountReadWrite } } ?? false
+        guard let id = model.failedMountID, let disk = model.disks.first(where: { $0.id == id }) else { return false }
+        return disk.canMountReadWrite || model.isMountConfirmationPending(disk)
+    }
+
+    private var retryMountLabel: String {
+        if let id = model.failedMountID, let disk = model.disks.first(where: { $0.id == id }),
+           model.isMountConfirmationPending(disk) {
+            return "error.retryMountConfirmation"
+        }
+        return "error.retryMount"
     }
 
     private var mountRecoveryText: String? {

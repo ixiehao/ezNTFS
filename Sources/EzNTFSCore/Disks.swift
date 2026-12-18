@@ -202,6 +202,13 @@ public enum Disks {
             throw EZError("分区已离线。")
         }
         let actual = try verifiedTarget(target, uid: uid)
+        if target.confirmingMount == true {
+            let bytes = try DriverSessions.service.status(actual, uid: uid, confirmingMount: true)
+            guard let expected = target.fileSystemID, actual.mount?.fileSystemID == expected else {
+                throw EZError(Mounting.confirmationPendingMessage)
+            }
+            return bytes
+        }
         if let expected = target.fileSystemID, actual.mount?.fileSystemID != expected {
             throw EZError(ejectUnconfirmedMessage)
         }

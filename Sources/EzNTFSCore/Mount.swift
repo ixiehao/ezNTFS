@@ -4,6 +4,8 @@ import Foundation
 public enum Mounting {
     public static let releasePendingMessage = "macOS 尚未释放这个 NTFS 分区。"
     public static let driverReadOnlyMessage = "NTFS-3G 只以只读模式打开了这个卷。"
+    public static let confirmationPendingMessage = "等待确认 NTFS 读写挂载超时。"
+    public static let confirmationEndedMessage = "驱动已退出，未确认目标卷读写挂载。"
     private static let mountPointErrorPrefix = "Mount point error "
     private static let mountPointConflictPrefix = "Mount point conflict: "
 
@@ -102,12 +104,18 @@ public enum Mounting {
             guard let destination = staging else { throw EZError(releasePendingMessage) }
             try confirmReleased()
             let environment = driver.directIO ? try directIOEnvironment(for: actual, source: source) : [:]
-            try startDriver(driver.path, source: source, destination: destination, label: label,
-                            uid: uid, gid: gid, target: actual, transferSize: transferSize,
-                            batchAllocation: driver.batchAllocation, environment: environment)
+            do {
+                try startDriver(driver.path, source: source, destination: destination, label: label,
+                                uid: uid, gid: gid, target: actual, transferSize: transferSize,
+                                batchAllocation: driver.batchAllocation, environment: environment)
+            } catch let error as EZError where error.message == confirmationPendingMessage {
+                // The foreground driver may still be mounting this directory.
+                staging = nil
+                throw error
+            }
             staging = nil
             guard try Disks.confirm(actual).isWritable else {
-                throw EZError("系统尚未确认目标卷可写。")
+                throw EZError(confirmationPendingMessage)
             }
         }
     }
@@ -204,7 +212,8 @@ public enum Mounting {
             }
             throw EZError([releasePendingMessage, lastBusyDetail].compactMap { $0 }.joined(separator: "\n"))
         } catch let error as EZError where error.message.hasPrefix(Disks.ejectUnconfirmedMessage)
-                || error.message.hasPrefix(Disks.ejectWriteFailureMessage) {
+                || error.message.hasPrefix(Disks.ejectWriteFailureMessage)
+                || error.message == confirmationPendingMessage {
             // Never adopt or remount an unverified, possibly still running driver.
             throw error
         } catch let readOnly as DriverReadOnlyFallback {
@@ -323,18 +332,19 @@ public enum Mounting {
         var process: DriverSupervisor?
         var diagnostic = ""
         if let target {
+            let notifyStatus: @Sendable () -> Void = {
+                guard partition != nil else { return }
+                // A hint only. The app fetches verified status over authenticated XPC.
+                DistributedNotificationCenter.default().postNotificationName(
+                    .init("local.ezntfs.driverAttention"), object: nil, userInfo: nil,
+                    options: [.deliverImmediately, .postToAllSessions])
+            }
             process = try sessions.launch(target, uid: uid, path: destinationPath) {
                 try DriverSupervisor(executable: driver,
                     arguments: ["-o", options + (partition == nil ? ",no_detach,nobrowse" : ",no_detach"),
                                 sourcePath, destinationPath],
                     environment: environment, batchAllocation: batchAllocation,
-                    onFailure: {
-                        guard partition != nil else { return }
-                        // A hint only. The app fetches verified status over authenticated XPC.
-                        DistributedNotificationCenter.default().postNotificationName(
-                            .init("local.ezntfs.driverAttention"), object: nil, userInfo: nil,
-                            options: [.deliverImmediately, .postToAllSessions])
-                    })
+                    onReady: notifyStatus, onFailure: notifyStatus)
             }
         } else {
             let output = try Tool.run(driver, ["-o", options, sourcePath, destinationPath], includeStandardError: true)
@@ -372,7 +382,7 @@ public enum Mounting {
             }
             Thread.sleep(forTimeInterval: 0.12)
         }
-        throw EZError(process == nil ? "系统没有确认 NTFS 读写挂载。" : Disks.ejectUnconfirmedMessage)
+        throw EZError(confirmationPendingMessage)
     }
 
     static func matchesDriverMount(_ observed: MountedDisk, source: String, path: String,

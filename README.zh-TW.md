@@ -10,20 +10,20 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。
 
-## 下載 0.5.9 正式版
+## 下載 0.5.10 正式版
 
 | 機型 | 最低系統版本 | 安裝套件 |
 | --- | --- | --- |
-| Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.9/ezNTFS-0.5.9-Mac-Intel-Monterey-Setup.zip) |
+| Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.10/ezNTFS-0.5.10-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.10/ezNTFS-0.5.10-Mac-Intel-Monterey-Setup.zip) |
 
-[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.9) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
+[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.10) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
 
 <img src="website/assets/ezntfs-zh-Hant.webp" width="660" alt="ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕">
 
 ## 介面語言
 
-0.5.9 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
+0.5.10 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
 
 ## 安裝
 

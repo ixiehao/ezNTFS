@@ -8,6 +8,7 @@ final class DriverSupervisor: @unchecked Sendable {
     private let queue = DispatchQueue(label: "ezNTFS.driver.status")
     private let completion = DispatchGroup()
     private let process = Process()
+    private let onReady: @Sendable () -> Void
     private let onFailure: @Sendable () -> Void
     private let batchAllocation: Bool
 
@@ -22,7 +23,9 @@ final class DriverSupervisor: @unchecked Sendable {
 
     init(executable: String, arguments: [String], environment: [String: String] = [:],
          batchAllocation: Bool = false,
+         onReady: @escaping @Sendable () -> Void = {},
          onFailure: @escaping @Sendable () -> Void = {}) throws {
+        self.onReady = onReady
         self.onFailure = onFailure
         self.batchAllocation = batchAllocation
         let records = Pipe(), diagnostics = Pipe()
@@ -122,14 +125,12 @@ final class DriverSupervisor: @unchecked Sendable {
             let readyPrefix = "EZNTFS/1 READY "
             switch (status, record) {
             case (.initial, "EZNTFS/1 READY"):
-                batchBytes = batchAllocation ? VerifiedCopy.legacyBatchBytes : 0
-                status = .ready
+                ready(batchAllocation ? VerifiedCopy.legacyBatchBytes : 0)
             case (.initial, let value) where batchAllocation && value.hasPrefix(readyPrefix):
                 let digits = value.dropFirst(readyPrefix.count)
                 guard !digits.isEmpty, digits.utf8.allSatisfy({ (48...57).contains($0) }),
                       let bytes = Int64(digits), bytes > 0 else { invalidate(); return }
-                batchBytes = bytes
-                status = .ready
+                ready(bytes)
             case (.ready, "EZNTFS/1 DONE"): status = .done
             case (.ready, "EZNTFS/1 UNOPENED"): status = .unopened
             case (_, "EZNTFS/1 ERROR"): status = .ioError; notifyFailure()
@@ -137,6 +138,12 @@ final class DriverSupervisor: @unchecked Sendable {
             }
             pending.removeAll(keepingCapacity: true)
         }
+    }
+
+    private func ready(_ bytes: Int64) {
+        batchBytes = bytes
+        status = .ready
+        DispatchQueue.global(qos: .utility).async(execute: onReady)
     }
 
     // Drain concurrently without a polling timer, blocking threads or unbounded

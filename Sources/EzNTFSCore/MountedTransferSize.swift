@@ -55,7 +55,10 @@ enum MountedTransferSize {
         var fs = statfs()
         guard statfs(mount.path, &fs) == 0,
               fileSystemString(fs.f_mntfromname) == mount.source,
-              fileSystemString(fs.f_fstypename) == "macfuse" else {
+              fileSystemString(fs.f_mntonname) == mount.path,
+              fileSystemString(fs.f_fstypename) == "macfuse",
+              fs.f_flags & UInt32(MNT_RDONLY) == 0,
+              withUnsafeBytes(of: fs.f_fsid, { Data($0) }) == mount.fileSystemID else {
             throw EZError("目标 NTFS 卷已离线或不可写。")
         }
         state.lock.withLock {

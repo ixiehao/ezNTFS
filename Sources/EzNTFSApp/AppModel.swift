@@ -98,6 +98,7 @@ final class AppModel: ObservableObject {
     // Stay visible across scans, disconnects, and actions on other disks.
     @Published private(set) var driverWarnings: [DriverWarning] = []
     @Published private var pausedTargets: [DriverWarning.Scope: DriverWarning] = [:]
+    @Published private var pendingMountConfirmations: [UInt64: TransferSize] = [:]
     private var driverObserver: AnyCancellable?
     private var checkingDriver = false
     private var pendingChecks: [UInt64: ExternalVolume] = [:]
@@ -317,7 +318,11 @@ final class AppModel: ObservableObject {
     func select(_ id: UInt64) {
         guard activity == nil, disks.contains(where: { $0.id == id }), selection != id else { return }
         selection = id
-        if !needsDiskPermission { setMessage(nil) }
+        if pendingMountConfirmations[id] != nil {
+            showMountConfirmationTimeout(for: id)
+        } else if !needsDiskPermission {
+            setMessage(nil)
+        }
     }
 
     func startMonitoring() {
@@ -341,7 +346,9 @@ final class AppModel: ObservableObject {
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    self.checkDriverStatus(self.disks.filter { $0.mount?.kind == "macfuse" })
+                    self.checkDriverStatus(self.disks.filter {
+                        $0.mount?.kind == "macfuse" || self.isMountConfirmationPending($0)
+                    })
                 }
             }
         diskEvents = DiskEvents(onChange: { [weak self] in self?.scheduleRefresh() },
@@ -421,8 +428,11 @@ final class AppModel: ObservableObject {
             // Probe once on arrival and on driver events. Previous macFUSE
             // volumes also need a status check when their device disappears.
             let knownConnections = Set(disks.map(\.connection))
-            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" }
-                + inventory.filter { !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse" })
+            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" || isMountConfirmationPending($0) }
+                + inventory.filter {
+                    !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse"
+                        || isMountConfirmationPending($0)
+                })
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
@@ -829,28 +839,32 @@ final class AppModel: ObservableObject {
         }
         let transferSize = self.transferSize
         sessionAttempts.insert(target.connection)
+        runMount(target, transferSize: transferSize)
+    }
+
+    private func runMount(_ target: ExternalVolume, transferSize: TransferSize, confirmOnly: Bool = false) {
         activityVolume = target.id
         activity = .mounting
-        setMessage(InterfaceMessage("notice.mounting", arguments: [target.name]))
+        setMessage(InterfaceMessage(confirmOnly ? "notice.mountConfirmationRetrying" : "notice.mounting",
+                                    arguments: [target.name]))
         Task {
             do {
-                try await Task.detached(priority: .userInitiated) {
-                    try MountServiceClient.mount(target, transferSize: transferSize)
-                }.value
-                if Self.automaticallyMountsNewDisks, target.fingerprint.canRemember,
-                   recognizedVolumes.insert(target.fingerprint).inserted {
-                    try? RememberedDisks.saveRecognizedVolumes(recognizedVolumes, to: defaults)
-                }
-                logger.notice("Read-write mount confirmed.")
-                setMessage(InterfaceMessage("notice.mounted", arguments: [target.name]))
-            } catch {
-                logger.error("Read-write mount failed: \(error.localizedDescription, privacy: .public)")
-                if driverIssueKey(error.localizedDescription) != nil {
-                    warnDriver(target, detail: error.localizedDescription)
+                if confirmOnly {
+                    try await retryMountConfirmation(target, transferSize: transferSize)
                 } else {
-                    showMountFailure(error.localizedDescription)
-                    failedMountID = target.id
+                    do {
+                        try await Task.detached(priority: .userInitiated) {
+                            try MountServiceClient.mount(target, transferSize: transferSize)
+                        }.value
+                    } catch let error as EZError where error.message == Mounting.confirmationPendingMessage {
+                        pendingMountConfirmations[target.id] = transferSize
+                        setMessage(InterfaceMessage("notice.mountConfirmationRetrying", arguments: [target.name]))
+                        try await retryMountConfirmation(target, transferSize: transferSize)
+                    }
                 }
+                mountConfirmed(target, showNotice: true)
+            } catch {
+                mountFailed(target, detail: error.localizedDescription)
             }
             activityVolume = nil
             activity = nil
@@ -858,8 +872,64 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func retryMountConfirmation(_ target: ExternalVolume, transferSize: TransferSize) async throws {
+        for delay: UInt64 in [250_000_000, 750_000_000, 1_500_000_000] {
+            try await Task.sleep(nanoseconds: delay)
+            do {
+                _ = try await Task.detached(priority: .userInitiated) {
+                    try MountServiceClient.confirmReadWrite(target, transferSize: transferSize)
+                }.value
+                return
+            } catch let error as EZError where error.message == Mounting.confirmationPendingMessage {
+                continue
+            }
+        }
+        throw EZError(Mounting.confirmationPendingMessage)
+    }
+
+    private func mountConfirmed(_ target: ExternalVolume, showNotice: Bool) {
+        pendingMountConfirmations.removeValue(forKey: target.id)
+        guard !isPaused(target) else { return }
+        if Self.automaticallyMountsNewDisks, target.fingerprint.canRemember,
+           recognizedVolumes.insert(target.fingerprint).inserted {
+            try? RememberedDisks.saveRecognizedVolumes(recognizedVolumes, to: defaults)
+        }
+        logger.notice("Read-write mount confirmed.")
+        if showNotice { setMessage(InterfaceMessage("notice.mounted", arguments: [target.name])) }
+    }
+
+    private func mountFailed(_ target: ExternalVolume, detail: String) {
+        logger.error("Read-write mount failed: \(detail, privacy: .public)")
+        if driverIssueKey(detail) != nil {
+            pendingMountConfirmations.removeValue(forKey: target.id)
+            warnDriver(target, detail: detail)
+        } else if detail == Mounting.confirmationPendingMessage {
+            showMountConfirmationTimeout(for: target.id)
+        } else {
+            if detail == Mounting.confirmationEndedMessage || detail.hasPrefix(Mounting.driverReadOnlyMessage) {
+                pendingMountConfirmations.removeValue(forKey: target.id)
+            }
+            showMountFailure(detail)
+            failedMountID = target.id
+        }
+    }
+
+    private func showMountConfirmationTimeout(for id: UInt64) {
+        setMessage("error.mountConfirmationPending", error: true)
+        failedMountID = id
+    }
+
+    func isMountConfirmationPending(_ volume: ExternalVolume) -> Bool {
+        pendingMountConfirmations[volume.id] != nil
+    }
+
+    func isConfirmingMountOnDevice(_ volume: ExternalVolume) -> Bool {
+        disks.contains { $0.deviceConnection == volume.deviceConnection && isMountConfirmationPending($0) }
+    }
+
     func isPaused(_ volume: ExternalVolume) -> Bool {
         pausedTargets[.device(volume.deviceConnection)] != nil || needsRecoveryVerification(volume)
+            || isMountConfirmationPending(volume)
     }
 
     func needsRecoveryVerification(_ volume: ExternalVolume) -> Bool {
@@ -882,17 +952,40 @@ final class AppModel: ObservableObject {
         Task {
             defer { checkingDriver = false }
             while !sleeping, let (_, disk) = pendingChecks.popFirst() {
+                let awaitingConfirmation = pendingMountConfirmations[disk.id]
+                if awaitingConfirmation != nil, activityVolume == disk.id, activity == .mounting { continue }
                 do {
-                    try await Task.detached(priority: .utility) { try MountServiceClient.status(disk) }.value
-                    if !sleeping, activity == nil, disk.isWritable, failedMountID == disk.id,
+                    if let size = awaitingConfirmation {
+                        let confirmed = try await Task.detached(priority: .utility) {
+                            try MountServiceClient.confirmReadWrite(disk, transferSize: size)
+                        }.value
+                        guard !sleeping, isMountConfirmationPending(disk) else { continue }
+                        guard activity == nil, let mount = confirmed.mount,
+                              let current = disks.first(where: { $0.id == disk.id }),
+                              current.mount?.matchesMount(mount) == true else {
+                            scheduleRefresh()
+                            continue
+                        }
+                        mountConfirmed(current, showNotice: selection == disk.id || failedMountID == disk.id)
+                    } else {
+                        try await Task.detached(priority: .utility) { try MountServiceClient.status(disk) }.value
+                    }
+                    if awaitingConfirmation == nil, !sleeping, activity == nil, disk.isWritable, failedMountID == disk.id,
                        let current = disks.first(where: { $0.id == disk.id }),
                        current.isWritable, !isPaused(current) {
                         setMessage(InterfaceMessage("notice.mounted", arguments: [current.name]))
                     }
                 } catch {
                     let detail = error.localizedDescription
-                    guard !ejectedDevices.contains(disk.deviceConnection), driverIssueKey(detail) != nil else { continue }
-                    warnDriver(disk, detail: detail)
+                    guard !ejectedDevices.contains(disk.deviceConnection) else { continue }
+                    if driverIssueKey(detail) != nil {
+                        pendingMountConfirmations.removeValue(forKey: disk.id)
+                        warnDriver(disk, detail: detail)
+                    } else if awaitingConfirmation != nil, isMountConfirmationPending(disk),
+                              detail == Mounting.confirmationEndedMessage || detail.hasPrefix(Mounting.driverReadOnlyMessage) {
+                        pendingMountConfirmations.removeValue(forKey: disk.id)
+                        if activity == nil, selection == disk.id { mountFailed(disk, detail: detail) }
+                    }
                 }
             }
         }
@@ -931,6 +1024,7 @@ final class AppModel: ObservableObject {
 
     func eject(diskID: UInt64) {
         guard !preview, activity == nil, let target = disks.first(where: { $0.id == diskID }) else { return }
+        guard !isConfirmingMountOnDevice(target) else { return }
         select(diskID)
         if let warning = blockingEjectWarning(target) {
             presentDriverWarning(warning, first: true)
@@ -1006,7 +1100,14 @@ final class AppModel: ObservableObject {
     }
 
     func retryFailedMount() {
-        if let failedMountID { startMount(diskID: failedMountID) }
+        guard activity == nil, let failedMountID,
+              let target = disks.first(where: { $0.id == failedMountID }) else { return }
+        if let size = pendingMountConfirmations[target.id] {
+            select(target.id)
+            runMount(target, transferSize: size, confirmOnly: true)
+        } else {
+            startMount(diskID: target.id)
+        }
     }
 
     private func showMountFailure(_ detail: String) {

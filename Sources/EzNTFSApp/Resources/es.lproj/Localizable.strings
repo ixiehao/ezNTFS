@@ -192,3 +192,7 @@
 "button.dismissNotice" = "Cerrar aviso";
 "error.pendingRecovery" = "No se pudieron confirmar las últimas escrituras en «%@». Si el volumen aparece en el Finder en solo lectura, comprueba los archivos recientes y conserva los originales.";
 "error.pendingRecoveryEject" = "Hay un volumen del disco pendiente de verificación. Déjalo conectado y comprueba los archivos recientes en modo de solo lectura.";
+"disk.mountConfirmationPending" = "Confirmando el montaje";
+"error.mountConfirmationPending" = "Se agotó el tiempo para confirmar el montaje en modo lectura y escritura. Mantén la unidad conectada y vuelve a comprobarlo.";
+"error.retryMountConfirmation" = "Comprobar el montaje de nuevo";
+"notice.mountConfirmationRetrying" = "Se agotó el tiempo para confirmar el montaje en modo lectura y escritura de «%@». Comprobando de nuevo…";
