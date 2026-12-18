@@ -192,3 +192,7 @@
 "button.dismissNotice" = "关闭提示";
 "error.pendingRecovery" = "「%@」上次写入的结果未确认。若访达中可以只读打开，请核对最近写入的文件，并保留源文件。";
 "error.pendingRecoveryEject" = "硬盘上有卷需要先核验。请保持连接，并在只读模式下核对最近写入的文件。";
+"disk.mountConfirmationPending" = "待确认读写挂载";
+"error.mountConfirmationPending" = "读写挂载确认超时。请保持硬盘连接，再次检查挂载状态。";
+"error.retryMountConfirmation" = "重新检查挂载";
+"notice.mountConfirmationRetrying" = "「%@」的读写挂载确认超时，正在重新检查…";

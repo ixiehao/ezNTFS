@@ -192,3 +192,7 @@
 "button.dismissNotice" = "通知を閉じる";
 "error.pendingRecovery" = "「%@」への前回の書き込みを確認できませんでした。Finder で読み取り専用として開ける場合は、最近保存したファイルを確認し、元ファイルを保管してください。";
 "error.pendingRecoveryEject" = "このドライブには確認が必要なボリュームがあります。接続したまま、読み取り専用で最近保存したファイルを確認してください。";
+"disk.mountConfirmationPending" = "マウント確認待ち";
+"error.mountConfirmationPending" = "読み書きマウントの確認がタイムアウトしました。ドライブを接続したまま、もう一度確認してください。";
+"error.retryMountConfirmation" = "マウントを再確認";
+"notice.mountConfirmationRetrying" = "「%@」の読み書きマウントの確認がタイムアウトしました。再確認しています…";

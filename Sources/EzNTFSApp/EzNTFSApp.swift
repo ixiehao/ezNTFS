@@ -176,7 +176,7 @@ struct EzNTFSApp: App {
                     Button(model.language.text("disk.mount")) { model.startMount(diskID: disk.id) }
                         .disabled(!disk.canMountReadWrite || model.isPaused(disk) || model.activity != nil)
                     Button(model.language.text("disk.eject")) { model.eject(diskID: disk.id) }
-                        .disabled(model.activity != nil)
+                        .disabled(model.activity != nil || model.isConfirmingMountOnDevice(disk))
                 }
             }
             Divider()

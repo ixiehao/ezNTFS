@@ -142,7 +142,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             actions.addItem(mount)
             let eject = item(language.text("disk.eject"), #selector(ejectDisk(_:)))
             eject.representedObject = NSNumber(value: disk.id)
-            eject.isEnabled = model.activity == nil
+            eject.isEnabled = model.activity == nil && !model.isConfirmingMountOnDevice(disk)
             actions.addItem(eject)
             diskItem.submenu = actions
             menu.addItem(diskItem)

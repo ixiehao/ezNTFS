@@ -79,6 +79,11 @@ public struct VolumeMount: Sendable, Equatable {
         self.availableCapacity = availableCapacity
     }
 
+    public func matchesMount(_ other: VolumeMount) -> Bool {
+        fileSystemID != nil && fileSystemID == other.fileSystemID
+            && path == other.path && kind == other.kind && readOnly == other.readOnly
+    }
+
     static func snapshot(checking wholeDisk: String? = nil) throws -> [String: VolumeMount] {
         var mounts: [String: VolumeMount] = [:]
         for entry in try cachedMountEntries() {

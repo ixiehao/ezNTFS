@@ -35,8 +35,10 @@ public struct MountRequest: Codable, Sendable {
     public let fingerprint: DiskFingerprint
     public let transferSize: TransferSize?
     let fileSystemID: Data?
+    let confirmingMount: Bool?
 
-    init(_ volume: ExternalVolume, transferSize: TransferSize = .large, matchingMount: Bool = false) {
+    init(_ volume: ExternalVolume, transferSize: TransferSize = .large, matchingMount: Bool = false,
+         confirmingMount: Bool = false) {
         self.transferSize = transferSize
         partition = volume.partition
         connection = volume.connection
@@ -44,6 +46,7 @@ public struct MountRequest: Codable, Sendable {
         storageConnection = volume.storageConnection
         fingerprint = volume.fingerprint
         fileSystemID = matchingMount ? volume.mount?.fileSystemID : nil
+        self.confirmingMount = confirmingMount ? true : nil
     }
 
     func matches(_ volume: ExternalVolume) -> Bool {
@@ -79,14 +82,30 @@ public enum MountServiceClient {
         } else {
             try callLegacy(request: request)
         }
-        let confirmed = try Disks.confirm(actual)
-        guard confirmed.isWritable else {
-            throw EZError("系统尚未确认目标卷可写。")
+        try confirmReadWrite(actual, transferSize: transferSize)
+    }
+
+    @discardableResult
+    public static func confirmReadWrite(_ volume: ExternalVolume, transferSize: TransferSize) throws -> ExternalVolume {
+        let confirmed: ExternalVolume
+        do {
+            confirmed = try Disks.confirm(volume)
+        } catch {
+            // A vanished volume may still have an in-memory write fault at the service.
+            try status(volume)
+            throw error
         }
-        try status(confirmed)
-        if let mount = confirmed.mount {
-            try MountedTransferSize.record(transferSize, at: MountedDisk.at(mount.path), persist: true)
+        _ = try batchBytes(for: confirmed, confirmingMount: true)
+        guard let mount = confirmed.mount, let fsid = mount.fileSystemID,
+              let observed = try? MountedDisk.at(mount.path, matchingFileSystemID: fsid),
+              observed.path == mount.path, observed.kind == "macfuse", observed.attached(to: confirmed.partition),
+              observed.readOnly == mount.readOnly else {
+            throw EZError(Mounting.confirmationPendingMessage)
         }
+        if observed.readOnly { throw Mounting.DriverReadOnlyFallback(diagnostic: "") }
+        do { try MountedTransferSize.record(transferSize, at: observed, persist: true) }
+        catch { throw EZError(Mounting.confirmationPendingMessage) }
+        return confirmed
     }
 
     // No local fallback: a timeout or a lost XPC reply cannot establish that
@@ -105,8 +124,10 @@ public enum MountServiceClient {
         _ = try batchBytes(for: volume, matchingMount: false)
     }
 
-    static func batchBytes(for volume: ExternalVolume, matchingMount: Bool = true) throws -> Int64 {
-        let request = try JSONEncoder().encode(MountRequest(volume, matchingMount: matchingMount))
+    static func batchBytes(for volume: ExternalVolume, matchingMount: Bool = true,
+                           confirmingMount: Bool = false) throws -> Int64 {
+        let request = try JSONEncoder().encode(MountRequest(volume, matchingMount: matchingMount,
+                                                          confirmingMount: confirmingMount))
         if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
             return try callForStatus(timeout: 8) { proxy, reply in proxy.status(request: request, reply: reply) }
         } else {
