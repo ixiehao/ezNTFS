@@ -4,7 +4,11 @@
 
 Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。
 
-常用的盘可以单独开启自动挂载。拷重要素材时，可用「复制并校验」逐个读回副本，核对 SHA-256。底层读写由 NTFS-3G 和 macFUSE 提供。
+常用的盘可以单独开启自动挂载。底层读写由 NTFS-3G 和 macFUSE 提供。
+
+## 复制并校验
+
+往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。
 
 ## 下载 0.5.8 正式版
 
@@ -50,7 +54,7 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
   <img src="website/assets/guide/auto-mount-zh-Hans.webp" width="330" alt="ezNTFS 设置中，演示硬盘已开启「插盘后自动挂载」和「自动挂载当前硬盘」">
 
-- **复制并校验**会读回副本，逐个核对 SHA-256。整批通过后，文件会放进一个新文件夹。支持普通文件和目录，包括空文件和空目录。日期和扩展属性取决于驱动支持。完整的 macOS 权限、硬链接关系和特殊文件超出此功能的范围。
+- **复制并校验**支持普通文件和目录，包括空文件和空目录。日期和扩展属性取决于驱动支持。完整的 macOS 权限、硬链接关系和特殊文件超出此功能的范围。
 
   <img src="website/assets/guide/copy-zh-Hans.webp" width="550" alt="硬盘显示「可读写」，可点击「在访达中打开」或「复制并校验」，下方是示例校验结果">
 
@@ -64,7 +68,7 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 在 Apple 芯片 Mac 上测试 ezNTFS 0.5.6 Build 43 时，希捷 4 TB 机械硬盘写入约 101 MB/s（三轮中位数），外置 SSD 单轮达到 320 MB/s。每轮新建 4 GiB 文件，含末次刷盘。实际速度随硬盘和负载而变化。
 
-[测试记录](docs/QA.md#056-build-43-大文件写入)
+[验证摘要](docs/QA.md#056-build-43-大文件写入)
 
 </details>
 
@@ -82,6 +86,6 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 ## 开发
 
-[文档](docs/README.md) · [构建](docs/DEVELOPMENT.md) · [测试](docs/QA.md) · [发布](docs/RELEASING.md) · [参与开发](CONTRIBUTING.md) · [安全](SECURITY.md)
+[文档](docs/README.md) · [构建](docs/DEVELOPMENT.md) · [验证](docs/QA.md) · [发布](docs/RELEASING.md) · [参与开发](CONTRIBUTING.md) · [安全](SECURITY.md)
 
 [MIT 许可证](LICENSE) · [第三方组件](docs/THIRD_PARTY.md)

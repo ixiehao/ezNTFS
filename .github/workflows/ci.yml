@@ -27,6 +27,11 @@ jobs:
         run: python3 scripts/check-localizations.py
       - name: Test installer preflight
         run: node --test scripts/check-installer.mjs
+      - name: Test sector cache and MFT prefetch
+        run: |
+          clang -Wall -Wextra -Werror -pthread -Iscripts/direct-io \
+            Tests/Driver/sector-prefetch.c scripts/direct-io/sector.c -o "$RUNNER_TEMP/ezntfs-sector-prefetch"
+          "$RUNNER_TEMP/ezntfs-sector-prefetch"
       - name: Test (NTFS image integration requires macFUSE and runs separately)
         run: |
           if [[ "$RUNNER_ARCH" == X64 ]]; then

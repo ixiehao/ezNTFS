@@ -4,7 +4,7 @@
     "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
     "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-11",
+  "lastModified": "2026-12-14",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -114,12 +114,12 @@
       "workflow": [
         [
           "Mount for read and write",
-          "Connect your NTFS drive and click Mount Read-Write. Wait for the status to show Read-Write.",
+          "Connect your NTFS drive and click Mount Read-Write. Wait for the status to show Read-Write. Then click Open in Finder to copy files to the drive.",
           "An NTFS drive marked Read-Only with the Mount Read-Write button in ezNTFS"
         ],
         [
-          "Copy files in Finder",
-          "Click Open in Finder, then copy files to the drive. For important files, Copy & Verify checks the copies with SHA-256.",
+          "Copy & Verify",
+          "Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.",
           "Read-Write status, Open in Finder and Copy & Verify buttons, and a sample verification result"
         ],
         [
@@ -134,9 +134,15 @@
         ]
       ],
       "installTitle": "Install ezNTFS",
+      "installHelp": "Installation help",
+      "installStepTitles": [
+        "Open the installer",
+        "Install dependencies",
+        "Approve and connect"
+      ],
       "installSteps": [
         "Unzip the download for your Mac and open Install ezNTFS.",
-        "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed.",
+        "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed. The ezNTFS Mount Service is installed with the app.",
         "Follow any macOS prompts for administrator approval, extension approval, or a restart. When ezNTFS is ready, connect your NTFS drive and mount it read-write."
       ],
       "setupImageAlt": "ezNTFS setup shows the missing components and the Install or Repair Dependencies button",
@@ -234,12 +240,12 @@
       "workflow": [
         [
           "挂载读写",
-          "插入 NTFS 硬盘，点「挂载读写」，等状态变为「可读写」。",
+          "插入 NTFS 硬盘，点「挂载读写」，等状态变为「可读写」。 然后点「在访达中打开」，即可把文件复制到硬盘。",
           "ezNTFS 中的模拟 NTFS 硬盘显示「只读」，卡片上有蓝色「挂载读写」按钮"
         ],
         [
-          "在访达中复制文件",
-          "点「在访达中打开」，把文件复制到硬盘。重要文件可用「复制并校验」核对 SHA-256。",
+          "复制并校验",
+          "往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。",
           "硬盘显示「可读写」，可点击「在访达中打开」或「复制并校验」，下方是示例校验结果"
         ],
         [
@@ -254,9 +260,15 @@
         ]
       ],
       "installTitle": "安装 ezNTFS",
+      "installHelp": "安装帮助",
+      "installStepTitles": [
+        "打开安装引导",
+        "安装所需组件",
+        "完成授权并连接硬盘"
+      ],
       "installSteps": [
         "下载适合这台 Mac 的版本，解压后打开「Install ezNTFS」。",
-        "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。",
+        "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。ezNTFS 挂载服务会随应用一并安装。",
         "按 macOS 提示完成管理员授权、扩展许可或重启。安装完成后打开 ezNTFS，插入 NTFS 硬盘并挂载读写。"
       ],
       "setupImageAlt": "ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮",
@@ -354,12 +366,12 @@
       "workflow": [
         [
           "掛載讀寫",
-          "接上 NTFS 硬碟，按一下「掛載讀寫」，等候狀態顯示「可讀寫」。",
+          "接上 NTFS 硬碟，按一下「掛載讀寫」，等候狀態顯示「可讀寫」。 接著按一下「在 Finder 中開啟」，即可將檔案複製到硬碟。",
           "標示為「唯讀」的示範硬碟，以及「掛載讀寫」按鈕"
         ],
         [
-          "在 Finder 複製檔案",
-          "按一下「在 Finder 中開啟」，將檔案複製到硬碟。重要檔案可使用「複製並驗證」比對 SHA-256。",
+          "複製並驗證",
+          "要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。",
           "硬碟顯示可讀寫，並顯示 Finder、複製與驗證按鈕，以及驗證結果"
         ],
         [
@@ -374,9 +386,15 @@
         ]
       ],
       "installTitle": "安裝 ezNTFS",
+      "installHelp": "安裝說明",
+      "installStepTitles": [
+        "開啟安裝引導",
+        "安裝所需元件",
+        "完成授權並連接硬碟"
+      ],
       "installSteps": [
         "解壓縮適合這部 Mac 的下載檔，開啟「Install ezNTFS」。",
-        "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。",
+        "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。ezNTFS 掛載服務會隨 App 一併安裝。",
         "依照 macOS 提示完成管理員授權、核准延伸功能或重新啟動。安裝完成後，接上 NTFS 硬碟並掛載為讀寫。"
       ],
       "setupImageAlt": "ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕",
@@ -474,12 +492,12 @@
       "workflow": [
         [
           "Monter en lecture et écriture",
-          "Connectez le disque NTFS, puis cliquez sur « Monter en lecture et écriture ». Attendez que l’état du disque passe en lecture et écriture.",
+          "Connectez le disque NTFS, puis cliquez sur « Monter en lecture et écriture ». Attendez que l’état du disque passe en lecture et écriture. Cliquez ensuite sur « Ouvrir dans le Finder » pour copier vos fichiers sur le disque.",
           "Disque de démonstration en lecture seule, avec le bouton Monter en lecture et écriture"
         ],
         [
-          "Copier les fichiers dans le Finder",
-          "Cliquez sur « Ouvrir dans le Finder », puis copiez vos fichiers. Pour les fichiers importants, « Copier et vérifier » contrôle les copies avec SHA-256.",
+          "Copier et vérifier",
+          "Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.",
           "Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification"
         ],
         [
@@ -494,9 +512,15 @@
         ]
       ],
       "installTitle": "Installer ezNTFS",
+      "installHelp": "Aide à l’installation",
+      "installStepTitles": [
+        "Ouvrir l’installateur",
+        "Installer les dépendances",
+        "Autoriser et connecter le disque"
+      ],
       "installSteps": [
         "Décompressez le fichier téléchargé pour votre Mac et ouvrez « Install ezNTFS ».",
-        "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE.",
+        "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE. Le service de montage ezNTFS est installé avec l’application.",
         "Suivez les demandes éventuelles de macOS concernant les droits administrateur, l’autorisation de l’extension ou le redémarrage. Une fois ezNTFS prêt, connectez votre disque NTFS et montez-le en lecture et écriture."
       ],
       "setupImageAlt": "L’installation d’ezNTFS affiche les composants manquants et le bouton « Installer ou réparer les dépendances »",
@@ -594,12 +618,12 @@
       "workflow": [
         [
           "Смонтируйте диск для записи",
-          "Подключите диск NTFS и нажмите «Монтировать для чтения и записи». Дождитесь, пока диск станет доступен для записи.",
+          "Подключите диск NTFS и нажмите «Монтировать для чтения и записи». Дождитесь, пока диск станет доступен для записи. Затем нажмите «Открыть в Finder», чтобы скопировать файлы на диск.",
           "Демонстрационный диск в режиме «Только чтение» и кнопка монтирования для чтения и записи"
         ],
         [
-          "Скопируйте файлы в Finder",
-          "Нажмите «Открыть в Finder» и скопируйте файлы на диск. Для важных файлов команда «Копировать и проверить» сверяет копии по SHA-256.",
+          "Копировать и проверить",
+          "Чтобы перенести несколько больших видео, подключите диск NTFS для чтения и записи и выберите «Копировать и проверить». После записи и сброса данных на диск ezNTFS считывает каждую копию и сверяет её SHA-256 с оригиналом. Копии появятся в новой папке, только когда все файлы пройдут проверку.",
           "Диск доступен для чтения и записи, видны кнопки Finder и копирования и результат проверки"
         ],
         [
@@ -614,9 +638,15 @@
         ]
       ],
       "installTitle": "Установка ezNTFS",
+      "installHelp": "Помощь с установкой",
+      "installStepTitles": [
+        "Откройте установщик",
+        "Установите компоненты",
+        "Подтвердите доступ и подключите диск"
+      ],
       "installSteps": [
         "Распакуйте архив для своего Mac и откройте «Install ezNTFS».",
-        "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE.",
+        "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE. Служба монтирования ezNTFS устанавливается вместе с приложением.",
         "Выполните запросы macOS на подтверждение прав администратора, разрешение расширения или перезапуск. Затем подключите диск NTFS и смонтируйте его для чтения и записи."
       ],
       "setupImageAlt": "Установка ezNTFS показывает отсутствующие компоненты и кнопку «Установить или восстановить компоненты»",
@@ -714,12 +744,12 @@
       "workflow": [
         [
           "Monta el disco en lectura y escritura",
-          "Conecta el disco NTFS y haz clic en «Montar en lectura y escritura». Espera a que el estado indique que puedes escribir en él.",
+          "Conecta el disco NTFS y haz clic en «Montar en lectura y escritura». Espera a que el estado indique que puedes escribir en él. Después haz clic en «Abrir en el Finder» para copiar archivos al disco.",
           "Disco NTFS de demostración en modo de solo lectura y botón para montarlo en lectura y escritura"
         ],
         [
-          "Copia archivos en Finder",
-          "Haz clic en «Abrir en el Finder» y copia los archivos al disco. Para archivos importantes, «Copiar y verificar» comprueba las copias con SHA-256.",
+          "Copiar y verificar",
+          "Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.",
           "Disco en lectura y escritura, botones de Finder y de copia, y ejemplo de verificación"
         ],
         [
@@ -734,9 +764,15 @@
         ]
       ],
       "installTitle": "Instalar ezNTFS",
+      "installHelp": "Ayuda de instalación",
+      "installStepTitles": [
+        "Abre el instalador",
+        "Instala las dependencias",
+        "Autoriza y conecta el disco"
+      ],
       "installSteps": [
         "Descomprime la descarga para tu Mac y abre «Install ezNTFS».",
-        "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE.",
+        "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE. El servicio de montaje de ezNTFS se instala junto con la aplicación.",
         "Sigue los avisos de macOS sobre permisos de administrador, autorización de extensiones o reinicio. Cuando ezNTFS esté listo, conecta tu disco NTFS y móntalo en lectura y escritura."
       ],
       "setupImageAlt": "El instalador de ezNTFS muestra los componentes que faltan y el botón «Instalar o reparar dependencias»",
@@ -834,12 +870,12 @@
       "workflow": [
         [
           "読み書きでマウント",
-          "NTFS ドライブを接続し、「読み書きでマウント」を選びます。表示が「読み書き可」に切り替わるまで待ちます。",
+          "NTFS ドライブを接続し、「読み書きでマウント」を選びます。表示が「読み書き可」に切り替わるまで待ちます。 続けて「Finder で開く」を選ぶと、ドライブにファイルをコピーできます。",
           "読み取り専用の NTFS ドライブと「読み書きでマウント」ボタン"
         ],
         [
-          "Finder でファイルをコピー",
-          "「Finder で開く」を選び、ファイルをドライブにコピーします。「コピーして検証」では SHA-256 を照合できます。",
+          "コピーして検証",
+          "大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。",
           "読み書きできるドライブの操作ボタンと、コピーを検証した結果の例"
         ],
         [
@@ -854,9 +890,15 @@
         ]
       ],
       "installTitle": "ezNTFS をインストール",
+      "installHelp": "インストールのヘルプ",
+      "installStepTitles": [
+        "インストーラを開く",
+        "依存コンポーネントを入れる",
+        "許可してドライブを接続"
+      ],
       "installSteps": [
         "Mac に合った版をダウンロードして解凍し、「Install ezNTFS」を開きます。",
-        "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。",
+        "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。ezNTFS マウントサービスはアプリと一緒にインストールされます。",
         "管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従います。完了後、ezNTFS を開いて NTFS ドライブを読み書きでマウントします。"
       ],
       "setupImageAlt": "ezNTFS のインストール画面に未導入のコンポーネントと「依存コンポーネントをインストールまたは修復」ボタンが表示されている",
@@ -954,12 +996,12 @@
       "workflow": [
         [
           "읽기 및 쓰기로 마운트",
-          "NTFS 디스크를 연결하고 ‘읽기 및 쓰기로 마운트’를 누릅니다. 읽기와 쓰기가 가능한 상태로 바뀔 때까지 기다립니다.",
+          "NTFS 디스크를 연결하고 ‘읽기 및 쓰기로 마운트’를 누릅니다. 읽기와 쓰기가 가능한 상태로 바뀔 때까지 기다립니다. 이어서 ‘Finder에서 열기’를 누르면 디스크에 파일을 복사할 수 있습니다.",
           "읽기 전용 데모 디스크와 읽기 및 쓰기로 마운트 버튼"
         ],
         [
-          "Finder에서 파일 복사",
-          "‘Finder에서 열기’를 누르고 디스크로 파일을 복사합니다. 중요한 파일은 ‘복사 및 검증’에서 SHA-256으로 확인할 수 있습니다.",
+          "복사 및 검증",
+          "대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.",
           "읽기 및 쓰기 상태, Finder와 복사 버튼, 검증 결과 예시"
         ],
         [
@@ -974,9 +1016,15 @@
         ]
       ],
       "installTitle": "ezNTFS 설치",
+      "installHelp": "설치 도움말",
+      "installStepTitles": [
+        "설치 프로그램 열기",
+        "필요한 구성 요소 설치",
+        "승인 후 디스크 연결"
+      ],
       "installSteps": [
         "Mac에 맞는 파일을 압축 해제한 뒤 ‘Install ezNTFS’를 엽니다.",
-        "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다.",
+        "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다. ezNTFS 마운트 서비스는 앱과 함께 설치됩니다.",
         "macOS에서 관리자 승인, 확장 프로그램 허용 또는 재시동을 요청하면 안내를 따릅니다. 준비가 끝나면 NTFS 디스크를 연결하고 읽기 및 쓰기로 마운트합니다."
       ],
       "setupImageAlt": "누락된 구성 요소와 «종속 구성 요소 설치 또는 복구» 버튼이 표시된 ezNTFS 설치 화면",

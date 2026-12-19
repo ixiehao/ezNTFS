@@ -4,7 +4,11 @@ English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) ·
 
 Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.
 
-Turn on auto-mount for the drives you use regularly. For important files, **Copy & Verify** reads each copy back and checks its SHA-256 before handing over the batch. ezNTFS uses NTFS-3G and macFUSE.
+Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and macFUSE.
+
+## Copy & Verify
+
+Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.
 
 ## Download 0.5.8 (stable)
 
@@ -50,7 +54,7 @@ For repairs, use **Environment Check → Install or Repair Dependencies** from t
 
   <img src="website/assets/guide/auto-mount-en.webp" width="330" alt="ezNTFS Settings with Mount on Connection and Auto Mount This Disk enabled for a demo drive">
 
-- **Copy & Verify** checks each copy with SHA-256 and puts the batch in a new folder once it passes. It handles regular files and folders, including empty ones. Dates and extended attributes depend on driver support. Full macOS permissions, hard-link relationships and special files are outside its scope.
+- **Copy & Verify** supports regular files and folders, including empty files and folders. Dates and extended attributes depend on driver support. Full macOS permissions, hard-link relationships and special files are outside its scope.
 
   <img src="website/assets/guide/copy-en.webp" width="550" alt="Read-Write status, Open in Finder and Copy &amp; Verify buttons, and a sample verification result">
 
@@ -64,7 +68,7 @@ Closing the window leaves ezNTFS in the menu bar. Choose **Open ezNTFS** to brin
 
 In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard drive wrote at about 101 MB/s (median of three runs). An external SSD reached 320 MB/s in one run. Each run wrote a new 4 GiB file and included the final flush. Actual speeds vary by drive and workload.
 
-[Test notes](docs/QA.md#056-build-43-大文件写入)
+[Validation summary](docs/QA.md#056-build-43-大文件写入)
 
 </details>
 
@@ -82,6 +86,6 @@ In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard driv
 
 ## Development
 
-[Documentation](docs/README.md) · [Build](docs/DEVELOPMENT.md) · [Testing](docs/QA.md) · [Releasing](docs/RELEASING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Documentation](docs/README.md) · [Build](docs/DEVELOPMENT.md) · [Validation](docs/QA.md) · [Releasing](docs/RELEASING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [MIT License](LICENSE) · [Third-party components](docs/THIRD_PARTY.md)
