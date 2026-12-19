@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { CACHE_BYTES = 65536, SMALL = 16384, MAX_SECTOR = 4096,
+enum { SMALL = 16384, MAX_SECTOR = 4096, MFT_WINDOW = 8192,
        MAX_IO = 16*1024*1024 };
 
 struct sector {
@@ -14,10 +14,11 @@ struct sector {
     void *ctx;
     int64_t bytes;
     unsigned unit, slots;
+    int mft_prefetch_disabled;
     pthread_mutex_t lock;
     sector_stats stats;
-    int64_t tag[CACHE_BYTES / 512];
-    unsigned char cache[CACHE_BYTES];
+    int64_t tag[EZNTFS_SECTOR_CACHE_BYTES / 512];
+    unsigned char cache[EZNTFS_SECTOR_CACHE_BYTES];
 };
 
 sector *sector_open(unsigned logical, unsigned observed, int64_t bytes,
@@ -40,7 +41,7 @@ sector *sector_open(unsigned logical, unsigned observed, int64_t bytes,
     s->ctx = ctx;
     s->bytes = bytes;
     s->unit = logical;
-    s->slots = CACHE_BYTES / logical;
+    s->slots = EZNTFS_SECTOR_CACHE_BYTES / logical;
     for (unsigned i = 0; i < s->slots; ++i) s->tag[i] = -1;
     return s;
 }
@@ -57,31 +58,40 @@ static int fail(sector *s, int err)
     return -1;
 }
 
-/* Direct-mapped, full offset tags. Small contiguous requests fit without
- * aliasing themselves. Large writes invalidate but do not populate. */
+/* Direct-mapped, full offset tags. The larger working set retains small
+ * metadata reads across a directory walk. Streaming reads bypass it. */
 static unsigned slot(sector *s, int64_t off)
 {
-    return (unsigned)(off % CACHE_BYTES) / s->unit;
+    return (unsigned)(off % EZNTFS_SECTOR_CACHE_BYTES) / s->unit;
+}
+
+static int cached_read(sector *s, unsigned char *buf, size_t n, int64_t off)
+{
+    for (size_t i = 0; i < n; i += s->unit) {
+        int64_t pos = off + (int64_t)i;
+        unsigned k = slot(s, pos);
+        if (s->tag[k] != pos) return 0;
+        memcpy(buf + i, s->cache + k*s->unit, s->unit);
+    }
+    s->stats.hits += n / s->unit;
+    return 1;
+}
+
+static void cache_store(sector *s, const unsigned char *buf, size_t n, int64_t off)
+{
+    for (size_t i = 0; i < n; i += s->unit) {
+        int64_t pos = off + (int64_t)i;
+        unsigned k = slot(s, pos);
+        memcpy(s->cache + k*s->unit, buf + i, s->unit);
+        s->tag[k] = pos;
+    }
 }
 
 static int aligned(sector *s, int writing, unsigned char *buf,
                    size_t n, int64_t off)
 {
     int small = n <= SMALL + MAX_SECTOR;
-    if (!writing && small) {
-        size_t i = 0;
-        while (i < n) {
-            int64_t pos = off + (int64_t)i;
-            unsigned k = slot(s, pos);
-            if (s->tag[k] != pos) break;
-            memcpy(buf + i, s->cache + k*s->unit, s->unit);
-            i += s->unit;
-        }
-        if (i == n) {
-            s->stats.hits += n / s->unit;
-            return 0;
-        }
-    }
+    if (!writing && small && cached_read(s, buf, n, off)) return 0;
     ssize_t rc;
     errno = 0;
     if (writing) {
@@ -95,16 +105,17 @@ static int aligned(sector *s, int writing, unsigned char *buf,
     }
     if (rc != (ssize_t)n) return fail(s, rc < 0 ? errno : EIO);
     if (small) {
-        for (size_t i = 0; i < n; i += s->unit) {
-            int64_t pos = off + (int64_t)i;
-            unsigned k = slot(s, pos);
-            memcpy(s->cache + k*s->unit, buf + i, s->unit);
-            s->tag[k] = pos;
-        }
+        cache_store(s, buf, n, off);
     } else if (writing) {
-        for (unsigned k = 0; k < s->slots; ++k)
+        /* A shorter write can affect only the slots it maps to. Keep any
+         * unrelated sector that happens to share one of those slots. */
+        unsigned first = n >= EZNTFS_SECTOR_CACHE_BYTES ? 0 : slot(s, off);
+        unsigned count = n >= EZNTFS_SECTOR_CACHE_BYTES ? s->slots : (unsigned)(n / s->unit);
+        for (unsigned i = 0; i < count; ++i) {
+            unsigned k = (first + i) & (s->slots - 1);
             if (s->tag[k] >= off && s->tag[k] < off + (int64_t)n)
                 s->tag[k] = -1;
+        }
     }
     return 0;
 }
@@ -164,6 +175,59 @@ ssize_t sector_read(sector *s, void *buf, size_t n, int64_t off)
 {
     pthread_mutex_lock(&s->lock);
     ssize_t rc = transfer(s, 0, buf, n, off);
+    pthread_mutex_unlock(&s->lock);
+    return rc;
+}
+
+static ssize_t read_mft(sector *s, void *buf, size_t n, int64_t off,
+                        int64_t before, int64_t remaining)
+{
+    if (s->stats.error || !s->ops.prefetch || s->mft_prefetch_disabled ||
+        !buf || !n || n >= MFT_WINDOW || off < 0 || off >= s->bytes ||
+        before < 0 || remaining < (int64_t)n || (int64_t)n > s->bytes - off)
+        return transfer(s, 0, buf, n, off);
+
+    int64_t lead = off % MFT_WINDOW;
+    if (lead > before) lead = before;
+    int64_t start = off - lead;
+    int64_t forward = MFT_WINDOW - lead;
+    if (forward > remaining) forward = remaining;
+    if (forward > s->bytes - off) forward = s->bytes - off;
+    size_t length = (size_t)(lead + forward) / s->unit * s->unit;
+    size_t head = off % s->unit;
+    size_t needed = (head + n + s->unit - 1) / s->unit * s->unit;
+    if (start % s->unit || (size_t)lead + n > length || length <= needed)
+        return transfer(s, 0, buf, n, off);
+
+    unsigned char page[MFT_WINDOW];
+    if (cached_read(s, page, needed, off - (int64_t)head)) {
+        memcpy(buf, page + head, n);
+        return (ssize_t)n;
+    }
+    int retry_exact = 0;
+    s->stats.reads++;
+    errno = 0;
+    ssize_t rc = s->ops.prefetch(s->ctx, page, length, start, &retry_exact);
+    if (rc > 0) s->stats.read_bytes += (uint64_t)rc;
+    if (rc != (ssize_t)length) {
+        if (rc == -1 && retry_exact) {
+            /* Re-read the demanded sectors through the normal error path.
+             * Keep speculative reads off for the rest of this mount. */
+            s->mft_prefetch_disabled = 1;
+            return transfer(s, 0, buf, n, off);
+        }
+        return fail(s, rc < 0 ? errno : EIO);
+    }
+    cache_store(s, page, length, start);
+    memcpy(buf, page + lead, n);
+    return (ssize_t)n;
+}
+
+ssize_t sector_read_mft(sector *s, void *buf, size_t n, int64_t off,
+                        int64_t before, int64_t remaining)
+{
+    pthread_mutex_lock(&s->lock);
+    ssize_t rc = read_mft(s, buf, n, off, before, remaining);
     pthread_mutex_unlock(&s->lock);
     return rc;
 }

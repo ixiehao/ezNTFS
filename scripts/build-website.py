@@ -65,6 +65,7 @@ css = (SOURCE / "styles.css").read_bytes()
 stars_script = (SOURCE / "stars.js").read_bytes()
 language_script = (SOURCE / "language-picker.js").read_bytes()
 stars_snapshot = os.environ.get("EZNTFS_GITHUB_STARS", "")
+stars_observed_at = os.environ.get("EZNTFS_GITHUB_STARS_AT", "")
 if stars_snapshot and not re.fullmatch(r"[0-9]+", stars_snapshot):
     raise SystemExit("Expected a nonnegative GitHub star count.")
 files = {
@@ -165,11 +166,22 @@ def render(lang, copy):
         width, height = screenshot_size(image_path)
         screenshot_bytes += len(files[image_path])
         image_url = f"{prefix}/{image_path}"
-        workflow_steps.append(
-            f'<article class="workflow-step" id="{step}"><div><h3><span class="card-icon">{icon(icon_name)}</span>'
-            f'{escape(title)}</h3><p>{escape(body)}</p></div>'
+        image = (
             f'<img class="step-shot" src="{image_url}" width="{width}" height="{height}"'
-            f' alt="{escape(alt)}" loading="lazy" decoding="async"></article>'
+            f' alt="{escape(alt)}" loading="lazy" decoding="async">'
+        )
+        step_icon = f'<span class="card-icon">{icon(icon_name)}</span>'
+        if step == "copy":
+            copy_feature = (
+                '<article class="workflow-step copy-feature" id="copy" aria-labelledby="copy-title">'
+                f'<div><h2 id="copy-title">{step_icon}{escape(title)}</h2><p>{escape(body)}</p></div>'
+                f'{image}</article>'
+            )
+            copy_markdown = [f'## {title}', "", body, "", f'![{alt}]({image_url})', ""]
+            continue
+        workflow_steps.append(
+            f'<article class="workflow-step" id="{step}"><div><h3>{step_icon}{escape(title)}</h3>'
+            f'<p>{escape(body)}</p></div>{image}</article>'
         )
         workflow_markdown.extend([f'### {title}', "", body, "", f'![{alt}]({image_url})', ""])
     if screenshot_bytes > 140 * 1024:
@@ -178,14 +190,18 @@ def render(lang, copy):
         f"<details><summary>{escape(question)}</summary><p>{escape(answer)}</p></details>"
         for question, answer in copy["questions"]
     ]
-    steps = [step.format(fuse=data["macFUSE"]) for step in copy["installSteps"]]
+    steps = list(zip(copy["installStepTitles"],
+                     (step.format(fuse=data["macFUSE"]) for step in copy["installSteps"]), strict=True))
     heading_first, heading_second = copy["heading"]
     compatibility = (f"{copy['stableChip']} · macOS {data['minimumMacOS']}+ / "
                      f"Intel Mac · macOS {data['minimumIntelMacOS']}+")
     release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
     stable_app_languages = copy["stableAppLanguages"].format(version=version)
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
-    stars_attrs = f' title="{text["starCountSnapshot"]}"' if stars_snapshot else " hidden"
+    stars_attrs = (
+        f' title="{text["starCountSnapshot"]}" data-snapshot-at="{escape(stars_observed_at)}"'
+        if stars_snapshot else " hidden"
+    )
     stars_text = f"{int(stars_snapshot):,}" if stars_snapshot else ""
     document = template.substitute(
         **{
@@ -212,13 +228,15 @@ def render(lang, copy):
             "compatibility": escape(compatibility),
             "intel_download_url": intel_download, "intel_guide_url": intel_guide,
             "intel_requirements": text["requirements"].format(macos=data["minimumIntelMacOS"]),
-            "workflow_title": text["workflowTitle"],
+            "copy_feature": copy_feature, "workflow_title": text["workflowTitle"],
             "workflow_steps": "\n        ".join(workflow_steps), "questions": "\n      ".join(question_html),
             "install_title": text["installTitle"], "sign_title": text["signTitle"],
             "macfuse_link": text["macfuseLink"],
             "macfuse_manual_title": text["macfuseManualTitle"],
             "macfuse_manual": text["macfuseManual"].format(fuse=data["macFUSE"]), "macfuse_url": macfuse,
-            "install_steps": "\n            ".join(f"<li>{escape(step)}</li>" for step in steps),
+            "install_steps": "\n            ".join(
+                f"<li><strong>{escape(title)}</strong><p>{escape(step)}</p></li>" for title, step in steps
+            ),
         }
     )
     markdown = [
@@ -232,10 +250,10 @@ def render(lang, copy):
         "", f'## {copy["release"]} · v{version}', "", f'**{copy["releaseSummary"]}**', "",
         compatibility, "", release_install, "", copy["releaseValidation"], "",
         f'[GitHub · v{version}]({release})',
-        "", f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
+        "", *copy_markdown, f'## {copy["workflowTitle"]}', "", copy["guideNote"], "",
         *workflow_markdown,
         f'## {copy["installTitle"]}', "", compatibility,
-        "", *[f"{i}. {step}" for i, step in enumerate(steps, 1)], "",
+        "", *[f"{i}. **{title}**  \n   {step}" for i, (title, step) in enumerate(steps, 1)], "",
         f'![{copy["setupImageAlt"]}]({prefix}/{setup_screenshot})', "",
         f'### {copy["macfuseManualTitle"]}', "", copy["macfuseManual"].format(fuse=data["macFUSE"]),
         f'[{copy["macfuseLink"]}]({macfuse})', "",

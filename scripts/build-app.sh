@@ -47,6 +47,10 @@ if [[ "$deployment_target" == 12.7 ]]; then
 fi
 /usr/bin/install -m 644 Resources/Tabler/LICENSE "$resources/Tabler-Icons-LICENSE.txt"
 /usr/bin/install -m 644 LICENSE "$resources/ezNTFS-LICENSE.txt"
+if [[ -n "${EZNTFS_DRIVER_NOTICES:-}" ]]; then
+  /usr/bin/install -m 644 "$EZNTFS_DRIVER_NOTICES/COPYING" "$resources/NTFS-3G-COPYING.txt"
+  /usr/bin/install -m 644 "$EZNTFS_DRIVER_NOTICES/COPYING.LIB" "$resources/NTFS-3G-COPYING.LIB.txt"
+fi
 for localization in Sources/EzNTFSApp/Resources/*.lproj; do
   /usr/bin/ditto "$localization" "$resources/${localization:t}"
 done

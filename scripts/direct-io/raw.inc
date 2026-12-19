@@ -7,6 +7,7 @@
 #include <IOKit/IOKitLib.h>
 #include <IOKit/storage/IOStorageProtocolCharacteristics.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <os/log.h>
 #include "media_watch.inc"
 
@@ -127,14 +128,28 @@ static uint64_t from_le64(const unsigned char *p) {
     return n;
 }
 
-static ssize_t endpoint_read(void *ctx,void *buf,size_t n,int64_t off) {
-    raw_dev *r = ctx;
+static ssize_t read_endpoint(raw_dev *r, void *buf, size_t n, int64_t off,
+                             int *retry_exact) {
     if (raw_pending(r)) return -1;
     ssize_t rc = pread(r->fd, buf, n, off);
+    if (retry_exact && rc < 0 && errno == EIO && !identity(r) && !raw_pending(r)) {
+        *retry_exact = 1;
+        errno = EIO;
+        return -1;
+    }
     if (rc != (ssize_t)n) raw_endpoint_error(r, rc < 0 ? errno : EIO);
     int error = ez_session_get(&r->session);
     if (error) { errno = error; return -1; }
     return rc;
+}
+
+static ssize_t endpoint_read(void *ctx, void *buf, size_t n, int64_t off) {
+    return read_endpoint(ctx, buf, n, off, NULL);
+}
+
+static ssize_t endpoint_prefetch(void *ctx, void *buf, size_t n, int64_t off,
+                                 int *retry_exact) {
+    return read_endpoint(ctx, buf, n, off, retry_exact);
 }
 
 static ssize_t endpoint_write(void *ctx,const void *buf,size_t n,int64_t off) {
@@ -217,7 +232,12 @@ static int ezntfs_raw_open(struct ntfs_device *dev,int flags) {
         from_le64(boot+72)!=serial || !from_le64(boot+40) ||
         from_le64(boot+40)>count) goto invalid;
     if (flush_device(r)) goto fail;
-    sector_ops ops={endpoint_read,endpoint_write,flush_device};
+    sector_ops ops = {
+        .read = endpoint_read,
+        .write = endpoint_write,
+        .sync = flush_device,
+        .prefetch = endpoint_prefetch,
+    };
     r->cache=sector_open(unit,r->unit,r->size,ops,r);
     if (!r->cache) goto fail;
     err = ez_session_commit(&r->session);
@@ -225,7 +245,8 @@ static int ezntfs_raw_open(struct ntfs_device *dev,int flags) {
     dev->d_private=r;
     NDevSetBlock(dev);
     NDevSetOpen(dev);
-    os_log(OS_LOG_DEFAULT, "ezNTFS direct I/O active on %{public}s, 64 KiB write-through cache", raw);
+    os_log(OS_LOG_DEFAULT, "ezNTFS direct I/O active on %{public}s, %{public}u KiB write-through cache",
+           raw, EZNTFS_SECTOR_CACHE_BYTES / 1024u);
     return 0;
 invalid:
     errno=EINVAL;
@@ -320,6 +341,18 @@ static s64 ezntfs_raw_pread(struct ntfs_device *dev,void *buf,s64 count,s64 off)
     raw_dev *r=RAW(dev);
     if (raw_pending(r)) return raw_fail(r, errno);
     ssize_t n = sector_read(r->cache, buf, count, off);
+    if (n < 0) return raw_fail(r, errno);
+    if (raw_commit(r)) return -1;
+    return n;
+}
+
+s64 ezntfs_mft_pread(struct ntfs_device *dev, s64 off, s64 count, void *buf,
+                     s64 before, s64 remaining) {
+    if (dev->d_ops != &ezntfs_raw_ops || count <= 0 || count > SSIZE_MAX || off < 0 || !buf)
+        return ntfs_pread(dev, off, count, buf);
+    raw_dev *r = RAW(dev);
+    if (raw_pending(r)) return raw_fail(r, errno);
+    ssize_t n = sector_read_mft(r->cache, buf, count, off, before, remaining);
     if (n < 0) return raw_fail(r, errno);
     if (raw_commit(r)) return -1;
     return n;

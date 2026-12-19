@@ -10,7 +10,7 @@
 +#endif
 --- a/include/ntfs-3g/device_io.h
 +++ b/include/ntfs-3g/device_io.h
-@@ -78,9 +78,15 @@
+@@ -78,9 +78,17 @@
  
  
  /* Forward declaration. */
@@ -22,6 +22,8 @@
 +extern struct ntfs_device_operations *ezntfs_mount_device_ops(void);
 +extern int ezntfs_io_begin(struct ntfs_device *dev);
 +extern int ezntfs_io_result(struct ntfs_device *dev, int result);
++extern s64 ezntfs_mft_pread(struct ntfs_device *dev, s64 off, s64 count,
++			    void *buf, s64 before, s64 remaining);
 +#endif
  
  #endif /* NO_NTFS_DEVICE_DEFAULT_IO_OPS */
@@ -161,3 +163,32 @@
  }
  
  #if defined(FUSE_INTERNAL) || (FUSE_VERSION >= 28)
+--- a/libntfs-3g/attrib.c
++++ b/libntfs-3g/attrib.c
+@@ -49,6 +49,9 @@
+ #include "attrib.h"
+ #include "attrlist.h"
+ #include "device.h"
++#if defined(__APPLE__)
++#include "device_io.h"
++#endif
+ #include "mft.h"
+ #include "debug.h"
+ #include "mst.h"
+@@ -1169,6 +1172,16 @@
+ 		ntfs_log_trace("Reading %lld bytes from vcn %lld, lcn %lld, ofs"
+ 				" %lld.\n", (long long)to_read, (long long)rl->vcn,
+ 			       (long long )rl->lcn, (long long)ofs);
++#if defined(__APPLE__)
++		if (na == vol->mft_na) {
++			/* Cache raw records only inside this initialized physical run. */
++			s64 remaining = min((rl->length << vol->cluster_size_bits) - ofs,
++					min(max_init, max_read) - pos - total);
++			br = ezntfs_mft_pread(vol->dev,
++					(rl->lcn << vol->cluster_size_bits) + ofs,
++					to_read, b, ofs, remaining);
++		} else
++#endif
+ 		br = ntfs_pread(vol->dev, (rl->lcn << vol->cluster_size_bits) +
+ 				ofs, to_read, b);
+ 		/* If everything ok, update progress counters and continue. */

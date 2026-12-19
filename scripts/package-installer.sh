@@ -130,6 +130,7 @@ print -r -- 'install_service=no' >> "$settings"
   --identifier local.ezntfs.driver --version "$version" --install-location / "$stage/components/Driver.pkg"
 build_product Driver.pkg local.ezntfs.driver "$stage/ezNTFS-Driver.pkg"
 EZNTFS_DRIVER_REPAIR_PKG="$stage/ezNTFS-Driver.pkg" \
+  EZNTFS_DRIVER_NOTICES="$payload$support/Driver/$build/source" \
   EZNTFS_TEST_IMAGE="${EZNTFS_TEST_IMAGE:-${EZNTFS_TEST_IMAGE_OUTPUT:-}}" scripts/build-app.sh
 
 mkdir -p "$payload/Applications" "$payload/Library/LaunchDaemons" "$payload$support/Service.app/Contents/MacOS"

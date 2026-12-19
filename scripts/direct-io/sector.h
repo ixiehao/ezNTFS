@@ -5,7 +5,9 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-/* Experiment only. One instance owns the ENTIRE address space exclusively.
+enum { EZNTFS_SECTOR_CACHE_BYTES = 2 * 1024 * 1024 };
+
+/* One instance owns the entire address space exclusively.
  * Callbacks return POSIX results, never call into this object, and use a
  * single endpoint throughout its lifetime. Offsets and lengths are bytes. */
 typedef struct sector sector;
@@ -14,6 +16,9 @@ typedef struct {
     ssize_t (*read)(void *, void *, size_t, int64_t);
     ssize_t (*write)(void *, const void *, size_t, int64_t);
     int (*sync)(void *);
+    /* Set retry_exact only when an expanded read can safely be retried at
+     * the original width. Any other incomplete read is fatal. */
+    ssize_t (*prefetch)(void *, void *, size_t, int64_t, int *retry_exact);
 } sector_ops;
 
 typedef struct {
@@ -29,6 +34,8 @@ typedef struct {
 sector *sector_open(unsigned logical, unsigned observed, int64_t bytes,
                     sector_ops ops, void *ctx);
 ssize_t sector_read(sector *, void *, size_t, int64_t);
+/* Bytes available before and from the request within its initialized run. */
+ssize_t sector_read_mft(sector *, void *, size_t, int64_t, int64_t, int64_t);
 ssize_t sector_write(sector *, const void *, size_t, int64_t);
 int sector_sync(sector *);
 int sector_abort(sector *, int error); /* detached / externally invalidated */
