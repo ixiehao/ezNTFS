@@ -3,8 +3,8 @@ import Foundation
 
 /// The service records an armed session before it launches a writer. Without
 /// verified completion, a record survives process restarts and connection changes.
-struct RecoveryGate {
-    struct Record: Codable, Equatable {
+public struct RecoveryGate: Sendable {
+    public struct Record: Codable, Equatable, Sendable {
         let version: UUID
         let boot: UUID
         let deviceConnection: UInt64
@@ -50,7 +50,7 @@ struct RecoveryGate {
         }
     }
 
-    struct Review: Equatable {
+    public struct Review: Equatable, Sendable {
         fileprivate let records: [Record]
         fileprivate let boot: UUID
         fileprivate let connection: UInt64

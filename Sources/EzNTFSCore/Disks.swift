@@ -86,6 +86,11 @@ public enum Disks {
     public static let ejectWriteFailureMessage = "写入或同步失败，无法确认数据已保存。"
     public static let ejectUnconfirmedMessage = "无法确认驱动正常结束或数据已保存。"
     public static let pendingRecoveryMessage = "上次写入结果未确认，需先进行只读核验。"
+    public static let recoveryWriterBusyMessage = "仍有写入驱动占用该卷，请停止操作后重试核验。"
+    public static let recoveryVerifyFailedMessage = "只读核验未通过，保护记录与只读访问已保留。"
+    public static let recoveryRemountFailedMessage = "核验通过，但按原路径恢复读写失败，可安全重试。"
+    public static let recoveryConfirmFailedMessage = "系统挂载表与驱动会话尚未同时确认读写，请稍后刷新。"
+    public static let recoveryCancelledMessage = "已取消核验，保护记录与只读访问已保留。"
     static let diskutil = "/usr/sbin/diskutil"
     private static let partitionPattern = #"\Adisk[0-9]+(?:s[0-9]+)?\z"#
     private static let wholeDiskPattern = #"\Adisk[0-9]+\z"#

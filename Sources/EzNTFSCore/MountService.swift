@@ -64,6 +64,10 @@ public struct MountRequest: Codable, Sendable {
     func status(request: Data, reply: @escaping @Sendable (String?, Int64) -> Void)
     func eject(request: Data, reply: @escaping @Sendable (String?) -> Void)
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void)
+    /// Optional so an updated app can still talk to an older installed service.
+    @objc optional func verifyAndRecover(request: Data, reply: @escaping @Sendable (String?) -> Void)
+    /// Optional; stops an in-flight verification before it archives or remounts.
+    @objc optional func cancelRecovery(reply: @escaping @Sendable (String?) -> Void)
 }
 
 public enum MountServiceClient {
@@ -133,6 +137,38 @@ public enum MountServiceClient {
             try call(timeout: 120) { proxy, reply in proxy.eject(request: request, reply: reply) }
         } else {
             try callLegacy(request: request, operation: "eject", timeout: 120)
+        }
+    }
+
+    /// Runs the service-side read-only verification and read-write restoration
+    /// for a volume with an armed recovery record. No terminal or technician
+    /// action is required; on any failure the record and read-only mount stay.
+    public static func verifyAndRecover(_ volume: ExternalVolume, transferSize: TransferSize = .large) throws {
+        let request = try JSONEncoder().encode(MountRequest(volume, transferSize: transferSize))
+        if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
+            try call(timeout: 180) { proxy, reply in
+                guard let verify = proxy.verifyAndRecover else {
+                    reply("挂载服务版本过旧，请重新安装本版本后再核验。")
+                    return
+                }
+                verify(request, reply)
+            }
+        } else {
+            try callLegacy(request: request, operation: "verifyAndRecover", timeout: 180)
+        }
+    }
+
+    /// Asks the service to stop an in-flight verification. The caller still
+    /// waits for the original request's reply; the service keeps the protection
+    /// record and read-only mount if it had not archived them yet.
+    public static func cancelVerifyAndRecover() throws {
+        if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
+            try call(timeout: 4) { proxy, reply in
+                guard let cancel = proxy.cancelRecovery else { reply(nil); return }
+                cancel(reply)
+            }
+        } else {
+            try callLegacy(request: Data([0]), operation: "cancelRecovery", timeout: 4)
         }
     }
 

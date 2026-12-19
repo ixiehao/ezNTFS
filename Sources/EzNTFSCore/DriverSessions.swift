@@ -164,6 +164,30 @@ final class DriverSessions: @unchecked Sendable {
         }
     }
 
+    /// Opens a verification review for armed records on a reconnected volume.
+    /// No in-memory session may still be running for that storage connection:
+    /// the gate is only for records whose writer has ended (e.g. after a
+    /// service restart or USB disconnect). Native read-only mount is required.
+    func beginVerification(_ target: ExternalVolume, boot: UUID) throws -> RecoveryGate.Review {
+        try lock.withLock {
+            let id = target.storageConnection
+            guard active[id]?.isEmpty != false, target.hasConfirmedNativeReadOnlyMount else {
+                throw EZError(Disks.pendingRecoveryMessage)
+            }
+            return try recovery.beginReview(target, boot: boot)
+        }
+    }
+
+    /// Re-checks the review is still current, re-confirms identity through the
+    /// supplied closure, then archives the protection records. Identity drift,
+    /// a second disconnect, or a vanished record fails closed.
+    func completeVerification(_ review: RecoveryGate.Review, boot: UUID,
+                              target: ExternalVolume) throws {
+        try lock.withLock {
+            try recovery.completeReview(review, boot: boot, target: target) { try Disks.confirm(target) }
+        }
+    }
+
     func unopened(_ target: ExternalVolume, process: DriverSupervisor) throws {
         try lock.withLock {
             guard process.confirmedUnopened,

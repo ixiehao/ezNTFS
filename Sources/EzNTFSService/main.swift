@@ -52,7 +52,9 @@ enum Service {
                     operationHandler.check(reply: reply.send)
                 case "access":
                     operationHandler.access(reply: reply.send)
-                case "mount", "eject", "status":
+                case "cancelRecovery":
+                    operationHandler.cancelRecovery(reply: reply.send)
+                case "mount", "eject", "status", "verifyAndRecover":
                     var size = 0
                     guard let bytes = xpc_dictionary_get_data(message, "request", &size), (1...4096).contains(size) else {
                         reply.send("挂载请求数据无效。")
@@ -63,6 +65,8 @@ enum Service {
                         operationHandler.eject(request: request, reply: reply.send)
                     } else if operation == "status" {
                         operationHandler.status(request: request, reply: reply.sendStatus)
+                    } else if operation == "verifyAndRecover" {
+                        operationHandler.verifyAndRecover(request: request, reply: reply.send)
                     } else {
                         operationHandler.mount(request: request, reply: reply.send)
                     }
@@ -149,6 +153,22 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
         perform({ error, bytes in reply(error, bytes ?? 0) }) { uid, _ in
             let target = try Self.target(request)
             return try SystemDriver.withMountLock { try Disks.privilegedStatus(target, uid: uid) }
+        }
+    }
+
+    @objc func cancelRecovery(reply: @escaping @Sendable (String?) -> Void) {
+        // Deliberately off the serial operation queue: verification holds that
+        // queue, and the cancel must be observed while verification is running.
+        RecoveryCoordinator.requestCancellation()
+        reply(nil)
+    }
+
+    func verifyAndRecover(request: Data, reply: @escaping @Sendable (String?) -> Void) {
+        perform(reply) { uid, gid in
+            let target = try Self.target(request)
+            try SystemDriver.withMountLock {
+                try RecoveryCoordinator.privilegedVerifyAndRestore(request: target, uid: uid, gid: gid)
+            }
         }
     }
 
