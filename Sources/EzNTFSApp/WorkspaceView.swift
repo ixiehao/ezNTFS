@@ -41,6 +41,7 @@ struct WorkspaceView: View {
                         }
                     }
                     if model.activity == .copying { copyProgress }
+                    if model.activity == .verifying { recoveryProgress }
                     if let receipt = model.visibleReceipt { receiptRow(receipt) }
                     if !showsError, model.driverWarnings.isEmpty, let message = model.message.map(language.resolve),
                        model.activity != .copying || (model.progress != nil && model.cancellationRequested) {
@@ -155,10 +156,20 @@ struct WorkspaceView: View {
             }
 
             if model.needsRecoveryVerification(disk), model.driverWarnings.first?.scope != .volume(disk.connection) {
-                Text(language.text("disk.recoveryHelp"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(language.text("disk.recoveryHelp"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(language.text("disk.recoverySourceHint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    action(language.text("disk.verifyCopy"), icon: .checked,
+                           identifier: "verify-copy-\(disk.partition)") {
+                        model.verifyCopy()
+                    }.disabled(busy)
+                }
             }
 
             Divider()
@@ -185,11 +196,19 @@ struct WorkspaceView: View {
 
     @ViewBuilder
     private func diskActions(_ disk: ExternalVolume, busy: Bool, horizontal: Bool) -> some View {
+        let pendingRecovery = model.needsRecoveryVerification(disk)
         if !disk.isWritable {
-            action(language.text("disk.mount"), icon: .mount, prominent: true,
-                   identifier: "mount-\(disk.partition)", minLabelWidth: 98) {
-                model.startMount(diskID: disk.id)
-            }.disabled(busy || model.isPaused(disk) || !disk.canMountReadWrite)
+            if pendingRecovery {
+                action(language.text("disk.verifyRecover"), icon: .refresh, prominent: true,
+                       identifier: "verify-recover-\(disk.partition)", minLabelWidth: 98) {
+                    model.verifyAndRecover(diskID: disk.id)
+                }.disabled(busy || !model.canVerifyAndRecover(disk))
+            } else {
+                action(language.text("disk.mount"), icon: .mount, prominent: true,
+                       identifier: "mount-\(disk.partition)", minLabelWidth: 98) {
+                    model.startMount(diskID: disk.id)
+                }.disabled(busy || model.isPaused(disk) || !disk.canMountReadWrite)
+            }
         }
         action(language.text("disk.finder"), icon: .folder, prominent: disk.isWritable,
                identifier: "finder-\(disk.partition)", minLabelWidth: disk.isWritable ? 98 : nil) {
@@ -516,6 +535,26 @@ struct WorkspaceView: View {
             }
         }
         .accessibilityIdentifier("copy-progress")
+    }
+
+    private var recoveryProgress: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(language.text("recovery.title"))
+                    .font(.system(size: 19, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            if let stage = model.verificationStage {
+                Text(language.text(stage)).font(.callout).foregroundStyle(.secondary)
+            }
+            ProgressView()
+                .progressViewStyle(ConsoleProgressStyle())
+                .accessibilityLabel(language.text("recovery.progress"))
+            action(language.text("recovery.cancel"), identifier: "recovery-cancel", minLabelWidth: 98) {
+                model.cancelRecovery()
+            }.disabled(model.verificationStage == "recovery.stageCancelling")
+        }
+        .accessibilityIdentifier("recovery-progress")
     }
 
     private func receiptRow(_ receipt: CopyReceipt) -> some View {

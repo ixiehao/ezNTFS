@@ -21,7 +21,7 @@ final class AppModel: ObservableObject {
     private let logger = Logger(subsystem: "local.ezntfs.app", category: "mount")
     private static let checkingMountMessage: InterfaceMessage = "health.checkingMount"
     private static let mountNotReadyMessage: InterfaceMessage = "health.mountNotReady"
-    enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage }
+    enum Activity: Equatable { case mounting, ejecting, choosingCopy, copying, testingImage, verifying, checkingCopy }
     enum Preview: String {
         case ready, readOnly, copying, disconnected, dependencies, multiple, permissionDenied, mountRecovery, writeFailure
         case pendingRecovery, mountPointConflict, ejected
@@ -54,6 +54,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var needsExtensionApproval = false
     @Published private(set) var mountRecovery: Mounting.RecoveryStatus?
     @Published private(set) var failedMountID: UInt64?
+    @Published private(set) var verificationStage: String?
     @Published private(set) var autoMount = true
     @Published private(set) var loginStatus = LoginStatus.notRegistered
 
@@ -115,6 +116,7 @@ final class AppModel: ObservableObject {
     private var sessionAttempts: Set<UInt64> = []
     private var receiptVolume: UInt64?
     private var copyWorker: Task<CopyReceipt, Error>?
+    private var recoveryCancelRequested = false
     private let defaults = UserDefaults.standard
     private let preview: Bool
     #if EZNTFS_MONTEREY_PREVIEW
@@ -943,6 +945,153 @@ final class AppModel: ObservableObject {
 
     func needsRecoveryVerification(_ volume: ExternalVolume) -> Bool {
         pausedTargets[.volume(volume.connection)]?.needsVerification == true
+    }
+
+    /// Whether the disk card may offer "Verify & restore read-write". The
+    /// volume must be in the pending-recovery state, natively read-only, and
+    /// no other operation may be in flight. Finder access stays available via
+    /// the separate "Open in Finder" button.
+    func canVerifyAndRecover(_ volume: ExternalVolume) -> Bool {
+        guard !preview, activity == nil, needsRecoveryVerification(volume),
+              volume.mount?.readOnly == true else { return false }
+        return true
+    }
+
+    /// Verifies the interrupted write session on the device and, if every
+    /// independent NTFS check passes, restores read-write at the original
+    /// path. The service keeps the protection record and read-only mount on
+    /// any failure. A possible in-flight write is surfaced before the call so
+    /// the user can preserve source files and verify affected copies.
+    func verifyAndRecover(diskID: UInt64) {
+        guard activity == nil, let disk = disks.first(where: { $0.id == diskID }),
+              canVerifyAndRecover(disk) else { return }
+        select(diskID)
+        activityVolume = diskID
+        activity = .verifying
+        recoveryCancelRequested = false
+        verificationStage = "recovery.stageConnecting"
+        let name = diskLabel(disk)
+        let size = transferSize
+        Task {
+            defer {
+                if activity == .verifying { activity = nil }
+                if activityVolume == diskID { activityVolume = nil }
+                verificationStage = nil
+                recoveryCancelRequested = false
+            }
+            do {
+                verificationStage = "recovery.stageVerifying"
+                try await Task.detached(priority: .utility) {
+                    try MountServiceClient.verifyAndRecover(disk, transferSize: size)
+                }.value
+                guard !sleeping else { return }
+                verificationStage = "recovery.stageConfirming"
+                // Only clear the warning after the system mount table and the
+                // current driver session both confirm read-write.
+                let current = try await Task.detached(priority: .utility) {
+                    try Disks.confirm(disk)
+                }.value
+                if recoveryCancelRequested && !current.isWritable {
+                    // The service honoured the cancel; the record and read-only
+                    // mount are kept. Refresh to reconcile the real state.
+                    setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
+                    await refresh()
+                    return
+                }
+                guard current.isWritable else {
+                    setMessage(InterfaceMessage("error.recoveryConfirm", arguments: [name]), error: true,
+                               diagnostic: Disks.recoveryConfirmFailedMessage)
+                    return
+                }
+                pausedTargets.removeValue(forKey: .volume(disk.connection))
+                driverWarnings.removeAll { $0.scope == .volume(disk.connection) }
+                setMessage(InterfaceMessage("notice.recoveryRestored", arguments: [name]))
+                await refresh()
+            } catch {
+                guard !sleeping else { return }
+                if recoveryCancelRequested {
+                    setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
+                    await refresh()
+                    return
+                }
+                let detail = error.localizedDescription
+                if detail.hasPrefix(Disks.recoveryCancelledMessage) {
+                    setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
+                    await refresh()
+                    return
+                }
+                let key = recoveryErrorKey(detail)
+                setMessage(InterfaceMessage(key, arguments: [name]), error: true, diagnostic: detail)
+            }
+        }
+    }
+
+    /// Asks the service to stop an in-flight verification. Cancelling before
+    /// the protection record is archived keeps the record and read-only mount.
+    func cancelRecovery() {
+        guard activity == .verifying, !recoveryCancelRequested else { return }
+        recoveryCancelRequested = true
+        verificationStage = "recovery.stageCancelling"
+        Task.detached(priority: .utility) {
+            try? MountServiceClient.cancelVerifyAndRecover()
+        }
+    }
+
+    /// Lets the user compare a source file with its affected copy on the
+    /// volume by SHA-256. Read-only and available while the volume is pending
+    /// verification, so the content-check path works before restoring writes.
+    func verifyCopy() {
+        guard !preview, activity == nil else { return }
+        activity = .checkingCopy
+        Task {
+            defer { if activity == .checkingCopy { activity = nil } }
+            let sourcePicker = NSOpenPanel()
+            sourcePicker.title = language.text("copyCheck.titleSource")
+            sourcePicker.prompt = language.text("copyCheck.choose")
+            sourcePicker.canChooseFiles = true
+            sourcePicker.canChooseDirectories = false
+            sourcePicker.allowsMultipleSelection = false
+            guard await sourcePicker.begin() == .OK, let source = sourcePicker.url else { return }
+
+            let copyPicker = NSOpenPanel()
+            copyPicker.title = language.text("copyCheck.titleCopy")
+            copyPicker.prompt = language.text("copyCheck.choose")
+            copyPicker.canChooseFiles = true
+            copyPicker.canChooseDirectories = false
+            copyPicker.allowsMultipleSelection = false
+            if let selected, let mount = selected.mount {
+                copyPicker.directoryURL = URL(fileURLWithPath: mount.path, isDirectory: true)
+            }
+            guard await copyPicker.begin() == .OK, let copy = copyPicker.url else { return }
+
+            let name = copy.lastPathComponent
+            setMessage(InterfaceMessage("copyCheck.checking", arguments: [name]))
+            do {
+                let outcome = try await Task.detached(priority: .utility) {
+                    try ContentVerification.compare(source: source, copy: copy)
+                }.value
+                switch outcome {
+                case .match:
+                    setMessage(InterfaceMessage("copyCheck.match", arguments: [name]))
+                case .mismatch(let sourceHash, let copyHash):
+                    setMessage(InterfaceMessage("copyCheck.mismatch", arguments: [name]), error: true,
+                               diagnostic: "source SHA-256: \(sourceHash)\ncopy SHA-256: \(copyHash)")
+                }
+            } catch {
+                setMessage(InterfaceMessage("copyCheck.failed", arguments: [name]), error: true,
+                           diagnostic: error.localizedDescription)
+            }
+        }
+    }
+
+    private func recoveryErrorKey(_ detail: String) -> String {
+        if detail.hasPrefix(Disks.recoveryCancelledMessage) { return "notice.recoveryCancelled" }
+        if detail.hasPrefix(Disks.recoveryWriterBusyMessage) { return "error.recoveryBusy" }
+        if detail.hasPrefix(Disks.recoveryVerifyFailedMessage) || detail.contains("journal:")
+            || detail.contains("dirty:") || detail.contains("bitmap:") { return "error.recoveryVerify" }
+        if detail.hasPrefix(Disks.recoveryRemountFailedMessage) { return "error.recoveryRemount" }
+        if detail.hasPrefix(Disks.recoveryConfirmFailedMessage) { return "error.recoveryConfirm" }
+        return "error.recoveryGeneric"
     }
 
     private func driverIssueKey(_ detail: String) -> String? {
