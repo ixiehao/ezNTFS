@@ -355,6 +355,22 @@ struct MountRecoveryTests {
         #expect(observations.isEmpty)
     }
 
+    @Test func confirmationTimeoutLeavesTheOriginalLaunchInPlace() throws {
+        var current = volume(mount: native, arbitration: true)
+        var launches = 0
+        try expectFailure(Mounting.confirmationPendingMessage) {
+            try Mounting.mountAfterRelease(partition: partition, confirm: { current }, unmount: {
+                current = volume()
+            }, restore: { Issue.record("Unexpected read-only restore") },
+            wait: { _ in Issue.record("Unexpected mount restart") }, start: {
+                launches += 1
+                current = volume(mount: VolumeMount(path: native.path, kind: "macfuse", readOnly: false))
+                throw EZError(Mounting.confirmationPendingMessage)
+            })
+        }
+        #expect(launches == 1)
+    }
+
     private var busy: EZError { EZError("Error opening '/dev/\(partition)': Resource busy\nFailed to mount") }
 
     private func temporaryDirectory() throws -> URL {

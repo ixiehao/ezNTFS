@@ -50,6 +50,8 @@ enum Service {
                 switch operation {
                 case "check":
                     operationHandler.check(reply: reply.send)
+                case "access":
+                    operationHandler.access(reply: reply.send)
                 case "mount", "eject", "status":
                     var size = 0
                     guard let bytes = xpc_dictionary_get_data(message, "request", &size), (1...4096).contains(size) else {
@@ -115,6 +117,16 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
 
     func check(reply: @escaping @Sendable (String?) -> Void) {
         perform(reply) { _, _ in }
+    }
+
+    @objc func access(reply: @escaping @Sendable (String?) -> Void) {
+        perform(reply) { _, _ in
+            switch FullDiskAccessProbe.probe() {
+            case .granted: break
+            case .denied: throw EZError(FullDiskAccessProbe.deniedToken)
+            case .unavailable(let detail): throw EZError(detail)
+            }
+        }
     }
 
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void) {

@@ -34,6 +34,10 @@ struct EjectReplyTests {
                 }
             }
         }
+        let access = MountServiceClient.Reply()
+        proxy.access?(reply: access.finish)
+        let accessReply = try access.waitMessage(timeout: 5)
+        #expect(FullDiskAccessProbe.classify(accessReply) == .denied)
     }
 
     @Test func interruptionAndDriverErrorsCannotBecomeSuccess() throws {
@@ -79,5 +83,6 @@ private final class TestService: NSObject, NSXPCListenerDelegate, EzNTFSMountSer
         reply(request == Data([0]) ? nil : Disks.ejectUnconfirmedMessage)
     }
     func check(reply: @escaping @Sendable (String?) -> Void) { reply("Unexpected check") }
+    @objc func access(reply: @escaping @Sendable (String?) -> Void) { reply(FullDiskAccessProbe.deniedToken) }
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void) { reply("Unexpected mount") }
 }
