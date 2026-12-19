@@ -1,10 +1,10 @@
 {
-  "version": "0.5.8",
+  "version": "0.5.10",
   "setupPackages": {
-    "appleSilicon": "ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip",
-    "intel": "ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip"
+    "appleSilicon": "ezNTFS-0.5.10-Mac-AppleSilicon-Setup.zip",
+    "intel": "ezNTFS-0.5.10-Mac-Intel-Monterey-Setup.zip"
   },
-  "lastModified": "2026-12-14",
+  "lastModified": "2026-12-18",
   "minimumMacOS": "14",
   "minimumIntelMacOS": "12.7",
   "macFUSE": "5.5.0",
@@ -94,9 +94,9 @@
       "install": "Install",
       "download": "Download for Apple silicon",
       "release": "Release notes",
-      "releaseSummary": "The app and installer now support eight languages on Apple silicon and Intel.",
+      "releaseSummary": "If read-write mount confirmation times out, ezNTFS checks again briefly and restores actions once the drive is confirmed writable.",
       "releaseInstall": "Requires macFUSE {fuse}. Safely eject external drives and quit ezNTFS before upgrading. The mount service may need Full Disk Access again. App components are ad-hoc signed. PKG installers are unsigned and unnotarized.",
-      "releaseValidation": "Localization and build checks passed on Apple silicon and Intel CI. The Intel installer was cross-built and checked under Rosetta.",
+      "releaseValidation": "The Apple silicon and Intel packages were checked for architecture, signatures, and all eight translations.",
       "checksum": "SHA-256 checksums",
       "source": "Source code",
       "feedback": "Report an issue",
@@ -145,6 +145,10 @@
         "Setup checks for macFUSE {fuse}. If any components are missing, click Install or Repair Dependencies. Setup downloads, verifies, and opens the official macFUSE installer when needed. The ezNTFS Mount Service is installed with the app.",
         "Follow any macOS prompts for administrator approval, extension approval, or a restart. When ezNTFS is ready, connect your NTFS drive and mount it read-write."
       ],
+      "setupService": {
+        "name": "ezNTFS Mount Service",
+        "bundled": "Included in the ezNTFS installer."
+      },
       "setupImageAlt": "ezNTFS setup shows the missing components and the Install or Repair Dependencies button",
       "macfuseLink": "Open the official macFUSE download",
       "signTitle": "Package and permissions",
@@ -220,9 +224,9 @@
       "install": "安装",
       "download": "下载 Apple 芯片版",
       "release": "发布说明",
-      "releaseSummary": "Apple 芯片版和 Intel 版的应用与安装器现已支持八种语言。",
+      "releaseSummary": "读写挂载确认超时后，ezNTFS 会短暂重试。确认硬盘可读写后，自动恢复操作。",
       "releaseInstall": "需要 macFUSE {fuse}。升级前请安全弹出外置盘并退出 ezNTFS。挂载服务可能需要重新授予「完全磁盘访问权限」。应用组件采用 ad-hoc 签名，PKG 未签名、未公证。",
-      "releaseValidation": "Apple 芯片和 Intel 的自动化构建与本地化检查均通过。Intel 安装包经交叉构建，并在 Rosetta 下验证。",
+      "releaseValidation": "Apple 芯片版和 Intel 版均已核对架构、签名和八种语言资源。",
       "checksum": "SHA-256 校验文件",
       "source": "源代码",
       "feedback": "反馈问题",
@@ -271,6 +275,10 @@
         "安装引导会检查 macFUSE {fuse}。缺少组件时，点击「安装或修复依赖」继续。需要 macFUSE 时，引导会下载、验证并打开官方安装器。ezNTFS 挂载服务会随应用一并安装。",
         "按 macOS 提示完成管理员授权、扩展许可或重启。安装完成后打开 ezNTFS，插入 NTFS 硬盘并挂载读写。"
       ],
+      "setupService": {
+        "name": "ezNTFS 挂载服务",
+        "bundled": "由 ezNTFS 安装包一并安装。"
+      },
       "setupImageAlt": "ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮",
       "macfuseLink": "打开 macFUSE 官方下载页",
       "signTitle": "安装包与权限",
@@ -346,9 +354,9 @@
       "install": "安裝",
       "download": "下載 Apple 晶片版",
       "release": "版本說明",
-      "releaseSummary": "Apple 晶片版與 Intel 版的應用程式和安裝程式現已支援八種語言。",
+      "releaseSummary": "讀寫掛載確認逾時後，ezNTFS 會短暫重試。確認硬碟可讀寫後，自動恢復操作。",
       "releaseInstall": "需要 macFUSE {fuse}。升級前請安全退出外接硬碟並結束 ezNTFS。掛載服務可能需要重新授予「完整磁碟存取權」。應用程式元件採用 ad-hoc 簽署。PKG 安裝包未簽署，也未通過 Apple 公證。",
-      "releaseValidation": "Apple 晶片和 Intel 的 CI 建置與在地化檢查皆已通過。Intel 安裝包採交叉建置，並已在 Rosetta 下檢查。",
+      "releaseValidation": "Apple 晶片版和 Intel 版均已核對架構、簽章和八種語言資源。",
       "checksum": "SHA-256 校驗碼",
       "source": "原始碼",
       "feedback": "回報問題",
@@ -397,6 +405,10 @@
         "安裝引導會檢查 macFUSE {fuse}。缺少元件時，點選「安裝或修復相依元件」。需要 macFUSE 時，引導會下載、驗證並開啟官方安裝程式。ezNTFS 掛載服務會隨 App 一併安裝。",
         "依照 macOS 提示完成管理員授權、核准延伸功能或重新啟動。安裝完成後，接上 NTFS 硬碟並掛載為讀寫。"
       ],
+      "setupService": {
+        "name": "ezNTFS 掛載服務",
+        "bundled": "由 ezNTFS 安裝套件一併安裝。"
+      },
       "setupImageAlt": "ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕",
       "macfuseLink": "開啟 macFUSE 官方下載頁",
       "signTitle": "安裝包與權限",
@@ -472,9 +484,9 @@
       "install": "Installation",
       "download": "Télécharger pour les Mac avec puce Apple",
       "release": "Notes de version",
-      "releaseSummary": "L’application et son programme d’installation sont désormais disponibles en huit langues sur les Mac avec puce Apple et Intel.",
+      "releaseSummary": "Si le délai de confirmation du montage en lecture et écriture expire, ezNTFS réessaie brièvement et réactive les actions dès que l’écriture est confirmée.",
       "releaseInstall": "Nécessite macFUSE {fuse}. Avant la mise à jour, éjectez vos disques externes et quittez ezNTFS. Le service de montage peut nécessiter une nouvelle autorisation d’accès complet au disque. Les composants de l’application utilisent une signature ad hoc. Les PKG ne sont ni signés ni notariés.",
-      "releaseValidation": "Les contrôles de compilation et de traduction ont réussi en CI sur Apple silicon et Intel. L’installeur Intel a été compilé de manière croisée et vérifié sous Rosetta.",
+      "releaseValidation": "L’architecture, les signatures et les huit traductions ont été vérifiées dans les paquets pour Mac avec puce Apple et Intel.",
       "checksum": "Sommes SHA-256",
       "source": "Code source",
       "feedback": "Signaler un problème",
@@ -523,6 +535,10 @@
         "L’assistant recherche macFUSE {fuse}. S’il manque des composants, cliquez sur « Installer ou réparer les dépendances ». Si nécessaire, l’assistant télécharge, vérifie et ouvre le programme d’installation officiel de macFUSE. Le service de montage ezNTFS est installé avec l’application.",
         "Suivez les demandes éventuelles de macOS concernant les droits administrateur, l’autorisation de l’extension ou le redémarrage. Une fois ezNTFS prêt, connectez votre disque NTFS et montez-le en lecture et écriture."
       ],
+      "setupService": {
+        "name": "Service de montage ezNTFS",
+        "bundled": "Fourni avec le programme d’installation d’ezNTFS."
+      },
       "setupImageAlt": "L’installation d’ezNTFS affiche les composants manquants et le bouton « Installer ou réparer les dépendances »",
       "macfuseLink": "Ouvrir la page de téléchargement officielle de macFUSE",
       "signTitle": "Paquet et autorisations",
@@ -598,9 +614,9 @@
       "install": "Установка",
       "download": "Скачать для Mac с чипом Apple",
       "release": "Что нового",
-      "releaseSummary": "Приложение и установщик для Mac с чипом Apple и Mac с Intel теперь доступны на восьми языках.",
+      "releaseSummary": "Если время подтверждения монтирования для чтения и записи истекло, ezNTFS повторяет проверку и снова включает действия, как только диск доступен для записи.",
       "releaseInstall": "Требуется macFUSE {fuse}. Перед обновлением извлеките внешние диски и закройте ezNTFS. Службе монтирования может снова понадобиться полный доступ к диску. Компоненты приложения имеют подпись ad hoc. Пакеты PKG не подписаны и не прошли нотариальное заверение Apple.",
-      "releaseValidation": "Проверки сборки и локализации в CI прошли для Apple silicon и Intel. Установщик Intel собран кросс-компиляцией и проверен в Rosetta.",
+      "releaseValidation": "В пакетах для Apple silicon и Intel проверены архитектура, подписи и все восемь переводов.",
       "checksum": "Контрольные суммы SHA-256",
       "source": "Исходный код",
       "feedback": "Сообщить о проблеме",
@@ -649,6 +665,10 @@
         "Установщик проверит наличие macFUSE {fuse}. Если компонентов не хватает, нажмите «Установить или восстановить компоненты». При необходимости ezNTFS скачает, проверит и откроет официальный установщик macFUSE. Служба монтирования ezNTFS устанавливается вместе с приложением.",
         "Выполните запросы macOS на подтверждение прав администратора, разрешение расширения или перезапуск. Затем подключите диск NTFS и смонтируйте его для чтения и записи."
       ],
+      "setupService": {
+        "name": "Служба монтирования ezNTFS",
+        "bundled": "Входит в пакет установки ezNTFS."
+      },
       "setupImageAlt": "Установка ezNTFS показывает отсутствующие компоненты и кнопку «Установить или восстановить компоненты»",
       "macfuseLink": "Открыть официальную страницу загрузки macFUSE",
       "signTitle": "Установщик и разрешения",
@@ -724,9 +744,9 @@
       "install": "Instalación",
       "download": "Descargar para Mac con chip de Apple",
       "release": "Notas de la versión",
-      "releaseSummary": "La aplicación y el instalador ya están disponibles en ocho idiomas para Mac con chip de Apple e Intel.",
+      "releaseSummary": "Si se agota el tiempo para confirmar el montaje en lectura y escritura, ezNTFS vuelve a comprobarlo y reactiva las acciones cuando confirma que se puede escribir.",
       "releaseInstall": "Requiere macFUSE {fuse}. Antes de actualizar, expulsa los discos externos y cierra ezNTFS. Es posible que tengas que volver a conceder acceso total al disco al servicio de montaje. Los componentes de la aplicación usan firma ad hoc. Los PKG no están firmados ni notarizados.",
-      "releaseValidation": "Las comprobaciones de compilación y localización en CI pasaron en Apple silicon e Intel. El instalador Intel se compiló de forma cruzada y se comprobó en Rosetta.",
+      "releaseValidation": "Se comprobaron la arquitectura, las firmas y las ocho traducciones de los paquetes para Mac con chip de Apple y con Intel.",
       "checksum": "Sumas SHA-256",
       "source": "Código fuente",
       "feedback": "Informar de un problema",
@@ -775,6 +795,10 @@
         "El asistente comprueba si tienes macFUSE {fuse}. Si falta algún componente, pulsa «Instalar o reparar dependencias». Cuando hace falta, descarga, verifica y abre el instalador oficial de macFUSE. El servicio de montaje de ezNTFS se instala junto con la aplicación.",
         "Sigue los avisos de macOS sobre permisos de administrador, autorización de extensiones o reinicio. Cuando ezNTFS esté listo, conecta tu disco NTFS y móntalo en lectura y escritura."
       ],
+      "setupService": {
+        "name": "Servicio de montaje de ezNTFS",
+        "bundled": "Incluido en el instalador de ezNTFS."
+      },
       "setupImageAlt": "El instalador de ezNTFS muestra los componentes que faltan y el botón «Instalar o reparar dependencias»",
       "macfuseLink": "Abrir la descarga oficial de macFUSE",
       "signTitle": "Paquete y permisos",
@@ -850,9 +874,9 @@
       "install": "導入",
       "download": "Apple シリコン版をダウンロード",
       "release": "リリース情報",
-      "releaseSummary": "Apple シリコン版と Intel 版のアプリおよびインストーラが 8 言語に対応しました。",
+      "releaseSummary": "読み書きマウントの確認がタイムアウトした場合は短時間だけ再確認し、読み書き可能と確認できたら操作を自動で再開します。",
       "releaseInstall": "macFUSE {fuse} が必要です。更新前に外付けドライブを安全に取り出し、ezNTFS を終了してください。マウントサービスに「フルディスクアクセス」の再許可が必要な場合があります。アプリのコンポーネントはアドホック署名済みです。PKG は未署名・未公証です。",
-      "releaseValidation": "Apple シリコンと Intel の CI でビルドと言語リソースの検証に合格しました。Intel 版はクロスビルドし、Rosetta 上で検証しました。",
+      "releaseValidation": "Apple シリコン版と Intel 版のアーキテクチャ、署名、8 言語の翻訳を確認しました。",
       "checksum": "SHA-256 チェックサム",
       "source": "ソースコード",
       "feedback": "問題を報告",
@@ -901,6 +925,10 @@
         "インストーラが macFUSE {fuse} を確認します。不足しているものがあれば「依存コンポーネントをインストールまたは修復」を選びます。必要に応じて公式の macFUSE インストーラをダウンロード、検証し、開きます。ezNTFS マウントサービスはアプリと一緒にインストールされます。",
         "管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従います。完了後、ezNTFS を開いて NTFS ドライブを読み書きでマウントします。"
       ],
+      "setupService": {
+        "name": "ezNTFS マウントサービス",
+        "bundled": "ezNTFS のインストーラに同梱されています。"
+      },
       "setupImageAlt": "ezNTFS のインストール画面に未導入のコンポーネントと「依存コンポーネントをインストールまたは修復」ボタンが表示されている",
       "macfuseLink": "macFUSE の公式ダウンロードページを開く",
       "signTitle": "インストーラとアクセス権",
@@ -976,9 +1004,9 @@
       "install": "설치",
       "download": "Apple Silicon용 다운로드",
       "release": "릴리스 노트",
-      "releaseSummary": "Apple Silicon 및 Intel 버전의 앱과 설치 프로그램이 이제 8개 언어를 지원합니다.",
+      "releaseSummary": "읽기/쓰기 마운트 확인 시간이 초과되면 ezNTFS가 잠시 다시 확인하고, 쓰기 가능 상태가 확인되면 작업 버튼을 다시 활성화합니다.",
       "releaseInstall": "macFUSE {fuse}가 필요합니다. 업데이트하기 전에 외장 디스크를 안전하게 추출하고 ezNTFS를 종료하세요. 마운트 서비스에 전체 디스크 접근 권한을 다시 부여해야 할 수 있습니다. 앱 구성 요소에는 애드혹 서명이 적용되며, PKG는 서명 또는 공증되지 않았습니다.",
-      "releaseValidation": "Apple Silicon과 Intel의 CI 빌드 및 현지화 검사를 통과했습니다. Intel 설치 프로그램은 교차 빌드했으며 Rosetta에서 확인했습니다.",
+      "releaseValidation": "Apple Silicon 및 Intel 설치 패키지의 아키텍처, 서명, 8개 언어 번역을 확인했습니다.",
       "checksum": "SHA-256 체크섬",
       "source": "소스 코드",
       "feedback": "문제 신고",
@@ -1027,6 +1055,10 @@
         "설치 도우미가 macFUSE {fuse}를 확인합니다. 누락된 구성 요소가 있으면 «종속 구성 요소 설치 또는 복구»를 선택하세요. 필요하면 공식 macFUSE 설치 프로그램을 다운로드하고 검증한 뒤 엽니다. ezNTFS 마운트 서비스는 앱과 함께 설치됩니다.",
         "macOS에서 관리자 승인, 확장 프로그램 허용 또는 재시동을 요청하면 안내를 따릅니다. 준비가 끝나면 NTFS 디스크를 연결하고 읽기 및 쓰기로 마운트합니다."
       ],
+      "setupService": {
+        "name": "ezNTFS 마운트 서비스",
+        "bundled": "ezNTFS 설치 프로그램에 포함되어 있습니다."
+      },
       "setupImageAlt": "누락된 구성 요소와 «종속 구성 요소 설치 또는 복구» 버튼이 표시된 ezNTFS 설치 화면",
       "macfuseLink": "공식 macFUSE 다운로드 열기",
       "signTitle": "설치 패키지와 권한",

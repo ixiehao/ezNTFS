@@ -5,13 +5,6 @@
 "about.website" = "Website";
 "about.source" = "Source Code";
 "about.feedback" = "Report an Issue";
-"about.version" = "Version %@";
-"about.versionBuild" = "Version %@ (Build %@)";
-"about.copyVersion" = "Copy Version";
-"about.versionCopied" = "Copied";
-"about.macFUSE" = "Installed separately using the official macFUSE installer.";
-"about.componentDetails" = "Third-Party Details";
-"about.close" = "Close";
 "button.choose" = "Choose";
 "button.done" = "Done";
 "button.ok" = "OK";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "Read-write mount confirmation timed out. Keep the drive connected and check again.";
 "error.retryMountConfirmation" = "Check Mount Again";
 "notice.mountConfirmationRetrying" = "Read-write mount confirmation timed out for “%@”. Checking again…";
+"about.version" = "Version %@";
+"about.versionBuild" = "Version %@ (Build %@)";
+"about.copyVersion" = "Copy Version";
+"about.versionCopied" = "Copied";
+"about.macFUSE" = "Installed separately using the official macFUSE installer.";
+"about.componentDetails" = "Third-Party Details";
+"about.close" = "Close";
 "health.extension" = "macFUSE Extension";
 "health.fullDiskAccess" = "Full Disk Access";
 "health.loaded" = "Loaded";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "Could not confirm Full Disk Access for the mount service. Click Check Again. If mounting reports a permission error, turn on Service.app in Full Disk Access. Reinstall ezNTFS if this check keeps failing.";
 "health.fullDiskAccessOpen" = "Open Full Disk Access";
 "health.checkIncompleteTitle" = "Check incomplete";
-
 "disk.verifyRecover" = "Verify & Restore Read-Write";
 "disk.recoverySourceHint" = "A write may have been in progress when the drive disconnected. Keep your source files and verify the affected copies before relying on them.";
 "recovery.title" = "Verifying volume";

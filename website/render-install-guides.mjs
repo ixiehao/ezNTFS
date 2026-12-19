@@ -40,7 +40,7 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage({viewport: {width: 512, height: 600}, deviceScaleFactor: 2});
   const outputs = [];
-  for (const locale of Object.keys(site.languages)) {
+  for (const [locale, {setupService}] of Object.entries(site.languages)) {
     const strings = JSON.parse(execFileSync("/usr/bin/plutil", [
       "-convert", "json", "-o", "-", join(root, "Sources/EzNTFSApp/Resources", locale + ".lproj/Localizable.strings"),
     ]));
@@ -55,7 +55,7 @@ try {
           ${toggle(label("settings.diskAutoMount"), "Demo Archive")}</div>`,
       setup: `<header><img width="36" height="36" src="data:image/svg+xml;base64,${appIcon}">${label("health.title")}</header>
         <div class="rows">${state("macFUSE")}${state("NTFS-3G")}
-          ${state(label("health.service"), label("health.serviceBundled"))}</div>
+          ${state(escape(setupService.name), escape(setupService.bundled))}</div>
         <span class="action">${label("health.install")}</span>`,
     };
     for (const [type, markup] of Object.entries(panels)) {

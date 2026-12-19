@@ -5,13 +5,6 @@
 "about.website" = "Сайт";
 "about.source" = "Исходный код";
 "about.feedback" = "Сообщить о проблеме";
-"about.version" = "Версия %@";
-"about.versionBuild" = "Версия %@ (сборка %@)";
-"about.copyVersion" = "Скопировать версию";
-"about.versionCopied" = "Скопировано";
-"about.macFUSE" = "Устанавливается отдельно с помощью официального установщика macFUSE.";
-"about.componentDetails" = "Сторонние компоненты";
-"about.close" = "Закрыть";
 "button.choose" = "Выбрать";
 "button.done" = "Готово";
 "button.ok" = "ОК";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "Истекло время подтверждения монтирования для чтения и записи. Оставьте диск подключённым и повторите проверку.";
 "error.retryMountConfirmation" = "Проверить монтирование снова";
 "notice.mountConfirmationRetrying" = "Истекло время подтверждения монтирования «%@» для чтения и записи. Повторная проверка…";
+"about.version" = "Версия %@";
+"about.versionBuild" = "Версия %@ (сборка %@)";
+"about.copyVersion" = "Скопировать версию";
+"about.versionCopied" = "Скопировано";
+"about.macFUSE" = "Устанавливается отдельно с помощью официального установщика macFUSE.";
+"about.componentDetails" = "Сторонние компоненты";
+"about.close" = "Закрыть";
 "health.extension" = "Расширение macFUSE";
 "health.fullDiskAccess" = "Полный доступ к диску";
 "health.loaded" = "Загружено";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "Не удалось подтвердить полный доступ к диску для службы монтирования. Нажмите «Проверить снова». Если при монтировании возникает ошибка доступа, включите Service.app в разделе «Полный доступ к диску». Если проверка продолжает завершаться ошибкой, переустановите ezNTFS.";
 "health.fullDiskAccessOpen" = "Открыть «Полный доступ к диску»";
 "health.checkIncompleteTitle" = "Проверка не завершена";
-
 "disk.verifyRecover" = "Проверить и восстановить запись";
 "disk.recoverySourceHint" = "Во время отключения могла выполняться запись. Сохраните исходные файлы и проверьте затронутые копии, прежде чем полагаться на них.";
 "recovery.title" = "Проверка тома";

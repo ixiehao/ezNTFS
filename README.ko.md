@@ -10,20 +10,20 @@ Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리�
 
 대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.
 
-## 안정 버전 0.5.8 다운로드
+## 안정 버전 0.5.10 다운로드
 
 | Mac | 최소 시스템 | 설치 프로그램 |
 | --- | --- | --- |
-| Apple Silicon | macOS 14 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.8/ezNTFS-0.5.8-Mac-Intel-Monterey-Setup.zip) |
+| Apple Silicon | macOS 14 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.10/ezNTFS-0.5.10-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.10/ezNTFS-0.5.10-Mac-Intel-Monterey-Setup.zip) |
 
-[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.8) · [ezNTFS 공식 웹사이트](https://ixiehao.github.io/ezNTFS/ko/)
+[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.10) · [ezNTFS 공식 웹사이트](https://ixiehao.github.io/ezNTFS/ko/)
 
 <img src="website/assets/ezntfs-ko.webp" width="660" alt="데모 NTFS 디스크 3개의 마운트 상태와 자동 마운트, 복사, 추출 기능을 보여 주는 ezNTFS 창">
 
 ## 앱 언어
 
-0.5.8 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
+0.5.10 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
 
 ## 설치
 

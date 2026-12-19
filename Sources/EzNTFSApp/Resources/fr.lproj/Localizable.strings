@@ -5,13 +5,6 @@
 "about.website" = "Site officiel";
 "about.source" = "Code source";
 "about.feedback" = "Signaler un problème";
-"about.version" = "Version %@";
-"about.versionBuild" = "Version %@ (build %@)";
-"about.copyVersion" = "Copier la version";
-"about.versionCopied" = "Copié";
-"about.macFUSE" = "Installé séparément avec le programme d’installation officiel de macFUSE.";
-"about.componentDetails" = "Composants tiers";
-"about.close" = "Fermer";
 "button.choose" = "Choisir";
 "button.done" = "Terminé";
 "button.ok" = "OK";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "Le délai de confirmation du montage en lecture et écriture a expiré. Laissez le disque connecté et vérifiez à nouveau.";
 "error.retryMountConfirmation" = "Vérifier à nouveau le montage";
 "notice.mountConfirmationRetrying" = "Le délai de confirmation du montage en lecture et écriture de « %@ » a expiré. Nouvelle vérification…";
+"about.version" = "Version %@";
+"about.versionBuild" = "Version %@ (build %@)";
+"about.copyVersion" = "Copier la version";
+"about.versionCopied" = "Copié";
+"about.macFUSE" = "Installé séparément avec le programme d’installation officiel de macFUSE.";
+"about.componentDetails" = "Composants tiers";
+"about.close" = "Fermer";
 "health.extension" = "Extension macFUSE";
 "health.fullDiskAccess" = "Accès complet au disque";
 "health.loaded" = "Chargée";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "Impossible de confirmer l’accès complet au disque pour le service de montage. Cliquez sur « Vérifier à nouveau ». Si le montage signale une erreur d’autorisation, activez Service.app dans « Accès complet au disque ». Réinstallez ezNTFS si cette vérification échoue toujours.";
 "health.fullDiskAccessOpen" = "Ouvrir l’accès complet au disque";
 "health.checkIncompleteTitle" = "Vérification incomplète";
-
 "disk.verifyRecover" = "Vérifier et rétablir l’écriture";
 "disk.recoverySourceHint" = "Une écriture était peut-être en cours lors de la déconnexion. Conservez vos fichiers sources et vérifiez les copies concernées avant de les utiliser.";
 "recovery.title" = "Vérification du volume";

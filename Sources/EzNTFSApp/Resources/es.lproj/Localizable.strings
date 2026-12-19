@@ -5,13 +5,6 @@
 "about.website" = "Sitio oficial";
 "about.source" = "Código fuente";
 "about.feedback" = "Informar de un problema";
-"about.version" = "Versión %@";
-"about.versionBuild" = "Versión %@ (compilación %@)";
-"about.copyVersion" = "Copiar versión";
-"about.versionCopied" = "Copiada";
-"about.macFUSE" = "Se instala por separado con el instalador oficial de macFUSE.";
-"about.componentDetails" = "Componentes de terceros";
-"about.close" = "Cerrar";
 "button.choose" = "Elegir";
 "button.done" = "Listo";
 "button.ok" = "Aceptar";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "Se agotó el tiempo para confirmar el montaje en modo lectura y escritura. Mantén la unidad conectada y vuelve a comprobarlo.";
 "error.retryMountConfirmation" = "Comprobar el montaje de nuevo";
 "notice.mountConfirmationRetrying" = "Se agotó el tiempo para confirmar el montaje en modo lectura y escritura de «%@». Comprobando de nuevo…";
+"about.version" = "Versión %@";
+"about.versionBuild" = "Versión %@ (compilación %@)";
+"about.copyVersion" = "Copiar versión";
+"about.versionCopied" = "Copiada";
+"about.macFUSE" = "Se instala por separado con el instalador oficial de macFUSE.";
+"about.componentDetails" = "Componentes de terceros";
+"about.close" = "Cerrar";
 "health.extension" = "Extensión de macFUSE";
 "health.fullDiskAccess" = "Acceso total al disco";
 "health.loaded" = "Cargada";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "No se pudo confirmar el Acceso total al disco del servicio de montaje. Pulsa «Volver a comprobar». Si el montaje muestra un error de permisos, activa Service.app en «Acceso total al disco». Reinstala ezNTFS si esta comprobación sigue fallando.";
 "health.fullDiskAccessOpen" = "Abrir Acceso total al disco";
 "health.checkIncompleteTitle" = "Comprobación incompleta";
-
 "disk.verifyRecover" = "Verificar y restaurar escritura";
 "disk.recoverySourceHint" = "Puede que se estuviera escribiendo al desconectar. Conserva los archivos de origen y verifica las copias afectadas antes de confiar en ellas.";
 "recovery.title" = "Verificando el volumen";

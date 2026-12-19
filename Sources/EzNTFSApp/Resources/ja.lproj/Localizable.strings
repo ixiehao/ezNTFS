@@ -5,13 +5,6 @@
 "about.website" = "公式サイト";
 "about.source" = "ソースコード";
 "about.feedback" = "問題を報告";
-"about.version" = "バージョン %@";
-"about.versionBuild" = "バージョン %@（ビルド %@）";
-"about.copyVersion" = "バージョンをコピー";
-"about.versionCopied" = "コピー済み";
-"about.macFUSE" = "公式の macFUSE インストーラで個別にインストールします。";
-"about.componentDetails" = "サードパーティ製コンポーネント";
-"about.close" = "閉じる";
 "button.choose" = "選択";
 "button.done" = "完了";
 "button.ok" = "OK";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "読み書きマウントの確認がタイムアウトしました。ドライブを接続したまま、もう一度確認してください。";
 "error.retryMountConfirmation" = "マウントを再確認";
 "notice.mountConfirmationRetrying" = "「%@」の読み書きマウントの確認がタイムアウトしました。再確認しています…";
+"about.version" = "バージョン %@";
+"about.versionBuild" = "バージョン %@（ビルド %@）";
+"about.copyVersion" = "バージョンをコピー";
+"about.versionCopied" = "コピー済み";
+"about.macFUSE" = "公式の macFUSE インストーラで個別にインストールします。";
+"about.componentDetails" = "サードパーティ製コンポーネント";
+"about.close" = "閉じる";
 "health.extension" = "macFUSE 機能拡張";
 "health.fullDiskAccess" = "フルディスクアクセス";
 "health.loaded" = "読み込み済み";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "マウントサービスにフルディスクアクセスがあるか確認できませんでした。「再確認」をクリックしてください。マウント時に権限エラーが表示される場合は、Service.app のフルディスクアクセスをオンにしてください。この確認が繰り返し失敗する場合は、ezNTFS を再インストールしてください。";
 "health.fullDiskAccessOpen" = "フルディスクアクセスを開く";
 "health.checkIncompleteTitle" = "確認が完了しませんでした";
-
 "disk.verifyRecover" = "検証して読み書きを復元";
 "disk.recoverySourceHint" = "切断時に書き込み中だった可能性があります。元ファイルを保持し、影響を受けたコピーを確認してから利用してください。";
 "recovery.title" = "ボリュームを検証中";

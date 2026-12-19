@@ -5,13 +5,6 @@
 "about.website" = "공식 웹사이트";
 "about.source" = "소스 코드";
 "about.feedback" = "문제 신고";
-"about.version" = "버전 %@";
-"about.versionBuild" = "버전 %@ (빌드 %@)";
-"about.copyVersion" = "버전 복사";
-"about.versionCopied" = "복사됨";
-"about.macFUSE" = "공식 macFUSE 설치 프로그램으로 별도 설치합니다.";
-"about.componentDetails" = "타사 구성 요소";
-"about.close" = "닫기";
 "button.choose" = "선택";
 "button.done" = "완료";
 "button.ok" = "확인";
@@ -202,6 +195,13 @@
 "error.mountConfirmationPending" = "읽기/쓰기 마운트를 확인하는 데 시간이 초과되었습니다. 드라이브를 연결한 상태로 다시 확인하세요.";
 "error.retryMountConfirmation" = "마운트 다시 확인";
 "notice.mountConfirmationRetrying" = "‘%@’의 읽기/쓰기 마운트를 확인하는 데 시간이 초과되었습니다. 다시 확인하는 중…";
+"about.version" = "버전 %@";
+"about.versionBuild" = "버전 %@ (빌드 %@)";
+"about.copyVersion" = "버전 복사";
+"about.versionCopied" = "복사됨";
+"about.macFUSE" = "공식 macFUSE 설치 프로그램으로 별도 설치합니다.";
+"about.componentDetails" = "타사 구성 요소";
+"about.close" = "닫기";
 "health.extension" = "macFUSE 확장 프로그램";
 "health.fullDiskAccess" = "전체 디스크 접근";
 "health.loaded" = "로드됨";
@@ -222,7 +222,6 @@
 "health.fullDiskAccessUnknownHint" = "마운트 서비스의 전체 디스크 접근 권한을 확인할 수 없습니다. ‘다시 확인’을 누르십시오. 마운트 시 권한 오류가 표시되면 Service.app의 전체 디스크 접근을 켜십시오. 이 확인이 계속 실패하면 ezNTFS를 다시 설치하십시오.";
 "health.fullDiskAccessOpen" = "전체 디스크 접근 열기";
 "health.checkIncompleteTitle" = "확인 미완료";
-
 "disk.verifyRecover" = "검증 및 쓰기 복원";
 "disk.recoverySourceHint" = "연결이 끊길 때 쓰기가 진행 중이었을 수 있습니다. 원본 파일을 보관하고 영향을 받은 사본을 확인한 후 사용하세요.";
 "recovery.title" = "볼륨 확인 중";
