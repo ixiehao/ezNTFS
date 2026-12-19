@@ -4,46 +4,17 @@ import SwiftUI
 
 @MainActor
 class Lifecycle: NSObject, NSApplicationDelegate {
+    private var aboutWindow: AboutWindow?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if case .normal = LaunchMode.current { AppModel.shared.startMonitoring() }
         if LaunchMode.current.isSetup { AppModel.shared.startSetup() }
     }
 
-    func showAboutPanel(language: AppLanguage) {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.paragraphSpacing = 5
-        let body: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor,
-            .paragraphStyle: paragraph,
-        ]
-        let credits = NSMutableAttributedString(string: language.text("about.description") + "\n" +
-                                                language.text("about.developer") + " · ", attributes: body)
-        func appendLink(_ title: String, to url: URL) {
-            var link = body
-            link[.link] = url
-            link[.foregroundColor] = NSColor.linkColor
-            link[.underlineStyle] = NSUnderlineStyle.single.rawValue
-            credits.append(NSAttributedString(string: title, attributes: link))
-        }
-        let site = URL(string: "https://ixiehao.github.io/ezNTFS/")!
-        let website: URL = switch language.locale.identifier {
-        case "zh-Hans": site.appendingPathComponent("zh", isDirectory: true)
-        case "ja": site.appendingPathComponent("ja", isDirectory: true)
-        default: site
-        }
-        let project = ReleaseCheck.projectPage
-        appendLink("ixiehao", to: project.deletingLastPathComponent())
-        credits.append(NSAttributedString(string: "\n\n" + language.text("about.local") + "\n", attributes: body))
-        appendLink(language.text("about.license"), to: project.appendingPathComponent("blob/main/LICENSE"))
-        credits.append(NSAttributedString(string: "\n\n", attributes: body))
-        appendLink(language.text("about.website"), to: website)
-        credits.append(NSAttributedString(string: "  ·  ", attributes: body))
-        appendLink(language.text("about.source"), to: project)
-        credits.append(NSAttributedString(string: "  ·  ", attributes: body))
-        appendLink(language.text("about.feedback"), to: project.appendingPathComponent("issues"))
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+    func showAboutPanel(model: AppModel) {
+        let window = aboutWindow ?? AboutWindow(model: model)
+        aboutWindow = window
+        window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -136,7 +107,7 @@ struct EzNTFSApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button(model.language.text("menu.about")) { lifecycle.showAboutPanel(language: model.language) }
+                Button(model.language.text("menu.about")) { lifecycle.showAboutPanel(model: model) }
             }
             CommandMenu(model.language.text("settings.language")) {
                 Picker(model.language.text("settings.language"), selection: Binding(
@@ -176,13 +147,13 @@ struct EzNTFSApp: App {
                     Button(model.language.text("disk.mount")) { model.startMount(diskID: disk.id) }
                         .disabled(!disk.canMountReadWrite || model.isPaused(disk) || model.activity != nil)
                     Button(model.language.text("disk.eject")) { model.eject(diskID: disk.id) }
-                        .disabled(model.activity != nil)
+                        .disabled(model.activity != nil || model.isConfirmingMountOnDevice(disk))
                 }
             }
             Divider()
             checkUpdatesButton
             viewReleaseButton
-            Button(model.language.text("menu.about")) { lifecycle.showAboutPanel(language: model.language) }
+            Button(model.language.text("menu.about")) { lifecycle.showAboutPanel(model: model) }
             Button(model.language.text("menu.quit")) { NSApp.terminate(nil) }
                 .disabled(model.activity != nil)
         } label: {

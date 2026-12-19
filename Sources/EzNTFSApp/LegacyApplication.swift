@@ -142,7 +142,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             actions.addItem(mount)
             let eject = item(language.text("disk.eject"), #selector(ejectDisk(_:)))
             eject.representedObject = NSNumber(value: disk.id)
-            eject.isEnabled = model.activity == nil
+            eject.isEnabled = model.activity == nil && !model.isConfirmingMountOnDevice(disk)
             actions.addItem(eject)
             diskItem.submenu = actions
             menu.addItem(diskItem)
@@ -222,7 +222,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
         model.openDependencyHealth()
     }
 
-    @objc private func showAbout() { showAboutPanel(language: language) }
+    @objc private func showAbout() { showAboutPanel(model: model) }
 
     @objc private func selectLanguage(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let language = AppLanguage(rawValue: raw) else { return }

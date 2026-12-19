@@ -58,7 +58,14 @@ struct DependencyHealthView: View {
             }
             if let report = model.dependencyReport {
                 VStack(alignment: .leading, spacing: 12) {
-                    row("macFUSE", status: report.macFUSE)
+                    if let environment = model.systemReport {
+                        operatingSystemRow(environment.operatingSystem)
+                        row("macFUSE \(MacFUSEInstaller.version)", status: environment.macFUSE)
+                        extensionRow(environment.extensionApproval)
+                        fullDiskAccessRow(environment.fullDiskAccess)
+                    } else {
+                        row("macFUSE \(MacFUSEInstaller.version)", status: report.macFUSE)
+                    }
                     row("NTFS-3G", status: report.ntfs3g)
                     row(language.text("health.service"), status: report.service, service: true)
                 }
@@ -69,6 +76,9 @@ struct DependencyHealthView: View {
                         TablerIcon.error.view(size: 15).foregroundStyle(.red)
                     }
                     .font(.callout)
+                }
+                if let environment = model.systemReport, !model.checkingDependencies {
+                    environmentGuidance(environment, report: report)
                 }
             }
             if let notice = model.dependencyNotice, !blockedByDisk, notice != "health.installIncomplete" {
@@ -118,6 +128,178 @@ struct DependencyHealthView: View {
         .frame(width: 510)
     }
 
+    private enum HealthTone { case ready, problem, pending }
+
+    private func toneIcon(_ tone: HealthTone) -> TablerIcon {
+        if model.checkingDependencies { return .pending }
+        switch tone {
+        case .ready: return .checked
+        case .problem: return .error
+        case .pending: return .pending
+        }
+    }
+
+    private func toneColor(_ tone: HealthTone) -> Color {
+        if model.checkingDependencies { return .secondary }
+        switch tone {
+        case .ready: return .green
+        case .problem: return .red
+        case .pending: return .secondary
+        }
+    }
+
+    private func environmentRow(_ name: String, tone: HealthTone, summary: String,
+                                detail: String? = nil, caption: String? = nil) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            toneIcon(tone).view(size: 17)
+                .foregroundStyle(toneColor(tone))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.callout.weight(.semibold))
+                if let detail {
+                    DisclosureGroup(summary) {
+                        Text(detail).font(.caption.monospaced()).textSelection(.enabled)
+                    }
+                    .font(.callout).foregroundStyle(.secondary)
+                } else {
+                    Text(summary).font(.callout).foregroundStyle(.secondary)
+                }
+                if let caption {
+                    Text(caption).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func operatingSystemRow(_ status: OperatingSystemStatus) -> some View {
+        let tone: HealthTone
+        let current: String
+        let required: String
+        switch status {
+        case .supported(let value, let minimum):
+            tone = .ready
+            current = value
+            required = minimum
+        case .unsupported(let value, let minimum):
+            tone = .problem
+            current = value
+            required = minimum
+        }
+        return environmentRow("macOS", tone: tone,
+                              summary: language.text("health.macOSVersion", current),
+                              caption: language.text("health.macOSRequired", required))
+    }
+
+    private func extensionRow(_ status: MacFUSEExtensionStatus) -> some View {
+        let tone: HealthTone
+        let summary: String
+        var detail: String?
+        switch status {
+        case .loaded(let version):
+            tone = .ready
+            summary = version.map { language.text("health.readyVersion", $0) } ?? language.text("health.loaded")
+        case .awaitingApproval:
+            tone = .problem
+            summary = language.text("health.awaitingApproval")
+        case .notLoaded:
+            tone = .problem
+            summary = language.text("health.notLoaded")
+        case .unavailable(let value):
+            tone = .problem
+            summary = language.text("health.unavailable")
+            detail = value
+        }
+        return environmentRow(language.text("health.extension"), tone: tone, summary: summary, detail: detail)
+    }
+
+    private func fullDiskAccessRow(_ status: FullDiskAccessStatus) -> some View {
+        let tone: HealthTone
+        let summary: String
+        var detail: String?
+        switch status {
+        case .granted:
+            tone = .ready
+            summary = language.text("health.fullDiskAccessGranted")
+        case .denied:
+            tone = .problem
+            summary = language.text("health.fullDiskAccessDenied")
+        case .unavailable(let value):
+            tone = .problem
+            summary = language.text("health.unavailable")
+            detail = value
+        }
+        return environmentRow(language.text("health.fullDiskAccess"), tone: tone, summary: summary, detail: detail)
+    }
+
+    @ViewBuilder
+    private func environmentGuidance(_ environment: SystemEnvironmentReport, report: DependencyReport) -> some View {
+        if case .unsupported(let current, let required) = environment.operatingSystem {
+            VStack(alignment: .leading, spacing: 8) {
+                installationNotice(title: "health.osUnsupportedTitle",
+                                   detail: language.text("health.osUnsupportedHint", current, required),
+                                   blocked: true)
+                Button(language.text("health.softwareUpdate"), action: model.openSoftwareUpdate)
+            }
+            .accessibilityIdentifier("environment-guidance-macos")
+        }
+        if environment.macFUSE.path != nil {
+            switch environment.extensionApproval {
+            case .awaitingApproval, .notLoaded:
+                VStack(alignment: .leading, spacing: 8) {
+                    installationNotice(title: "health.extensionTitle",
+                                       detail: language.text("health.extensionHint", MacFUSEInstaller.version),
+                                       blocked: true)
+                    HStack(spacing: 8) {
+                        Button(language.text("health.securitySettings"), action: model.openExtensionApproval)
+                        Button(language.text("health.fuseWebsite")) { openURL(MacFUSEInstaller.releasePage) }
+                    }
+                }
+                .accessibilityIdentifier("environment-guidance-extension")
+            case .unavailable:
+                VStack(alignment: .leading, spacing: 8) {
+                    installationNotice(title: "health.checkIncompleteTitle",
+                                       detail: language.text("health.extensionUnknownHint", MacFUSEInstaller.version),
+                                       blocked: true)
+                    HStack(spacing: 8) {
+                        Button(language.text("health.refresh")) { Task { await model.checkDependencies() } }
+                        Button(language.text("health.fuseWebsite")) { openURL(MacFUSEInstaller.releasePage) }
+                    }
+                }
+                .accessibilityIdentifier("environment-guidance-extension")
+            case .loaded:
+                EmptyView()
+            }
+        }
+        if report.service.path != nil {
+            switch environment.fullDiskAccess {
+            case .denied:
+                VStack(alignment: .leading, spacing: 8) {
+                    installationNotice(title: "health.fullDiskAccessTitle",
+                                       detail: language.text("health.fullDiskAccessHint"),
+                                       blocked: true)
+                    HStack(spacing: 8) {
+                        Button(language.text("health.fullDiskAccessOpen"), action: model.openDiskPermission)
+                        Button(language.text("error.revealService"), action: model.revealMountService)
+                    }
+                }
+                .accessibilityIdentifier("environment-guidance-full-disk-access")
+            case .unavailable:
+                VStack(alignment: .leading, spacing: 8) {
+                    installationNotice(title: "health.checkIncompleteTitle",
+                                       detail: language.text("health.fullDiskAccessUnknownHint"),
+                                       blocked: true)
+                    HStack(spacing: 8) {
+                        Button(language.text("health.refresh")) { Task { await model.checkDependencies() } }
+                        Button(language.text("health.fullDiskAccessOpen"), action: model.openDiskPermission)
+                    }
+                }
+                .accessibilityIdentifier("environment-guidance-full-disk-access")
+            case .granted:
+                EmptyView()
+            }
+        }
+    }
+
     private func installationNotice(title: String, detail: String, blocked: Bool = false) -> some View {
         let color = blocked ? Color.orange : WorkspaceView.tint
         return HStack(alignment: .top, spacing: 10) {
@@ -143,6 +325,11 @@ struct DependencyHealthView: View {
                 .foregroundStyle(model.checkingDependencies ? Color.secondary : (ready ? .green : .red))
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.callout.weight(.semibold))
+                if service {
+                    Text(language.text("health.serviceBundled"))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 switch status {
                 case .ready(_, let version):
                     Text(service ? language.text(model.setup ? "setup.serviceInstalled" : "health.connected") :
