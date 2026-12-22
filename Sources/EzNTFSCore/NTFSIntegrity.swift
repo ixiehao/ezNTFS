@@ -74,9 +74,14 @@ public enum NTFSIntegrity {
 
     // MARK: - Entry point
 
+    static func volumeSerial(reader: Reader) throws -> UInt64? {
+        let serial = try parseBoot(read(reader, 0, 512, .unreadable("引导扇区不可读"))).serial
+        return serial == 0 ? nil : serial
+    }
+
     /// Verifies the volume read-only. `expectedSerial` and `expectedBytes` come
     /// from the armed record / device identity; a mismatch fails closed.
-    public static func verify(reader: Reader, expectedSerial: UInt64? = nil,
+    public static func verify(reader: @escaping Reader, expectedSerial: UInt64? = nil,
                               expectedBytes: UInt64? = nil) throws -> Report {
         var details: [String] = []
         var checks: [Check: Bool] = [:]
@@ -91,21 +96,27 @@ public enum NTFSIntegrity {
         }
         let volumeBytes = boot.totalSectors * UInt64(boot.bytesPerSector)
         if let expectedBytes, expectedBytes > 0,
-           abs(Int64(volumeBytes) - Int64(expectedBytes)) > Int64(boot.clusterBytes) {
+           (volumeBytes > expectedBytes || expectedBytes - volumeBytes > UInt64(boot.clusterBytes)) {
             throw Failure.identity("卷容量与保护记录不一致")
         }
 
         let recordSize = boot.mftRecordSize
+        guard recordSize >= 512, recordSize <= 1 << 20, recordSize.nonzeroBitCount == 1 else {
+            throw Failure.invalidBoot("MFT 记录大小无效")
+        }
         let mftBase = Int64(boot.mftLCN) * Int64(boot.clusterBytes)
 
         // $MFT itself must be readable and well formed before trusting any file record.
-        _ = try fileRecord(reader, number: mftRecordNumber, base: mftBase, size: recordSize,
-                           clusterBytes: boot.clusterBytes)
+        let mft = try fileRecord(reader, number: mftRecordNumber, base: mftBase, size: recordSize,
+                                 clusterBytes: boot.clusterBytes)
+        let mftStream = try stream(mft, clusterBytes: boot.clusterBytes, volumeBytes: volumeBytes, reader: reader)
+        guard mftStream.size >= 7 * recordSize else { throw Failure.unreadable("$MFT 数据区不完整") }
+        let metadata: Reader = { offset, count in try mftStream.read(Int(offset), count) }
 
         // 1. Dirty flag from $VOLUME_INFORMATION.
-        let volumeRecord = try fileRecord(reader, number: volumeRecordNumber, base: mftBase, size: recordSize,
+        let volumeRecord = try fileRecord(metadata, number: volumeRecordNumber, base: 0, size: recordSize,
                                           clusterBytes: boot.clusterBytes)
-        let flags = try volumeFlags(volumeRecord, clusterBytes: boot.clusterBytes, reader: reader)
+        let flags = try volumeFlags(volumeRecord)
         let dirty = flags & 0x0001 != 0
         let needsChkdsk = flags & 0x0004 != 0
         if dirty || needsChkdsk {
@@ -117,9 +128,9 @@ public enum NTFSIntegrity {
         details.append("volume flags=0x\(String(format: "%04x", flags)) clean")
 
         // 2. Transaction log restart record.
-        let logRecord = try fileRecord(reader, number: logFileRecordNumber, base: mftBase, size: recordSize,
+        let logRecord = try fileRecord(metadata, number: logFileRecordNumber, base: 0, size: recordSize,
                                        clusterBytes: boot.clusterBytes)
-        let restart = try logRestart(logRecord, clusterBytes: boot.clusterBytes, reader: reader)
+        let restart = try logRestart(logRecord, clusterBytes: boot.clusterBytes, volumeBytes: volumeBytes, reader: reader)
         guard restart.hasValidRestart else {
             checks[.transactionLog] = false
             details.append("LogFile restart invalid")
@@ -129,10 +140,10 @@ public enum NTFSIntegrity {
         details.append("LogFile restart lsn=\(restart.currentLSN)")
 
         // 3. Allocation bitmap readable with a valid run map.
-        let bitmapRecord = try fileRecord(reader, number: bitmapRecordNumber, base: mftBase, size: recordSize,
+        let bitmapRecord = try fileRecord(metadata, number: bitmapRecordNumber, base: 0, size: recordSize,
                                           clusterBytes: boot.clusterBytes)
-        let bitmapBytes = try bitmapSize(bitmapRecord, clusterBytes: boot.clusterBytes, reader: reader)
-        guard bitmapBytes > 0 else {
+        let bitmapBytes = try bitmapSize(bitmapRecord, clusterBytes: boot.clusterBytes, volumeBytes: volumeBytes, reader: reader)
+        guard UInt64(bitmapBytes) >= (volumeBytes / UInt64(boot.clusterBytes) + 7) / 8 else {
             checks[.allocationBitmap] = false
             details.append("Bitmap empty")
             throw Failure.bitmap("分配位图为空或不可读")
@@ -155,7 +166,7 @@ public enum NTFSIntegrity {
         var mftRecordSize: Int {
             // Signed value at 0x40: positive = clusters, negative = 2^(-n) bytes.
             let raw = Int8(bitPattern: UInt8(bootRecordSize))
-            return raw > 0 ? Int(raw) * clusterBytes : 1 << Int(-raw)
+            return raw > 0 ? Int(raw) * clusterBytes : 1 << -Int(raw)
         }
         let bootRecordSize: UInt8
     }
@@ -169,13 +180,18 @@ public enum NTFSIntegrity {
         }
         let bps = Int(u16(data, 11))
         let spc = Int(data[13])
-        guard bytesPerSectorRange.contains(bps), spc > 0, spc <= 128, bps * spc <= 1 << 20 else {
+        guard bytesPerSectorRange.contains(bps), bps.nonzeroBitCount == 1, spc > 0, spc <= 128,
+              spc.nonzeroBitCount == 1, bps * spc <= 1 << 20 else {
             throw Failure.invalidBoot("扇区/簇参数无效")
         }
         let total = u64(data, 40)
         let mft = u64(data, 48)
         let serial = u64(data, 72)
-        guard total > 0, mft > 0, mft < total else {
+        let recordCode = Int(Int8(bitPattern: data[64]))
+        let cluster = UInt64(bps * spc)
+        guard (-20 ... -9).contains(recordCode) || (1 ... 128).contains(recordCode),
+              total > 0, total <= UInt64(Int64.max) / UInt64(bps),
+              mft > 0, mft < total * UInt64(bps) / cluster else {
             throw Failure.invalidBoot("MFT 位置无效")
         }
         return Boot(bytesPerSector: bps, sectorsPerCluster: spc, totalSectors: total,
@@ -187,8 +203,6 @@ public enum NTFSIntegrity {
     private struct FileRecord {
         let data: Data
         let firstAttribute: Int
-        let sequence: UInt16
-        let inUse: Bool
     }
 
     private static func fileRecord(_ reader: Reader, number: Int, base: Int64, size: Int,
@@ -200,8 +214,8 @@ public enum NTFSIntegrity {
         }
         try applyFixups(&raw, recordSize: size)
         let flags = u16(raw, 22)
-        return FileRecord(data: raw, firstAttribute: Int(u16(raw, 20)),
-                          sequence: u16(raw, 16), inUse: flags & 0x0001 != 0)
+        guard flags & 1 != 0 else { throw Failure.unreadable("MFT 记录未使用") }
+        return FileRecord(data: raw, firstAttribute: Int(u16(raw, 20)))
     }
 
     /// NTFS stores a 2-byte update sequence array (USA): the first entry is the
@@ -235,8 +249,9 @@ public enum NTFSIntegrity {
         let type: UInt32
         let resident: Bool
         let value: Data
-        let nonResidentBase: Int64
-        let runOffset: Int
+        let size: Int
+        let mapping: Data
+        let named: Bool
     }
 
     private static func attributes(_ record: FileRecord) throws -> [Attribute] {
@@ -248,22 +263,34 @@ public enum NTFSIntegrity {
             let type = u32(data, offset)
             if type == 0xFFFFFFFF { break } // end marker
             let length = Int(u32(data, offset + 4))
-            guard length >= 16, offset + length <= data.count else {
+            guard length >= 24, offset + length <= data.count else {
                 throw Failure.unreadable("属性长度无效")
             }
             let resident = data[offset + 8] == 0
+            let named = data[offset + 9] != 0
             if resident {
                 let valueLength = Int(u32(data, offset + 16))
                 let valueOffset = Int(u16(data, offset + 20))
-                guard offset + valueOffset + valueLength <= data.count else {
+                guard valueOffset >= 24, valueOffset + valueLength <= length else {
                     throw Failure.unreadable("常驻属性值越界")
                 }
                 result.append(Attribute(type: type, resident: true,
                                         value: Data(data[(offset + valueOffset)..<(offset + valueOffset + valueLength)]),
-                                        nonResidentBase: 0, runOffset: 0))
+                                        size: valueLength, mapping: Data(), named: named))
             } else {
-                result.append(Attribute(type: type, resident: false, value: Data(),
-                                        nonResidentBase: 0, runOffset: offset + Int(u16(data, offset + 32))))
+                guard length >= 64 else { throw Failure.unreadable("非常驻属性头不完整") }
+                let runOffset = Int(u16(data, offset + 32))
+                let size = u64(data, offset + 48)
+                guard runOffset >= 64, runOffset < length, size <= UInt64(Int.max) else {
+                    throw Failure.unreadable("非常驻属性范围无效")
+                }
+                // Only the base, fully initialized, ordinary unnamed data stream is supported.
+                if type == attrData && !named && (u64(data, offset + 16) != 0
+                    || u16(data, offset + 12) != 0 || u64(data, offset + 56) < size) {
+                    throw Failure.unreadable("元数据流未初始化或格式不受支持")
+                }
+                result.append(Attribute(type: type, resident: false, value: Data(), size: Int(size),
+                                        mapping: Data(data[(offset + runOffset)..<(offset + length)]), named: named))
             }
             offset += length
         }
@@ -272,58 +299,107 @@ public enum NTFSIntegrity {
 
     // MARK: - Dirty flag
 
-    private static func volumeFlags(_ record: FileRecord, clusterBytes: Int, reader: Reader) throws -> UInt16 {
+    private static func volumeFlags(_ record: FileRecord) throws -> UInt16 {
         let list = try attributes(record)
         guard let info = list.first(where: { $0.type == attrVolumeInformation && $0.resident }) else {
             throw Failure.dirtyVolume("缺少 $VOLUME_INFORMATION")
         }
-        // $VOLUME_INFORMATION: major(1) minor(1) flags(2) at offset 8.
-        guard info.value.count >= 10 else { throw Failure.dirtyVolume("$VOLUME_INFORMATION 不完整") }
-        return u16(info.value, 8)
+        // Major and minor are at offsets 8 and 9, followed by the flags.
+        guard info.value.count >= 12 else { throw Failure.dirtyVolume("$VOLUME_INFORMATION 不完整") }
+        return u16(info.value, 10)
     }
 
     // MARK: - Transaction log
 
-    private static func logRestart(_ record: FileRecord, clusterBytes: Int, reader: Reader) throws ->
+    private static func logRestart(_ record: FileRecord, clusterBytes: Int, volumeBytes: UInt64, reader: @escaping Reader) throws ->
         (hasValidRestart: Bool, currentLSN: UInt64) {
-        let list = try attributes(record)
-        guard let dataAttr = list.first(where: { $0.type == attrData }) else {
-            throw Failure.journal("缺少 $LogFile $DATA")
+        let log = try stream(record, clusterBytes: clusterBytes, volumeBytes: volumeBytes, reader: reader)
+        let header = try log.read(0, 512)
+        if header.allSatisfy({ $0 == 0xff }) {
+            // NTFS-3G can leave an entirely erased journal after a clean shutdown.
+            for offset in stride(from: 0, to: log.size, by: 1 << 20) {
+                guard try log.read(offset, min(1 << 20, log.size - offset)).allSatisfy({ $0 == 0xff }) else {
+                    throw Failure.journal("事务日志并未完全清空")
+                }
+            }
+            return (true, 0)
         }
-        let header: Data
-        if dataAttr.resident {
-            header = Data(dataAttr.value.prefix(512))
-        } else {
-            let runs = try decodeRuns(record.data, at: dataAttr.runOffset)
-            guard let first = runs.first, first.length > 0 else { throw Failure.journal("$LogFile 数据区无效") }
-            let offset = Int64(first.lcn) * Int64(clusterBytes)
-            header = try read(reader, offset, 512, .journal("$LogFile 数据不可读"))
+
+        let pageSize = Int(u32(header, 16))
+        guard (512 ... 65536).contains(pageSize), pageSize.nonzeroBitCount == 1 else {
+            throw Failure.journal("事务日志页大小无效")
         }
-        guard header.count >= 512 else { throw Failure.journal("$LogFile 数据不完整") }
-        // The log header repeats a 64-bit LSN and an "RSTR" signature in two
-        // restart areas (offsets 8 and 0x38). At least one must carry RSTR.
-        let areaA = String(data: header[16..<20], encoding: .ascii) == "RSTR"
-        let areaB = String(data: header[64..<68], encoding: .ascii) == "RSTR"
-        let lsn = u64(header, 0)
-        return (areaA || areaB, lsn)
+        var latest: (lsn: UInt64, clean: Bool)?
+        for offset in [0, pageSize] {
+            var page = try log.read(offset, pageSize)
+            guard page.prefix(4) == Data("RSTR".utf8), Int(u32(page, 16)) == pageSize else {
+                throw Failure.journal("事务日志重启页无效")
+            }
+            try applyFixups(&page, recordSize: pageSize)
+            let area = Int(u16(page, 24))
+            guard area >= 32, area + 44 <= pageSize else { throw Failure.journal("事务日志重启区无效") }
+            let clients = u16(page, area + 12)
+            let flags = u16(page, area + 14)
+            let lsn = u64(page, area)
+            let clean = clients == 0xffff || flags & 0x0002 != 0
+            if let current = latest, lsn <= current.lsn {
+                if lsn == current.lsn { latest = (lsn, current.clean && clean) }
+            } else {
+                latest = (lsn, clean)
+            }
+        }
+        guard let latest, latest.clean else { throw Failure.journal("NTFS 事务日志仍有未完成的操作") }
+        return (true, latest.lsn)
     }
 
-    // MARK: - Allocation bitmap
-
-    private static func bitmapSize(_ record: FileRecord, clusterBytes: Int, reader: Reader) throws -> Int {
-        let list = try attributes(record)
-        guard let dataAttr = list.first(where: { $0.type == attrData }) else {
-            throw Failure.bitmap("缺少 $Bitmap $DATA")
+    private static func bitmapSize(_ record: FileRecord, clusterBytes: Int, volumeBytes: UInt64, reader: @escaping Reader) throws -> Int {
+        let bitmap = try stream(record, clusterBytes: clusterBytes, volumeBytes: volumeBytes, reader: reader)
+        for offset in stride(from: 0, to: bitmap.size, by: 1 << 20) {
+            _ = try bitmap.read(offset, min(1 << 20, bitmap.size - offset))
         }
-        if dataAttr.resident { return dataAttr.value.count }
-        let runs = try decodeRuns(record.data, at: dataAttr.runOffset)
-        let total = runs.reduce(0) { $0 + $1.length * clusterBytes }
-        guard total > 0 else { throw Failure.bitmap("$Bitmap 数据区无效") }
-        // Touch the first cluster to prove the bitmap is actually readable now.
-        guard let first = runs.first, first.lcn >= 0 else { throw Failure.bitmap("$Bitmap 运行列表无效") }
-        _ = try read(reader, Int64(first.lcn) * Int64(clusterBytes), min(512, clusterBytes),
-                     .bitmap("$Bitmap 数据不可读"))
-        return total
+        return bitmap.size
+    }
+
+    private static func stream(_ record: FileRecord, clusterBytes: Int, volumeBytes: UInt64,
+                               reader: @escaping Reader) throws -> (size: Int, read: (Int, Int) throws -> Data) {
+        guard let attr = try attributes(record).first(where: { $0.type == attrData && !$0.named }), attr.size > 0 else {
+            throw Failure.unreadable("缺少元数据流")
+        }
+        if attr.resident {
+            return (attr.size, { offset, count in
+                guard offset >= 0, count >= 0, offset <= attr.size, count <= attr.size - offset else {
+                    throw Failure.unreadable("元数据读取超出范围")
+                }
+                return Data(attr.value[offset..<(offset + count)])
+            })
+        }
+
+        let runs = try decodeRuns(attr.mapping, at: 0)
+        let clusters = Int(volumeBytes / UInt64(clusterBytes))
+        var available = 0
+        for run in runs {
+            guard run.lcn < clusters, run.length <= clusters - run.lcn,
+                  run.length <= clusters - available else { throw Failure.unreadable("元数据运行超出卷范围") }
+            available += run.length
+        }
+        guard attr.size <= available * clusterBytes else { throw Failure.unreadable("元数据运行不完整") }
+
+        return (attr.size, { offset, count in
+            guard offset >= 0, count >= 0, offset <= attr.size, count <= attr.size - offset else {
+                throw Failure.unreadable("元数据读取超出范围")
+            }
+            var skip = offset
+            var result = Data()
+            for run in runs {
+                let bytes = run.length * clusterBytes
+                if skip >= bytes { skip -= bytes; continue }
+                let n = min(count - result.count, bytes - skip)
+                result.append(try read(reader, Int64(run.lcn * clusterBytes + skip), n, .unreadable("元数据读取不完整")))
+                if result.count == count { return result }
+                skip = 0
+            }
+            throw Failure.unreadable("元数据读取不完整")
+        })
     }
 
     private struct Run { let lcn: Int; let length: Int }
@@ -338,10 +414,13 @@ public enum NTFSIntegrity {
         while index < data.count {
             let header = data[index]
             index += 1
-            if header == 0 { break } // end of runs
+            if header == 0 {
+                guard !runs.isEmpty else { throw Failure.unreadable("数据运行为空") }
+                return runs
+            }
             let lengthSize = Int(header & 0x0F)
             let offsetSize = Int((header >> 4) & 0x0F)
-            guard lengthSize > 0, lengthSize <= 8, offsetSize <= 8,
+            guard lengthSize > 0, lengthSize <= 8, offsetSize > 0, offsetSize <= 8,
                   index + lengthSize + offsetSize <= data.count else {
                 throw Failure.unreadable("数据运行头部无效")
             }
@@ -350,12 +429,12 @@ public enum NTFSIntegrity {
             let delta = Int(readLE(data, index, offsetSize, signed: true))
             index += offsetSize
             guard length > 0 else { throw Failure.unreadable("数据运行长度无效") }
-            lcn += delta
-            guard lcn >= 0 else { throw Failure.unreadable("数据运行位置无效") }
+            let (nextLCN, overflow) = lcn.addingReportingOverflow(delta)
+            lcn = nextLCN
+            guard !overflow, lcn >= 0 else { throw Failure.unreadable("数据运行位置无效") }
             runs.append(Run(lcn: lcn, length: length))
         }
-        guard !runs.isEmpty else { throw Failure.unreadable("数据运行为空") }
-        return runs
+        throw Failure.unreadable("数据运行缺少结束标记")
     }
 
     // MARK: - Byte helpers

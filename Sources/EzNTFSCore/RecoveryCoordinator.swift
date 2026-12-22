@@ -11,9 +11,12 @@ public enum RecoveryCoordinator {
     /// the pending-remount marker survives a failed remount so the retry does not
     /// need a protection record that was already archived.
     private final class State: @unchecked Sendable {
+        struct Pending {
+            let ntfsSerial: UInt64?
+        }
         let lock = NSLock()
         var cancelled = false
-        var remountPending: Set<String> = []
+        var remountPending: [String: Pending] = [:]
     }
 
     private static let state = State()
@@ -33,7 +36,7 @@ public enum RecoveryCoordinator {
 
     private static func key(_ request: MountRequest) -> String {
         let fp = request.fingerprint
-        return "\(request.partition)|\(fp.serial)|\(fp.partitionOffset)|\(fp.partitionBytes)"
+        return "\(request.connection)|\(request.storageConnection ?? request.deviceConnection)|\(request.partition)|\(fp.serial)|\(fp.partitionOffset)|\(fp.partitionBytes)"
     }
 
     /// Runs the read-only verification and read-write restoration for a volume
@@ -56,36 +59,59 @@ public enum RecoveryCoordinator {
                 return try Disks.confirm(candidate)
             },
             writer: {
-                DriverUsage.inspectInstallation(under: SystemDriver.support.appendingPathComponent("Driver").path)
+                // This volume is already mounted read-only by macOS.
+                DriverUsage.inspect(under: SystemDriver.support.appendingPathComponent("Driver").path)
             },
-            verify: { volume in
-                let reader = RawDeviceReader(path: "/dev/\(volume.partition)")
-                return try NTFSIntegrity.verify(reader: reader.read,
-                                                expectedBytes: volume.fingerprint.partitionBytes)
+            verify: { volume, review in
+                let reader = RawDeviceReader(path: "/dev/r\(volume.partition)")
+                return try NTFSIntegrity.verify(reader: { offset, count in
+                    guard !isCancelled() else { throw RecoveryService.Failure.cancelled }
+                    return try reader.read(offset: offset, count: count)
+                }, expectedSerial: review.observedSerial, expectedBytes: volume.fingerprint.partitionBytes)
             },
             begin: {
                 guard let boot else { throw EZError(Disks.pendingRecoveryMessage) }
-                let current = try Disks.volume(request.partition, known: [request.fingerprint])
-                return try sessions.beginVerification(try Disks.confirm(current), boot: boot)
+                let current = try Disks.confirm(Disks.volume(request.partition, known: [request.fingerprint]))
+                guard request.matches(current), current.hasConfirmedNativeReadOnlyMount else {
+                    throw EZError(Disks.recoveryIdentityMismatchMessage)
+                }
+                let serial = try readSerial(current)
+                return try sessions.beginVerification(try Disks.confirm(current), boot: boot, observedSerial: serial)
             },
             complete: { review, verifyIdentity in
                 guard let boot else { throw EZError(Disks.pendingRecoveryMessage) }
                 let confirmed = try verifyIdentity()
-                try sessions.completeVerification(review, boot: boot, target: confirmed)
+                let serial = try readSerial(confirmed)
+                try state.lock.withLock {
+                    guard !state.cancelled else { throw RecoveryService.Failure.cancelled }
+                    try sessions.completeVerification(review, boot: boot, target: confirmed, observedSerial: serial)
+                    state.remountPending[requestKey] = State.Pending(ntfsSerial: serial)
+                }
             },
             remount: {
-                try Mounting.privilegedMount(request, uid: uid, gid: gid)
+                let pending = state.lock.withLock { state.remountPending[requestKey] }
+                try Mounting.privilegedMount(request, uid: uid, gid: gid, expectedNTFSSerial: pending?.ntfsSerial)
             },
             confirmWritable: {
                 let current = try Disks.confirm(Disks.volume(request.partition, known: [request.fingerprint]))
-                guard current.isWritable else { throw EZError(Disks.recoveryConfirmFailedMessage) }
-                _ = try MountServiceClient.confirmReadWrite(current, transferSize: request.transferSize ?? .large)
+                guard request.matches(current), current.isWritable else {
+                    throw EZError(Disks.recoveryConfirmFailedMessage)
+                }
+                _ = try sessions.status(current, uid: uid, confirmingMount: true)
             },
             isCancelled: { isCancelled() },
-            alreadyVerified: { state.lock.withLock { state.remountPending.contains(requestKey) } },
-            markRemountPending: { state.lock.withLock { _ = state.remountPending.insert(requestKey) } },
-            clearRemountPending: { state.lock.withLock { _ = state.remountPending.remove(requestKey) } })
+            alreadyVerified: { state.lock.withLock { state.remountPending[requestKey] != nil } },
+            clearRemountPending: { state.lock.withLock { _ = state.remountPending.removeValue(forKey: requestKey) } })
 
-        _ = try RecoveryService.verifyAndRestore(actions: actions)
+        do { _ = try RecoveryService.verifyAndRestore(actions: actions) }
+        catch let failure as RecoveryService.Failure { throw EZError(failure.message) }
+    }
+
+    private static func readSerial(_ volume: ExternalVolume) throws -> UInt64? {
+        do {
+            return try NTFSIntegrity.volumeSerial(reader: RawDeviceReader(path: "/dev/r\(volume.partition)").read)
+        } catch {
+            throw EZError(Disks.recoverySerialUnreadableMessage)
+        }
     }
 }

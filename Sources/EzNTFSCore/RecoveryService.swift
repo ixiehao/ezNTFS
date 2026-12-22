@@ -28,9 +28,9 @@ public enum RecoveryService {
             switch self {
             case .noWriter: return Disks.recoveryWriterBusyMessage
             case .gate(let d): return d
-            case .verify(let d): return d
-            case .remount(let d): return d
-            case .confirm(let d): return d
+            case .verify(let d): return "\(Disks.recoveryVerifyFailedMessage)\n\(d)"
+            case .remount(let d): return "\(Disks.recoveryRemountFailedMessage)\n\(d)"
+            case .confirm(let d): return "\(Disks.recoveryConfirmFailedMessage)\n\(d)"
             case .cancelled: return Disks.recoveryCancelledMessage
             }
         }
@@ -43,7 +43,7 @@ public enum RecoveryService {
         /// Returns the writer usage state for the installed driver directory.
         public var writer: @Sendable () -> DriverUsage
         /// Verifies the journal on disk and returns a report; must fail closed.
-        public var verify: @Sendable (ExternalVolume) throws -> NTFSIntegrity.Report
+        public var verify: @Sendable (ExternalVolume, RecoveryGate.Review) throws -> NTFSIntegrity.Report
         /// Starts the review gate and returns its opaque token.
         public var begin: @Sendable () throws -> RecoveryGate.Review
         /// Independently re-confirms identity after verification, then retires records.
@@ -65,7 +65,7 @@ public enum RecoveryService {
 
         public init(confirm: @escaping @Sendable () throws -> ExternalVolume,
                     writer: @escaping @Sendable () -> DriverUsage,
-                    verify: @escaping @Sendable (ExternalVolume) throws -> NTFSIntegrity.Report,
+                    verify: @escaping @Sendable (ExternalVolume, RecoveryGate.Review) throws -> NTFSIntegrity.Report,
                     begin: @escaping @Sendable () throws -> RecoveryGate.Review,
                     complete: @escaping @Sendable (RecoveryGate.Review, @escaping @Sendable () throws -> ExternalVolume) throws -> Void,
                     remount: @escaping @Sendable () throws -> Void,
@@ -88,10 +88,7 @@ public enum RecoveryService {
         }
     }
 
-    /// Runs the full flow. If `writeMayHaveOccurred` is false the service may
-    /// skip verification; the app still shows the retention hint. The caller
-    /// passes it through so the UI can decide whether to surface the source-file
-    /// verification path.
+    /// Runs all mandatory checks regardless of suspected write activity.
     public static func verifyAndRestore(actions: Actions,
                                         writeMayHaveOccurred: Bool = true) throws -> Result {
         func checkCancelled() throws {
@@ -135,14 +132,18 @@ public enum RecoveryService {
         // 3. Open the gate only after the writer is proven gone.
         let review: RecoveryGate.Review
         do { review = try actions.begin() }
-        catch { throw Failure.gate(Disks.pendingRecoveryMessage) }
+        catch { throw Failure.gate(error.localizedDescription) }
         try checkCancelled()
 
         // 4. Independent read-only NTFS checks. A failed check throws and keeps
         //    the protection record and native read-only mount intact.
         let report: NTFSIntegrity.Report
-        do { report = try actions.verify(target) }
-        catch let failure as NTFSIntegrity.Failure { throw Failure.verify(failure.reason) }
+        do { report = try actions.verify(target, review) }
+        catch let failure as NTFSIntegrity.Failure {
+            try checkCancelled()
+            throw Failure.verify(failure.reason)
+        }
+        catch Failure.cancelled { throw Failure.cancelled }
         catch { throw Failure.verify(error.localizedDescription) }
         guard report.passed else { throw Failure.verify("只读核验未完成。") }
         try checkCancelled()
@@ -151,12 +152,9 @@ public enum RecoveryService {
         //    confirmed again inside `complete` by re-running beginReview.
         do {
             try actions.complete(review) { try actions.confirm() }
-        } catch { throw Failure.gate(Disks.pendingRecoveryMessage) }
+        } catch Failure.cancelled { throw Failure.cancelled }
+        catch { throw Failure.gate(error.localizedDescription) }
         actions.markRemountPending()
-
-        // A cancel arriving after archiving must not remount; the record is
-        // already retired, so the pending-remount marker makes retry safe.
-        try checkCancelled()
 
         // 6. Remount read-write at the original path with the normal mount path.
         do { try actions.remount() }
@@ -182,15 +180,22 @@ public struct RawDeviceReader: Sendable {
     public init(path: String) { self.path = path }
 
     public func read(offset: Int64, count: Int) throws -> Data {
-        guard count > 0, count <= 1 << 20 else { throw NTFSIntegrity.Failure.unreadable("读取长度无效") }
+        guard offset >= 0, offset <= Int64.max - (1 << 21), count > 0, count <= 1 << 20 else {
+            throw NTFSIntegrity.Failure.unreadable("读取长度无效")
+        }
         let fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
         guard fd >= 0 else { throw NTFSIntegrity.Failure.unreadable("无法只读打开设备") }
         defer { _ = close(fd) }
-        var data = Data(repeating: 0, count: count)
+        // Darwin raw devices require device-block aligned requests.
+        let alignment: Int64 = 4096
+        let start = offset / alignment * alignment
+        let prefix = Int(offset - start)
+        let length = (prefix + count + Int(alignment) - 1) / Int(alignment) * Int(alignment)
+        var data = Data(repeating: 0, count: length)
         let got = data.withUnsafeMutableBytes { raw in
-            pread(fd, raw.baseAddress, count, off_t(offset))
+            pread(fd, raw.baseAddress, length, off_t(start))
         }
-        guard got == count else { throw NTFSIntegrity.Failure.unreadable("设备读取不完整") }
-        return data
+        guard got == length else { throw NTFSIntegrity.Failure.unreadable("设备读取不完整") }
+        return Data(data[prefix..<(prefix + count)])
     }
 }

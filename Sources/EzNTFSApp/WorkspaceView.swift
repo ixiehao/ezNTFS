@@ -18,7 +18,7 @@ struct WorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let warning = model.driverWarnings.first {
+            if let warning = model.driverWarnings.first, model.message?.key.hasPrefix("error.recovery") != true {
                 errorBanner(language.resolve(warning.message), warning: warning)
                     .padding(.horizontal, 22)
                     .padding(.top, 14)

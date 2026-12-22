@@ -48,7 +48,8 @@ public enum Mounting {
         return (String(fields[1]), code, conflict)
     }
 
-    public static func privilegedMount(_ target: MountRequest, uid: UInt32, gid: UInt32) throws {
+    public static func privilegedMount(_ target: MountRequest, uid: UInt32, gid: UInt32,
+                                       expectedNTFSSerial: UInt64? = nil) throws {
         guard geteuid() == 0, uid != 0 else { throw EZError("读写挂载需要 ezNTFS 系统服务。") }
         let partition = target.partition
         let transferSize = target.transferSize ?? .large
@@ -104,10 +105,16 @@ public enum Mounting {
             guard let destination = staging else { throw EZError(releasePendingMessage) }
             try confirmReleased()
             let environment = driver.directIO ? try directIOEnvironment(for: actual, source: source) : [:]
+            let serial = environment["EZ_SERIAL"].flatMap { UInt64($0, radix: 16) }
+                ?? (try? NTFSIntegrity.volumeSerial(reader: RawDeviceReader(path: "/dev/r\(partition)").read))
+            if let expectedNTFSSerial, serial != expectedNTFSSerial {
+                throw EZError(serial == nil ? Disks.recoverySerialUnreadableMessage : Disks.recoveryIdentityMismatchMessage)
+            }
+            try confirmReleased()
             do {
                 try startDriver(driver.path, source: source, destination: destination, label: label,
                                 uid: uid, gid: gid, target: actual, transferSize: transferSize,
-                                batchAllocation: driver.batchAllocation, environment: environment)
+                                batchAllocation: driver.batchAllocation, environment: environment, ntfsSerial: serial)
             } catch let error as EZError where error.message == confirmationPendingMessage {
                 // The foreground driver may still be mounting this directory.
                 staging = nil
@@ -322,7 +329,8 @@ public enum Mounting {
     static func startDriver(_ driver: String, source: String, destination: URL, label: String,
                             uid: UInt32, gid: UInt32, target: ExternalVolume? = nil,
                             transferSize: TransferSize = .large, batchAllocation: Bool = false,
-                            environment: [String: String] = [:], sessions: DriverSessions = .service) throws {
+                            environment: [String: String] = [:], ntfsSerial: UInt64? = nil,
+                            sessions: DriverSessions = .service) throws {
         guard !label.contains(","), !label.contains("\n") else { throw EZError("卷标包含不可用字符。") }
         let destinationPath = try canonicalPath(destination.path)
         let sourcePath = try canonicalPath(source)
@@ -339,7 +347,7 @@ public enum Mounting {
                     .init("local.ezntfs.driverAttention"), object: nil, userInfo: nil,
                     options: [.deliverImmediately, .postToAllSessions])
             }
-            process = try sessions.launch(target, uid: uid, path: destinationPath) {
+            process = try sessions.launch(target, uid: uid, path: destinationPath, ntfsSerial: ntfsSerial) {
                 try DriverSupervisor(executable: driver,
                     arguments: ["-o", options + (partition == nil ? ",no_detach,nobrowse" : ",no_detach"),
                                 sourcePath, destinationPath],

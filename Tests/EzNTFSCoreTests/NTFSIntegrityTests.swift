@@ -3,15 +3,15 @@ import Testing
 @testable import EzNTFSCore
 
 /// Builds a minimal but structurally valid NTFS image in memory: a boot sector
-/// plus $MFT, $LogFile, $Volume and $Bitmap file records with proper update
-/// sequence arrays and resident attributes. Each mutator flips exactly one
+/// plus $MFT, $LogFile, $Volume and $Bitmap file records with update
+/// sequence arrays and actual restart page offsets. Each mutator flips exactly one
 /// condition so a single mandatory check fails.
 struct NTFSIntegrityTests {
 
     private let sector = 512
     private let recordSize = 1024
     private let mftLCN: UInt64 = 1
-    private let totalSectors: UInt64 = 20_000
+    private let totalSectors: UInt64 = 2048
     private let serial: UInt64 = 0x1234_5678_9ABC_DEF0
 
     private struct Image {
@@ -46,15 +46,15 @@ struct NTFSIntegrityTests {
     private func residentAttribute(_ bytes: inout [UInt8], at offset: Int, type: UInt32,
                                    value: [UInt8]) {
         put32(&bytes, offset, type)
-        put32(&bytes, offset + 4, UInt32(16 + value.count))
+        put32(&bytes, offset + 4, UInt32(24 + value.count))
         bytes[offset + 8] = 0 // resident
         bytes[offset + 9] = 0 // no name
         put16(&bytes, offset + 10, 0) // name offset
         put16(&bytes, offset + 12, 0) // flags
         put16(&bytes, offset + 14, 1) // attribute id
         put32(&bytes, offset + 16, UInt32(value.count))
-        put16(&bytes, offset + 20, 22) // value offset
-        for (i, byte) in value.enumerated() { bytes[offset + 22 + i] = byte }
+        put16(&bytes, offset + 20, 24) // value offset
+        for (i, byte) in value.enumerated() { bytes[offset + 24 + i] = byte }
     }
 
     /// Creates one FILE record at `offset` with a valid USA and attributes.
@@ -82,7 +82,7 @@ struct NTFSIntegrityTests {
     }
 
     private func buildImage(dirty: Bool = false, validLog: Bool = true,
-                            hasBitmap: Bool = true) -> Image {
+                            hasBitmap: Bool = true, dirtyLog: Bool = false) -> Image {
         var bytes = [UInt8](repeating: 0, count: 1_048_576) // 1 MiB
         // Boot sector.
         write("NTFS    ", into: &bytes, at: 3)
@@ -99,39 +99,53 @@ struct NTFSIntegrityTests {
         for number in [0, 2, 3, 6] {
             let offset = base + number * recordSize
             switch number {
-            case 0: // $MFT: just an end marker.
+            case 0, 2:
                 fileRecord(&bytes, at: offset) { record, attr in
-                    put32(&record, attr, 0xFFFFFFFF)
+                    put32(&record, attr, 0x80)
+                    put32(&record, attr + 4, 72)
+                    record[attr + 8] = 1
+                    let length = number == 0 ? 16 : 2
+                    put64(&record, attr + 24, UInt64(length - 1))
+                    put16(&record, attr + 32, 64)
+                    for field in [40, 48, 56] { put64(&record, attr + field, UInt64(length * sector)) }
+                    record[attr + 64] = 0x11
+                    record[attr + 65] = UInt8(length)
+                    record[attr + 66] = number == 0 ? 1 : 32
+                    put32(&record, attr + 72, 0xFFFFFFFF)
                 }
-            case 2: // $LogFile: resident $DATA with RSTR restart marker.
+            case 3: // $Volume: $VOLUME_INFORMATION with flags at value offset 10.
                 fileRecord(&bytes, at: offset) { record, attr in
-                    var value = [UInt8](repeating: 0, count: 512)
-                    put64(&value, 0, 4242) // LSN
-                    write(validLog ? "RSTR" : "XXXX", into: &value, at: 16)
-                    residentAttribute(&record, at: attr, type: 0x80, value: value)
-                    put32(&record, attr + 16 + value.count, 0xFFFFFFFF)
-                }
-            case 3: // $Volume: $VOLUME_INFORMATION with flags at value offset 8.
-                fileRecord(&bytes, at: offset) { record, attr in
-                    var value = [UInt8](repeating: 0, count: 10)
-                    value[0] = 3 // major
-                    value[1] = 1 // minor
-                    put16(&value, 8, dirty ? 0x0001 : 0x0000)
+                    var value = [UInt8](repeating: 0, count: 12)
+                    value[8] = 3 // major
+                    value[9] = 1 // minor
+                    put16(&value, 10, dirty ? 0x0001 : 0x0000)
                     residentAttribute(&record, at: attr, type: 0x70, value: value)
-                    put32(&record, attr + 16 + value.count, 0xFFFFFFFF)
+                    put32(&record, attr + 24 + value.count, 0xFFFFFFFF)
                 }
             case 6: // $Bitmap: resident $DATA (non-empty).
                 fileRecord(&bytes, at: offset) { record, attr in
                     if hasBitmap {
-                        let value = [UInt8](repeating: 0xFF, count: 64)
+                        let value = [UInt8](repeating: 0xFF, count: 256)
                         residentAttribute(&record, at: attr, type: 0x80, value: value)
-                        put32(&record, attr + 16 + value.count, 0xFFFFFFFF)
+                        put32(&record, attr + 24 + value.count, 0xFFFFFFFF)
                     } else {
                         put32(&record, attr, 0xFFFFFFFF)
                     }
                 }
             default: break
             }
+        }
+        for offset in [32 * sector, 33 * sector] {
+            write(validLog ? "RSTR" : "XXXX", into: &bytes, at: offset)
+            put16(&bytes, offset + 4, 32)
+            put16(&bytes, offset + 6, 2)
+            put32(&bytes, offset + 16, UInt32(sector))
+            put16(&bytes, offset + 24, 40)
+            put16(&bytes, offset + 32, 0xA5A5)
+            put16(&bytes, offset + sector - 2, 0xA5A5)
+            put64(&bytes, offset + 40, 4242)
+            put16(&bytes, offset + 52, 0)
+            put16(&bytes, offset + 54, dirtyLog ? 0 : 2)
         }
         return Image(bytes: bytes)
     }
@@ -167,6 +181,18 @@ struct NTFSIntegrityTests {
         #expect(throws: NTFSIntegrity.Failure.self) {
             _ = try NTFSIntegrity.verify(reader: image.reader)
         }
+    }
+
+    @Test func signedButDirtyRestartPageIsRejected() {
+        let image = buildImage(dirtyLog: true)
+        #expect(throws: NTFSIntegrity.Failure.self) { try NTFSIntegrity.verify(reader: image.reader) }
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_RECOVERY_IMAGE"] != nil))
+    func checksImageCreatedByMkntfs() throws {
+        let path = try #require(ProcessInfo.processInfo.environment["EZNTFS_TEST_RECOVERY_IMAGE"])
+        let reader = RawDeviceReader(path: path)
+        #expect(try NTFSIntegrity.verify(reader: reader.read).passed)
     }
 
     @Test func missingBitmapIsRejected() throws {

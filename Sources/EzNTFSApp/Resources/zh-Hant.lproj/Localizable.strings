@@ -246,3 +246,7 @@
 "copyCheck.match" = "副本與來源檔案內容一致：%@";
 "copyCheck.mismatch" = "副本與來源檔案內容不一致：%@。請保留來源檔案，不要信賴該副本。";
 "copyCheck.failed" = "無法核對副本：%@";
+"error.recoveryHardwareUnknown" = "無法確認「%@」的穩定硬體身分，已保留唯讀存取。";
+"error.recoveryIdentityMismatch" = "「%@」的磁碟、分割區或 NTFS 卷身分與保護記錄不符，已保留唯讀存取。";
+"error.recoverySerialUnreadable" = "無法讀取「%@」的 NTFS 卷序號，已保留唯讀存取。";
+"error.recoveryIdentityHistoryMissing" = "「%@」的舊保護記錄缺少可核對的卷 UUID 或 NTFS 卷序號，已保留唯讀存取。";

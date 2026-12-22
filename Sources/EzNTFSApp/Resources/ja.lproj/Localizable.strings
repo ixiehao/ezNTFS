@@ -246,3 +246,7 @@
 "copyCheck.match" = "コピーは元のファイルと一致します：%@";
 "copyCheck.mismatch" = "コピーは元のファイルと一致しません：%@。元ファイルを保持し、このコピーを信用しないでください。";
 "copyCheck.failed" = "コピーを照合できませんでした：%@";
+"error.recoveryHardwareUnknown" = "「%@」のハードウェアを識別できません。読み取り専用のままです。";
+"error.recoveryIdentityMismatch" = "「%@」のディスク、パーティション、または NTFS ボリュームが保護記録と一致しません。読み取り専用のままです。";
+"error.recoverySerialUnreadable" = "「%@」の NTFS ボリュームのシリアル番号を読み取れません。読み取り専用のままです。";
+"error.recoveryIdentityHistoryMissing" = "「%@」の古い保護記録に照合できるボリューム UUID または NTFS シリアル番号がありません。読み取り専用のままです。";

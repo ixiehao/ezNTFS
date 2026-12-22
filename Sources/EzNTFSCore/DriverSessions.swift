@@ -138,7 +138,7 @@ final class DriverSessions: @unchecked Sendable {
         }
     }
 
-    func launch(_ target: ExternalVolume, uid: uid_t, path: String,
+    func launch(_ target: ExternalVolume, uid: uid_t, path: String, ntfsSerial: UInt64? = nil,
                 start: () throws -> DriverSupervisor) throws -> DriverSupervisor {
         try lock.withLock {
             let id = target.storageConnection
@@ -150,7 +150,7 @@ final class DriverSessions: @unchecked Sendable {
                 if !old.process.confirmedUnopened { try verifyExit(old.process) }
                 try retire(old)
             }
-            let record = try recovery.arm(target, boot: boot)
+            let record = try recovery.arm(target, boot: boot, ntfsSerial: ntfsSerial)
             let process: DriverSupervisor
             do { process = try start() }
             catch {
@@ -168,13 +168,13 @@ final class DriverSessions: @unchecked Sendable {
     /// No in-memory session may still be running for that storage connection:
     /// the gate is only for records whose writer has ended (e.g. after a
     /// service restart or USB disconnect). Native read-only mount is required.
-    func beginVerification(_ target: ExternalVolume, boot: UUID) throws -> RecoveryGate.Review {
+    func beginVerification(_ target: ExternalVolume, boot: UUID, observedSerial: UInt64?) throws -> RecoveryGate.Review {
         try lock.withLock {
             let id = target.storageConnection
             guard active[id]?.isEmpty != false, target.hasConfirmedNativeReadOnlyMount else {
                 throw EZError(Disks.pendingRecoveryMessage)
             }
-            return try recovery.beginReview(target, boot: boot)
+            return try recovery.beginReview(target, boot: boot, observedSerial: observedSerial)
         }
     }
 
@@ -182,9 +182,11 @@ final class DriverSessions: @unchecked Sendable {
     /// supplied closure, then archives the protection records. Identity drift,
     /// a second disconnect, or a vanished record fails closed.
     func completeVerification(_ review: RecoveryGate.Review, boot: UUID,
-                              target: ExternalVolume) throws {
+                              target: ExternalVolume, observedSerial: UInt64?) throws {
         try lock.withLock {
-            try recovery.completeReview(review, boot: boot, target: target) { try Disks.confirm(target) }
+            try recovery.completeReview(review, boot: boot, target: target, observedSerial: observedSerial) {
+                try Disks.confirm(target)
+            }
         }
     }
 

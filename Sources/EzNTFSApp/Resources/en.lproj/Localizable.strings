@@ -246,3 +246,7 @@
 "copyCheck.match" = "The copy matches the source file: %@";
 "copyCheck.mismatch" = "The copy does NOT match the source file: %@. Keep the source and do not trust this copy.";
 "copyCheck.failed" = "Could not verify the copy: %@";
+"error.recoveryHardwareUnknown" = "The hardware identity is unavailable for “%@”. Read-only access is kept.";
+"error.recoveryIdentityMismatch" = "“%@” does not match the recorded disk, partition, or NTFS volume. Read-only access is kept.";
+"error.recoverySerialUnreadable" = "Could not read the NTFS volume serial number for “%@”. Read-only access is kept.";
+"error.recoveryIdentityHistoryMissing" = "The old protection record for “%@” has no usable volume UUID or NTFS serial number. Read-only access is kept.";

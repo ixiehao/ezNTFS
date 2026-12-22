@@ -216,7 +216,7 @@ struct RecoveryGateTests {
             expectBlocked {
                 try gate.check(reconnected, boot: UUID(), trusting: [])
             }
-            expectBlocked {
+            expectBlocked(Disks.recoveryHardwareUnknownMessage) {
                 try gate.beginReview(reconnected, boot: UUID())
             }
             let sibling = volume(5, disk: reconnected.deviceConnection, serial: "connection:2", uuid: UUID(),
@@ -234,7 +234,7 @@ struct RecoveryGateTests {
             expectBlocked {
                 try gate.check(moved, boot: otherBoot, trusting: [])
             }
-            expectBlocked {
+            expectBlocked(Disks.recoveryIdentityMismatchMessage) {
                 try gate.beginReview(moved, boot: otherBoot)
             }
             #expect(try gate.snapshot().records.contains(trusted))
@@ -252,7 +252,7 @@ struct RecoveryGateTests {
             expectBlocked {
                 try gate.completeReview(review, boot: boot, target: current) { volume(3, uuid: uuid) }
             }
-            expectBlocked {
+            expectBlocked(Disks.recoveryIdentityMismatchMessage) {
                 try gate.completeReview(review, boot: boot, target: current) { volume(2, uuid: UUID()) }
             }
             expectBlocked {
@@ -271,6 +271,42 @@ struct RecoveryGateTests {
             let fresh = try gate.beginReview(current, boot: boot)
             try gate.completeReview(fresh, boot: boot, target: current) { current }
             try gate.check(current, boot: boot, trusting: [])
+            let archived = directory.appendingPathComponent(".reviewed.recovery-v1-\(replacement.version.uuidString)")
+            #expect(try JSONDecoder().decode(RecoveryGate.Record.self, from: Data(contentsOf: archived)) == replacement)
+        }
+    }
+
+    @Test func uuidLessRecoveryRequiresBothStableHardwareAndHistoricalNTFSSerial() throws {
+        try withDirectory { directory in
+            let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+            let before = volume(1, uuid: nil)
+            let current = volume(2, uuid: nil)
+            let original = try gate.arm(before, boot: boot, ntfsSerial: 1234)
+            expectBlocked(Disks.recoverySerialUnreadableMessage) { try gate.beginReview(current, boot: boot) }
+            expectBlocked(Disks.recoveryIdentityMismatchMessage) {
+                try gate.beginReview(current, boot: boot, observedSerial: 4321)
+            }
+            expectBlocked(Disks.recoveryIdentityMismatchMessage) {
+                try gate.beginReview(volume(3, serial: "different-disk", uuid: nil), boot: boot, observedSerial: 1234)
+            }
+            let review = try gate.beginReview(current, boot: boot, observedSerial: 1234)
+            expectBlocked {
+                try gate.completeReview(review, boot: boot, target: current, observedSerial: 1234) { volume(4, uuid: nil) }
+            }
+            #expect(try gate.snapshot().records == [original])
+            try gate.completeReview(review, boot: boot, target: current, observedSerial: 1234) { current }
+            #expect(try gate.snapshot().records.isEmpty)
+        }
+    }
+
+    @Test func uuidLessLegacyRecordCannotLearnItsIdentityAfterReconnect() throws {
+        try withDirectory { directory in
+            let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+            let original = try gate.arm(volume(1, uuid: nil), boot: boot)
+            expectBlocked(Disks.recoveryIdentityHistoryMissingMessage) {
+                try gate.beginReview(volume(2, uuid: nil), boot: boot, observedSerial: 1234)
+            }
+            #expect(try gate.snapshot().records == [original])
         }
     }
 }

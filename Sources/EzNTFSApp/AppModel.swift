@@ -966,6 +966,7 @@ final class AppModel: ObservableObject {
         guard activity == nil, let disk = disks.first(where: { $0.id == diskID }),
               canVerifyAndRecover(disk) else { return }
         select(diskID)
+        setMessage(nil)
         activityVolume = diskID
         activity = .verifying
         recoveryCancelRequested = false
@@ -991,13 +992,6 @@ final class AppModel: ObservableObject {
                 let current = try await Task.detached(priority: .utility) {
                     try Disks.confirm(disk)
                 }.value
-                if recoveryCancelRequested && !current.isWritable {
-                    // The service honoured the cancel; the record and read-only
-                    // mount are kept. Refresh to reconcile the real state.
-                    setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
-                    await refresh()
-                    return
-                }
                 guard current.isWritable else {
                     setMessage(InterfaceMessage("error.recoveryConfirm", arguments: [name]), error: true,
                                diagnostic: Disks.recoveryConfirmFailedMessage)
@@ -1009,11 +1003,6 @@ final class AppModel: ObservableObject {
                 await refresh()
             } catch {
                 guard !sleeping else { return }
-                if recoveryCancelRequested {
-                    setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
-                    await refresh()
-                    return
-                }
                 let detail = error.localizedDescription
                 if detail.hasPrefix(Disks.recoveryCancelledMessage) {
                     setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
@@ -1085,6 +1074,10 @@ final class AppModel: ObservableObject {
     }
 
     private func recoveryErrorKey(_ detail: String) -> String {
+        if detail.contains(Disks.recoveryHardwareUnknownMessage) { return "error.recoveryHardwareUnknown" }
+        if detail.contains(Disks.recoveryIdentityMismatchMessage) { return "error.recoveryIdentityMismatch" }
+        if detail.contains(Disks.recoverySerialUnreadableMessage) { return "error.recoverySerialUnreadable" }
+        if detail.contains(Disks.recoveryIdentityHistoryMissingMessage) { return "error.recoveryIdentityHistoryMissing" }
         if detail.hasPrefix(Disks.recoveryCancelledMessage) { return "notice.recoveryCancelled" }
         if detail.hasPrefix(Disks.recoveryWriterBusyMessage) { return "error.recoveryBusy" }
         if detail.hasPrefix(Disks.recoveryVerifyFailedMessage) || detail.contains("journal:")
@@ -1168,7 +1161,9 @@ final class AppModel: ObservableObject {
     private func presentDriverWarning(_ warning: DriverWarning, first: Bool) {
         driverWarnings.removeAll { $0.scope == warning.scope }
         driverWarnings.insert(warning, at: first ? 0 : driverWarnings.endIndex)
-        if selected?.deviceConnection == warning.device { setMessage(nil) }
+        if selected?.deviceConnection == warning.device, message?.key.hasPrefix("error.recovery") != true {
+            setMessage(nil)
+        }
     }
 
     func acknowledgeDriverWarning() {

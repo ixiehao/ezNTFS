@@ -45,6 +45,8 @@ if set(re.findall(r'^    case \w+ = "([\w-]+)"$', language_source, re.MULTILINE)
 
 app_keys = check_catalogs(APP / "Resources", "Localizable.strings")
 swift = "\n".join(path.read_text(encoding="utf-8") for path in APP.glob("*.swift"))
+# A string used only for hasPrefix is a category, not a translation key.
+swift = re.sub(r'\.hasPrefix\(\s*"[^"\n]+"\s*\)', '', swift)
 prefixes = "|".join(sorted({re.escape(key.split(".")[0]) for key in app_keys}))
 used = set(re.findall(r'"((?:' + prefixes + r')\.[\w.]+)"', swift))
 if used != app_keys:

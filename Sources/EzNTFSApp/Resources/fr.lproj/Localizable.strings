@@ -246,3 +246,7 @@
 "copyCheck.match" = "La copie correspond au fichier source : %@";
 "copyCheck.mismatch" = "La copie ne correspond PAS au fichier source : %@. Conservez la source et ne faites pas confiance à cette copie.";
 "copyCheck.failed" = "Impossible de vérifier la copie : %@";
+"error.recoveryHardwareUnknown" = "Impossible d’identifier le matériel de « %@ ». L’accès reste en lecture seule.";
+"error.recoveryIdentityMismatch" = "Le disque, la partition ou le volume NTFS de « %@ » ne correspond pas au registre de protection. L’accès reste en lecture seule.";
+"error.recoverySerialUnreadable" = "Impossible de lire le numéro de série NTFS de « %@ ». L’accès reste en lecture seule.";
+"error.recoveryIdentityHistoryMissing" = "L’ancien registre de « %@ » ne contient aucun UUID de volume ni numéro de série NTFS utilisable. L’accès reste en lecture seule.";

@@ -66,7 +66,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in passingReport() },
+                verify: { _, _ in passingReport() },
                 begin: { review },
                 complete: { _, _ in completed.set() },
                 remount: { remounted.set() },
@@ -89,7 +89,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .inUse },
-                verify: { _ in touched.set(); return passingReport() },
+                verify: { _, _ in touched.set(); return passingReport() },
                 begin: { review },
                 complete: { _, _ in touched.set() },
                 remount: { touched.set() },
@@ -106,7 +106,7 @@ struct RecoveryServiceTests {
         let actions = RecoveryService.Actions(
             confirm: { throw Self.failure("identity drift") },
             writer: { .idle },
-            verify: { _ in passingReport() },
+            verify: { _, _ in passingReport() },
             begin: { fatalError("should not open gate") },
             complete: { _, _ in Issue.record("record retired") },
             remount: { Issue.record("remounted") },
@@ -121,7 +121,7 @@ struct RecoveryServiceTests {
         let actions = RecoveryService.Actions(
             confirm: { volume(2, readOnly: false) },
             writer: { .idle },
-            verify: { _ in passingReport() },
+            verify: { _, _ in passingReport() },
             begin: { fatalError("should not open gate") },
             complete: { _, _ in Issue.record("record retired") },
             remount: { Issue.record("remounted") },
@@ -142,7 +142,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in throw NTFSIntegrity.Failure.dirtyVolume("dirty") },
+                verify: { _, _ in throw NTFSIntegrity.Failure.dirtyVolume("dirty") },
                 begin: { review },
                 complete: { _, _ in retired.set() },
                 remount: { Issue.record("remounted") },
@@ -167,13 +167,13 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in passingReport() },
+                verify: { _, _ in passingReport() },
                 begin: { review },
                 complete: { _, _ in throw Self.failure("gate drift") },
                 remount: { remounted.set() },
                 confirmWritable: { Issue.record("confirmed") })
 
-            expectFailure(.gate(Disks.pendingRecoveryMessage)) {
+            expectFailure(.gate("gate drift")) {
                 try RecoveryService.verifyAndRestore(actions: actions)
             }
             #expect(!remounted.value)
@@ -192,7 +192,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in passingReport() },
+                verify: { _, _ in passingReport() },
                 begin: { review },
                 complete: { _, _ in },
                 remount: { throw Self.failure("mount point busy") },
@@ -214,7 +214,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in passingReport() },
+                verify: { _, _ in passingReport() },
                 begin: { review },
                 complete: { _, _ in },
                 remount: {},
@@ -230,7 +230,7 @@ struct RecoveryServiceTests {
         let actions = RecoveryService.Actions(
             confirm: { volume(2) },
             writer: { .idle },
-            verify: { _ in passingReport() },
+            verify: { _, _ in passingReport() },
             begin: { throw EZError(Disks.pendingRecoveryMessage) },
             complete: { _, _ in Issue.record("record retired") },
             remount: { Issue.record("remounted") },
@@ -252,7 +252,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in cancel.set(); return passingReport() },
+                verify: { _, _ in cancel.set(); return passingReport() },
                 begin: { review },
                 complete: { _, _ in retired.set() },
                 remount: { Issue.record("must not remount after cancel") },
@@ -273,7 +273,7 @@ struct RecoveryServiceTests {
         let actions = RecoveryService.Actions(
             confirm: { volume(2) },
             writer: { .idle },
-            verify: { _ in Issue.record("must not verify after cancel"); return passingReport() },
+            verify: { _, _ in Issue.record("must not verify after cancel"); return passingReport() },
             begin: { Issue.record("must not open gate after cancel"); fatalError() },
             complete: { _, _ in Issue.record("record retired") },
             remount: { Issue.record("remounted") },
@@ -291,7 +291,7 @@ struct RecoveryServiceTests {
         let actions = RecoveryService.Actions(
             confirm: { volume(2) },
             writer: { .idle },
-            verify: { _ in Issue.record("must not re-verify"); return passingReport() },
+            verify: { _, _ in Issue.record("must not re-verify"); return passingReport() },
             begin: { fatalError("record was already archived") },
             complete: { _, _ in Issue.record("record retired twice") },
             remount: { remounted.set() },
@@ -315,7 +315,7 @@ struct RecoveryServiceTests {
             let actions = RecoveryService.Actions(
                 confirm: { volume(2) },
                 writer: { .idle },
-                verify: { _ in passingReport() },
+                verify: { _, _ in passingReport() },
                 begin: { review },
                 complete: { _, _ in },
                 remount: { throw Self.failure("mount point busy") },

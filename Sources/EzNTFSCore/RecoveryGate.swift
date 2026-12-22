@@ -12,6 +12,7 @@ public struct RecoveryGate: Sendable {
         let connection: UInt64
         let fingerprint: DiskFingerprint
         let volumeUUID: UUID?
+        let ntfsSerial: UInt64?
 
         var sessionConnection: UInt64 { storageConnection ?? deviceConnection }
 
@@ -39,10 +40,21 @@ public struct RecoveryGate: Sendable {
                     || fingerprint.partitionBytes == attached.partitionBytes)
         }
 
-        func canVerify(_ target: ExternalVolume) -> Bool {
-            guard let volumeUUID, volumeUUID == target.volumeUUID else { return false }
-            return Self.identifiesHardware(fingerprint) && fingerprint == target.fingerprint
-                && fingerprint.partitionBytes > 0
+        func verifyIdentity(_ target: ExternalVolume, observedSerial: UInt64?) throws {
+            guard Self.identifiesHardware(fingerprint), Self.identifiesHardware(target.fingerprint),
+                  fingerprint.partitionBytes > 0 else { throw EZError(Disks.recoveryHardwareUnknownMessage) }
+            guard fingerprint == target.fingerprint else { throw EZError(Disks.recoveryIdentityMismatchMessage) }
+            if let before = volumeUUID, let after = target.volumeUUID, before != after {
+                throw EZError(Disks.recoveryIdentityMismatchMessage)
+            }
+            if let ntfsSerial, ntfsSerial != 0 {
+                guard let observedSerial, observedSerial != 0 else {
+                    throw EZError(Disks.recoverySerialUnreadableMessage)
+                }
+                guard ntfsSerial == observedSerial else { throw EZError(Disks.recoveryIdentityMismatchMessage) }
+            } else if volumeUUID == nil || target.volumeUUID == nil {
+                throw EZError(Disks.recoveryIdentityHistoryMissingMessage)
+            }
         }
 
         private static func identifiesHardware(_ fingerprint: DiskFingerprint) -> Bool {
@@ -55,6 +67,8 @@ public struct RecoveryGate: Sendable {
         fileprivate let boot: UUID
         fileprivate let connection: UInt64
         fileprivate let storageConnection: UInt64
+        fileprivate let fileSystemID: Data?
+        let observedSerial: UInt64?
     }
 
     struct Snapshot {
@@ -93,11 +107,12 @@ public struct RecoveryGate: Sendable {
         } catch { throw pending }
     }
 
-    func arm(_ target: ExternalVolume, boot: UUID) throws -> Record {
+    func arm(_ target: ExternalVolume, boot: UUID, ntfsSerial: UInt64? = nil) throws -> Record {
         try validateDirectory()
         let record = Record(version: UUID(), boot: boot, deviceConnection: target.deviceConnection,
                             storageConnection: target.storageConnection,
-                            connection: target.connection, fingerprint: target.fingerprint, volumeUUID: target.volumeUUID)
+                            connection: target.connection, fingerprint: target.fingerprint, volumeUUID: target.volumeUUID,
+                            ntfsSerial: ntfsSerial)
         let staged = path(".recovery-stage-\(record.version.uuidString)")
         let fd = open(staged, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0o600)
         guard fd >= 0 else { throw pending }
@@ -131,24 +146,32 @@ public struct RecoveryGate: Sendable {
               }) else { throw pending }
     }
 
-    func beginReview(_ target: ExternalVolume, boot: UUID) throws -> Review {
+    func beginReview(_ target: ExternalVolume, boot: UUID, observedSerial: UInt64? = nil) throws -> Review {
         let state = try snapshot()
         let matching = state.records.filter { $0.matches(target, wholeDisk: false) }
             .sorted { $0.version.uuidString < $1.version.uuidString }
         guard target.hasConfirmedNativeReadOnlyMount, !state.hasLegacyEntries, !matching.isEmpty,
-              matching.allSatisfy({ $0.canVerify(target) && !$0.isFromCurrentConnection(target, boot: boot) })
+              matching.allSatisfy({ !$0.isFromCurrentConnection(target, boot: boot) })
         else { throw pending }
-        return Review(records: matching, boot: boot, connection: target.connection, storageConnection: target.storageConnection)
+        for record in matching { try record.verifyIdentity(target, observedSerial: observedSerial) }
+        return Review(records: matching, boot: boot, connection: target.connection,
+                      storageConnection: target.storageConnection, fileSystemID: target.mount?.fileSystemID,
+                      observedSerial: observedSerial)
     }
 
     // The verifier is an internal service capability. Neither a successful
     // native read-only mount nor a user acknowledgement can clear the journal.
-    func completeReview(_ review: Review, boot: UUID, target: ExternalVolume,
+    func completeReview(_ review: Review, boot: UUID, target: ExternalVolume, observedSerial: UInt64? = nil,
                         independentlyVerify: () throws -> ExternalVolume) throws {
-        guard try beginReview(target, boot: boot) == review else { throw pending }
+        guard try beginReview(target, boot: boot, observedSerial: observedSerial) == review else { throw pending }
         let verified = try independentlyVerify()
-        guard try beginReview(verified, boot: boot) == review else { throw pending }
-        for record in review.records { try retire(record) }
+        guard try beginReview(verified, boot: boot, observedSerial: observedSerial) == review else { throw pending }
+        for record in review.records {
+            let name = filename(record)
+            let archived = path(".reviewed" + name)
+            guard renamex_np(path(name), archived, UInt32(RENAME_EXCL)) == 0 else { throw pending }
+            try synchronizeDirectory()
+        }
     }
 
     private func filename(_ record: Record) -> String { Self.prefix + record.version.uuidString }

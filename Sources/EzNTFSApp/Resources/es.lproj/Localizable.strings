@@ -246,3 +246,7 @@
 "copyCheck.match" = "La copia coincide con el archivo de origen: %@";
 "copyCheck.mismatch" = "La copia NO coincide con el archivo de origen: %@. Conserva el original y no confíes en esta copia.";
 "copyCheck.failed" = "No se pudo verificar la copia: %@";
+"error.recoveryHardwareUnknown" = "No se puede identificar el dispositivo de «%@». Se conserva el acceso de solo lectura.";
+"error.recoveryIdentityMismatch" = "El disco, la partición o el volumen NTFS de «%@» no coincide con el registro de protección. Se conserva el acceso de solo lectura.";
+"error.recoverySerialUnreadable" = "No se pudo leer el número de serie del volumen NTFS de «%@». Se conserva el acceso de solo lectura.";
+"error.recoveryIdentityHistoryMissing" = "El registro anterior de «%@» no tiene un UUID ni un número de serie NTFS verificable. Se conserva el acceso de solo lectura.";
