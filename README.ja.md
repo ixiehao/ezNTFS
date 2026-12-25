@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · 日本語 · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-ja.webp" width="790" alt="ezNTFS — Mac で NTFS に 書き込もう。 ドライブのマウント、コピーの検証、安全な取り外し。"></p>
+
 Windows で使っていた NTFS ドライブは、Mac でファイルを開けても書き込めないことがあります。無料のオープンソースアプリ ezNTFS なら、再フォーマットせずに Finder で読み書きできます。
 
 よく使うドライブは個別に自動マウントできます。NTFS の読み書きには NTFS-3G と macFUSE を使っています。

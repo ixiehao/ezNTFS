@@ -2,6 +2,8 @@
 
 [English](README.md) · 简体中文 · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hans.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 轻松读写硬盘 挂载硬盘、复制并校验、安全弹出。"></p>
+
 Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。
 
 常用的盘可以单独开启自动挂载。底层读写由 NTFS-3G 和 macFUSE 提供。

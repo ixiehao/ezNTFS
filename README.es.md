@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · Español · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-es.webp" width="790" alt="ezNTFS — Escribe en NTFS desde tu Mac. Monta discos, verifica las copias y expúlsalos con seguridad."></p>
+
 ¿Tu Mac lee el disco NTFS, pero no puede escribir en él? Con ezNTFS, gratis y de código abierto, lee y escribe desde Finder sin formatear el disco.
 
 Activa el montaje automático para los discos que usas a menudo. ezNTFS utiliza NTFS-3G y macFUSE.
