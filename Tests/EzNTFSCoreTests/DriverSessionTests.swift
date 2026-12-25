@@ -33,7 +33,7 @@ struct DriverSessionTests {
         defer { try? fm.removeItem(at: root) }
         let sessions = DriverSessions(directory: root, boot: boot)
         for n: UInt64 in [1,2] {
-            let child = try sessions.launch(target(n), uid: getuid(), path: "mock") {
+            let child = try sessions.launch(target(n), uid: getuid(), path: "mock", ntfsSerial: n) {
                 try DriverSupervisor(executable: "/bin/sh", arguments: ["-c",
                     "echo 'EZNTFS/1 READY'; echo 'EZNTFS/1 \(n == 1 ? "DONE" : "ERROR")'"])
             }
@@ -68,7 +68,7 @@ struct DriverSessionTests {
         let path = root.appendingPathComponent("mount").path
         let uid = getuid()
         let ready = DispatchSemaphore(value: 0)
-        let process = try sessions.launch(target(1), uid: uid, path: path) {
+        let process = try sessions.launch(target(1), uid: uid, path: path, ntfsSerial: 1) {
             try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
                 while [ ! -f "$1" ]; do sleep 0.02; done
                 printf 'EZNTFS/1 READY 536870912\\n'
@@ -166,8 +166,9 @@ struct DriverSessionTests {
             if rmdir(path.path) == 0 { try? fm.removeItem(at: root) }
         }
         func start() throws {
+            let serial = try NTFSIntegrity.volumeSerial(reader: RawDeviceReader(path: image.path).read)
             try Mounting.startDriver(driver, source: image.path, destination: path, label: "EZGATE",
-                                      uid: getuid(), gid: getgid(), target: v, sessions: sessions)
+                                      uid: getuid(), gid: getgid(), target: v, ntfsSerial: serial, sessions: sessions)
         }
         try start()
         let payload = Data(repeating: 0x79, count: 4_194_311)

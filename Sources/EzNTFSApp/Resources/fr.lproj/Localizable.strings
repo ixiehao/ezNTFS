@@ -46,6 +46,7 @@
 "error.autoMountOff" = "Activez d’abord « Monter à la connexion » dans les réglages.";
 "error.busy" = "Le disque est utilisé. Fermez les fenêtres ou fichiers qui l’utilisent, puis réessayez.";
 "error.mountReleasePending" = "macOS utilise encore cette partition NTFS. Fermez les apps qui l’utilisent, puis réessayez le montage. En cas de nouvel échec, laissez le disque connecté et redémarrez le Mac.";
+"error.mountIdentityMissing" = "Impossible d’obtenir l’UUID du volume ou son numéro de série NTFS. Le montage en lecture-écriture a été interrompu. Reconnectez le disque et réessayez.";
 "disk.attention" = "Éjection sûre non confirmée";
 "error.ejectWrite" = "Une écriture ou une synchronisation a échoué sur « %@ ». Des modifications récentes peuvent manquer. Arrêtez d’écrire et conservez les originaux. Si le disque est encore connecté, éteignez le Mac avant de le débrancher. Vérifiez les fichiers après reconnexion.";
 "error.ejectUnconfirmed" = "Impossible de confirmer l’éjection sûre de « %@ ». Laissez le disque connecté, fermez les fichiers ouverts et réessayez. En cas de doute, éteignez le Mac avant de débrancher le disque et vérifiez les modifications récentes.";

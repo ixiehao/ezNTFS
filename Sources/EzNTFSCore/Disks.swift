@@ -92,6 +92,7 @@ public enum Disks {
     public static let recoveryIdentityMismatchMessage = "磁盘、分区或 NTFS 卷身份与保护记录不一致。"
     public static let recoverySerialUnreadableMessage = "无法读取当前 NTFS 卷序列号。"
     public static let recoveryIdentityHistoryMissingMessage = "旧保护记录缺少可比较的卷 UUID 和 NTFS 卷序列号。"
+    public static let mountIdentityMissingMessage = "无法取得卷 UUID 或 NTFS 卷序列号，已停止读写挂载。"
     public static let recoveryRemountFailedMessage = "核验通过，但按原路径恢复读写失败，可安全重试。"
     public static let recoveryConfirmFailedMessage = "系统挂载表与驱动会话尚未同时确认读写，请稍后刷新。"
     public static let recoveryCancelledMessage = "已取消核验，保护记录与只读访问已保留。"

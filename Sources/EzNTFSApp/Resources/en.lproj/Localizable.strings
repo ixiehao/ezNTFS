@@ -46,6 +46,7 @@
 "error.autoMountOff" = "Turn on Mount on Connection in Settings first.";
 "error.busy" = "The disk is in use. Close windows or files using it, then try again.";
 "error.mountReleasePending" = "macOS is still holding this NTFS partition. Close any apps using it and retry the mount. If it still fails, keep the drive connected and restart your Mac.";
+"error.mountIdentityMissing" = "The volume UUID and NTFS serial number could not be obtained. Read-write mounting stopped. Reconnect the drive and try again.";
 "disk.attention" = "Safe ejection unconfirmed";
 "error.ejectWrite" = "A write or sync failed on “%@”. Recent changes may be missing. Stop writing and keep the originals. If still connected, shut down before unplugging. Check the files after reconnecting.";
 "error.ejectUnconfirmed" = "Could not confirm safe ejection of “%@”. Keep it connected, close open files and retry. If still uncertain, shut down before unplugging and check recent changes.";
