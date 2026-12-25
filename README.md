@@ -2,6 +2,8 @@
 
 English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-en.webp" width="790" alt="ezNTFS — Write to NTFS on Mac, verify copies and safely eject external drives."></p>
+
 Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.
 
 Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and macFUSE.

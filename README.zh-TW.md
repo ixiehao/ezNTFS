@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hant.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 輕鬆讀寫硬碟 掛載硬碟、複製並驗證、安全退出。"></p>
+
 Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫入？ezNTFS 免費且開放原始碼，讓你直接在 Finder 讀寫，無須重新格式化，原有檔案照常保留。
 
 可為常用磁碟啟用自動掛載。ezNTFS 使用 NTFS-3G 和 macFUSE。

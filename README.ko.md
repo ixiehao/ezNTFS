@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · 한국어
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-ko.webp" width="790" alt="ezNTFS — Mac에서 NTFS 디스크에 쓰세요. 디스크 마운트, 복사 검증, 안전하게 추출."></p>
+
 Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리는데 저장이 안 되나요? 무료 오픈 소스 앱 ezNTFS를 사용하면 디스크를 다시 포맷하지 않고 Finder에서 파일을 읽고 쓸 수 있습니다.
 
 자주 사용하는 디스크에는 자동 마운트를 켜 두세요. ezNTFS는 NTFS-3G와 macFUSE를 사용합니다.

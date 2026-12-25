@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · Русский · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/ezntfs-overview-ru.webp" width="790" alt="ezNTFS — Запись на NTFS на вашем Mac. Монтируйте диски, проверяйте копии и безопасно извлекайте."></p>
+
 NTFS на Mac только для чтения? С ezNTFS можно записывать файлы в Finder без форматирования. Бесплатно, с открытым кодом.
 
 Для часто используемых дисков можно настроить автомонтирование. ezNTFS использует NTFS-3G и macFUSE.
