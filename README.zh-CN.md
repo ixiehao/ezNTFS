@@ -12,20 +12,20 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。
 
-## 下载 0.5.12 正式版
+## 下载 0.5.13 正式版
 
 | Mac | 最低系统 | 安装包 |
 | --- | --- | --- |
-| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.12/ezNTFS-0.5.12-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.12/ezNTFS-0.5.12-Mac-Intel-Monterey-Setup.zip) |
+| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.13/ezNTFS-0.5.13-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.13/ezNTFS-0.5.13-Mac-Intel-Monterey-Setup.zip) |
 
-[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.12) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
+[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.13) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
 <img src="docs/images/promo-cover-zh-Hans.webp" width="660" alt="ezNTFS：在 Mac 读写 NTFS 硬盘，免费开源，无需重新格式化。画面为外置硬盘示意图。">
 
 ## 应用语言
 
-0.5.12 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
+0.5.13 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
 
 ## 安装
 
