@@ -46,6 +46,7 @@
 "error.autoMountOff" = "请先在设置中开启「插盘后自动挂载」。";
 "error.busy" = "硬盘仍被系统或其他应用占用。请关闭正在使用它的窗口或文件，再重试。";
 "error.mountReleasePending" = "macOS 仍占用这个 NTFS 分区。请关闭正在使用它的应用，再重试挂载。如果仍然失败，请让硬盘保持连接并重启 Mac。";
+"error.mountIdentityMissing" = "无法取得卷 UUID 或 NTFS 卷序列号，已停止读写挂载。请重新连接硬盘后重试。";
 "disk.attention" = "未确认安全弹出";
 "error.ejectWrite" = "「%@」写入或同步失败，最近的更改可能没保存。请停止写入，保留源文件。若硬盘仍连接，请关机后再拔线，重新连接后核对文件。";
 "error.ejectUnconfirmed" = "无法确认「%@」已安全弹出。请保持连接，关闭正在使用它的文件后重试。仍无法确认时，请关机后再拔线，并核对最近写入的文件。";

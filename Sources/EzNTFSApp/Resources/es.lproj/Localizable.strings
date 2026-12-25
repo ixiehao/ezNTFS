@@ -46,6 +46,7 @@
 "error.autoMountOff" = "Activa primero «Montar al conectar» en Ajustes.";
 "error.busy" = "El disco está en uso. Cierra las ventanas o archivos que lo estén usando e inténtalo de nuevo.";
 "error.mountReleasePending" = "macOS sigue usando esta partición NTFS. Cierra las apps que la usan y vuelve a intentar montarla. Si vuelve a fallar, deja el disco conectado y reinicia el Mac.";
+"error.mountIdentityMissing" = "No se pudo obtener el UUID del volumen ni el número de serie NTFS. Se detuvo el montaje de lectura y escritura. Vuelve a conectar la unidad e inténtalo de nuevo.";
 "disk.attention" = "Expulsión segura sin confirmar";
 "error.ejectWrite" = "Falló una escritura o sincronización en «%@». Es posible que falten cambios recientes. Deja de escribir y conserva los archivos originales. Si el disco sigue conectado, apaga el Mac antes de desconectarlo. Comprueba los archivos al volver a conectarlo.";
 "error.ejectUnconfirmed" = "No se pudo confirmar la expulsión segura de «%@». Déjalo conectado, cierra los archivos abiertos e inténtalo de nuevo. Si sigues sin poder confirmarlo, apaga el Mac antes de desconectarlo y revisa los cambios recientes.";

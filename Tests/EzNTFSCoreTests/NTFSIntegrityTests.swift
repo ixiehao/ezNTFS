@@ -159,6 +159,56 @@ struct NTFSIntegrityTests {
         #expect(report.checks[.allocationBitmap] == true)
     }
 
+    @Test(arguments: [false, true])
+    func legacyRecoveryUsesIndependentNTFSIntegrityChecks(dirty: Bool) throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ezntfs-legacy-integrity-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false,
+                                                attributes: [.posixPermissions: 0o700])
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let image = buildImage(dirty: dirty)
+        let fingerprint = DiskFingerprint(serial: "fixture-hardware", vendor: 1, product: 2,
+                                          partitionOffset: 4096, partitionBytes: totalSectors * UInt64(sector))
+        @Sendable func volume(_ connection: UInt64) -> ExternalVolume {
+            ExternalVolume(connection: connection, deviceConnection: connection + 10, fingerprint: fingerprint,
+                           partition: "disk99s1", wholeDisk: "disk99", name: "Fixture",
+                           mount: VolumeMount(path: "/unused", kind: "ntfs", readOnly: true),
+                           fileSystemConfirmed: true, arbitrationMounted: true)
+        }
+        let boot = UUID()
+        let gate = RecoveryGate(directory: directory, requireProtectedPath: false)
+        let original = try writeLegacyRecoveryRecord(volume(1), boot: boot, in: directory)
+        let current = volume(2)
+        let actions = RecoveryService.Actions(
+            confirm: { current },
+            writer: { .idle },
+            verify: { volume, review in
+                try NTFSIntegrity.verify(reader: image.reader, expectedSerial: review.observedSerial,
+                                         expectedBytes: volume.fingerprint.partitionBytes)
+            },
+            begin: {
+                try gate.beginReview(current, boot: boot, observedSerial: NTFSIntegrity.volumeSerial(reader: image.reader))
+            },
+            complete: { review, confirm in
+                try gate.completeReview(review, boot: boot, target: current,
+                                        observedSerial: NTFSIntegrity.volumeSerial(reader: image.reader),
+                                        independentlyVerify: confirm)
+            },
+            remount: {
+                #expect(!dirty)
+                try gate.check(current, boot: boot, trusting: [])
+            },
+            confirmWritable: { #expect(!dirty) })
+        if dirty {
+            #expect(throws: RecoveryService.Failure.self) { try RecoveryService.verifyAndRestore(actions: actions) }
+            #expect(try gate.snapshot().records == [original])
+        } else {
+            let result = try RecoveryService.verifyAndRestore(actions: actions)
+            #expect(result.report.passed && result.remounted)
+            #expect(try gate.snapshot().records.isEmpty)
+        }
+    }
+
     @Test func expectedIdentityMustMatchBootSector() throws {
         let image = buildImage()
         #expect(throws: NTFSIntegrity.Failure.self) {

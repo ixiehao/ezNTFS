@@ -1284,6 +1284,8 @@ final class AppModel: ObservableObject {
         let lower = cause.lowercased()
         if cause.hasPrefix(Mounting.releasePendingMessage) {
             setMessage("error.mountReleasePending", error: true, diagnostic: detail)
+        } else if cause.hasPrefix(Disks.mountIdentityMissingMessage) {
+            setMessage("error.mountIdentityMissing", error: true, diagnostic: detail)
         } else if let failure = Mounting.mountPointFailure(in: cause) {
             let message: InterfaceMessage
             switch (failure.conflict, failure.code) {

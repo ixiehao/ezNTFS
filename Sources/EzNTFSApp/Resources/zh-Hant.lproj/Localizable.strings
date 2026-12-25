@@ -46,6 +46,7 @@
 "error.autoMountOff" = "請先在設定中開啟「插入磁碟後自動掛載」。";
 "error.busy" = "硬碟仍被系統或其他應用佔用。請關閉正在使用它的窗口或檔案，再重試。";
 "error.mountReleasePending" = "macOS 仍佔用這個 NTFS 分割區。請關閉正在使用它的應用，再重試掛載。如果仍然失敗，請讓硬碟保持連接並重新啟動 Mac。";
+"error.mountIdentityMissing" = "無法取得卷 UUID 或 NTFS 卷序號，已停止讀寫掛載。請重新連接硬碟後重試。";
 "disk.attention" = "尚未確認安全退出";
 "error.ejectWrite" = "「%@」寫入或同步失敗，最近的更改可能未儲存。請停止寫入，保留原始檔案。若硬碟仍連接，請關機後再拔下連接線，重新連接後核對檔案。";
 "error.ejectUnconfirmed" = "無法確認「%@」已安全退出。請保持連接，關閉正在使用它的檔案後重試。仍無法確認時，請關機後再拔下連接線，並核對最近寫入的檔案。";

@@ -13,6 +13,9 @@ public struct RecoveryGate: Sendable {
         let fingerprint: DiskFingerprint
         let volumeUUID: UUID?
         let ntfsSerial: UInt64?
+        // Absent in records written through 0.5.12, including records whose
+        // optional NTFS serial was omitted by the JSON encoder.
+        let identityVersion: Int?
 
         var sessionConnection: UInt64 { storageConnection ?? deviceConnection }
 
@@ -53,7 +56,16 @@ public struct RecoveryGate: Sendable {
                 }
                 guard ntfsSerial == observedSerial else { throw EZError(Disks.recoveryIdentityMismatchMessage) }
             } else if volumeUUID == nil || target.volumeUUID == nil {
-                throw EZError(Disks.recoveryIdentityHistoryMissingMessage)
+                guard identityVersion == nil else {
+                    throw EZError(Disks.recoveryIdentityHistoryMissingMessage)
+                }
+                // Older records may have no comparable filesystem identity.
+                // The exact stable hardware and partition match above allows
+                // an explicit review, using today's NTFS serial throughout
+                // the independent integrity check and final remount.
+                guard let observedSerial, observedSerial != 0 else {
+                    throw EZError(Disks.recoverySerialUnreadableMessage)
+                }
             }
         }
 
@@ -108,11 +120,14 @@ public struct RecoveryGate: Sendable {
     }
 
     func arm(_ target: ExternalVolume, boot: UUID, ntfsSerial: UInt64? = nil) throws -> Record {
+        guard target.volumeUUID != nil || (ntfsSerial ?? 0) != 0 else {
+            throw EZError(Disks.mountIdentityMissingMessage)
+        }
         try validateDirectory()
         let record = Record(version: UUID(), boot: boot, deviceConnection: target.deviceConnection,
                             storageConnection: target.storageConnection,
                             connection: target.connection, fingerprint: target.fingerprint, volumeUUID: target.volumeUUID,
-                            ntfsSerial: ntfsSerial)
+                            ntfsSerial: ntfsSerial, identityVersion: 1)
         let staged = path(".recovery-stage-\(record.version.uuidString)")
         let fd = open(staged, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0o600)
         guard fd >= 0 else { throw pending }
