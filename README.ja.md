@@ -10,7 +10,7 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 [愛発電で開発を支援](https://ifdian.net/a/ixiehao)
 
-**同じ開発者の新しいアプリ：**[Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ja/) — 楽曲を一行ずつ練習して歌えるようにする、無料の Mac アプリです。手持ちの音源と歌詞を読み込み、一行ずつループ・スロー・キー変更で歌えるまで練習できます。
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ja/"><img src="website/assets/apps/singyourwayup-card-ja.webp" width="660" alt="Sing Your Way Up —— 一行ずつ、歌えるように。自分の曲と歌詞を読み込み、この Mac で整列。1 行ずつ繰り返し、速度とキーを調整。"></a></p>
 
 ## コピーして検証
 

@@ -10,7 +10,7 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 [在愛發電支持開發](https://ifdian.net/a/ixiehao)
 
-**同一位開發者的新應用：**[歌王練成記](https://ixiehao.github.io/SingYourWayUp/zh/) —— 免費開源的 Mac 逐句練唱應用。匯入自己的音訊與歌詞，在本機自動對齊，再逐句循環、放慢、換調，直到能把這一句唱下來。
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王練成記 —— 匯入自己的歌曲與歌詞，在本機對齊，再逐句循環、放慢和換調，一句一句把歌學會。"></a></p>
 
 ## 複製並驗證
 

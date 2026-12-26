@@ -10,7 +10,7 @@ Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리�
 
 [Afdian에서 개발 후원하기](https://ifdian.net/a/ixiehao)
 
-**같은 개발자의 새 앱:** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ko/) — 노래를 한 줄씩 익혀 부를 수 있게 돕는 무료 Mac 앱입니다. 직접 준비한 음원과 가사를 불러와 한 줄씩 반복하고, 느리게 듣고, 키를 바꿔 가며 연습할 수 있습니다.
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ko/"><img src="website/assets/apps/singyourwayup-card-ko.webp" width="660" alt="Sing Your Way Up —— 한 줄씩, 노래를 배워요. 내 노래와 가사를 불러와 Mac에서 정렬하고, 한 줄씩 반복하며 속도와 키를 바꿔요."></a></p>
 
 ## 복사 및 검증
 

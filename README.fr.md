@@ -10,7 +10,7 @@ Activez le montage automatique pour les disques que vous utilisez régulièremen
 
 [Soutenir le développement sur Afdian](https://ifdian.net/a/ixiehao)
 
-**Nouveau du même développeur :** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — une application Mac gratuite et open source pour apprendre une chanson ligne par ligne. Importez votre audio et vos paroles, puis répétez, ralentissez et transposez chaque ligne jusqu’à pouvoir la chanter.
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/"><img src="website/assets/apps/singyourwayup-card-en.webp" width="660" alt="Sing Your Way Up — une application Mac gratuite pour apprendre une chanson ligne par ligne : importez votre audio et vos paroles, puis répétez, ralentissez et transposez chaque ligne."></a></p>
 
 ## Copier et vérifier
 

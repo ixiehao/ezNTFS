@@ -10,7 +10,7 @@ Activa el montaje automático para los discos que usas a menudo. ezNTFS utiliza 
 
 [Apoyar el desarrollo en Afdian](https://ifdian.net/a/ixiehao)
 
-**Nuevo del mismo desarrollador:** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — una app gratuita y de código abierto para Mac que ayuda a aprender una canción línea a línea. Usa tu propio audio y tu letra, y repite, ralentiza y transpón cada línea hasta poder cantarla.
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/"><img src="website/assets/apps/singyourwayup-card-en.webp" width="660" alt="Sing Your Way Up — una app gratuita para Mac que ayuda a aprender una canción línea a línea: usa tu propio audio y tu letra, y repite, ralentiza y transpón cada línea."></a></p>
 
 ## Copiar y verificar
 

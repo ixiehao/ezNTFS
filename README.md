@@ -10,7 +10,7 @@ Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and mac
 
 [Support development on Afdian](https://ifdian.net/a/ixiehao)
 
-**New from the same developer:** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — a free, open-source Mac app for learning a song one line at a time. Bring your own audio and lyrics, then loop, slow down and transpose each line until you can sing it.
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/"><img src="website/assets/apps/singyourwayup-card-en.webp" width="660" alt="Sing Your Way Up — Learn a song, one line at a time. Align your own lyrics, then loop, slow down and transpose any line."></a></p>
 
 ## Copy & Verify
 

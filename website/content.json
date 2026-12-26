@@ -18,6 +18,7 @@
       "site": "https://ixiehao.github.io/SingYourWayUp/",
       "icon": "singyourwayup.png",
       "featured": true,
+      "shot": "singyourwayup-practice.webp",
       "languagePaths": {
         "zh-Hans": "zh/",
         "zh-Hant": "zh/",
@@ -221,6 +222,8 @@
       "languageReadmes": "Read the GitHub documentation in your language",
       "moreAppsTitle": "Other apps",
       "newAppLabel": "New",
+      "featuredBanner": "Learn a song one line at a time: loop it, slow it down and transpose it until you can sing it.",
+      "featuredShotAlt": "Sing Your Way Up practice window: one lyric line selected, with kana above it, romanization below and a button to play just that line.",
       "appDescriptions": {
         "singyourwayup": "Learn a song line by line: loop, slow down and transpose your own audio and lyrics.",
         "shotmap": "Turn each video into a contact sheet to find your footage faster.",
@@ -354,6 +357,8 @@
       "languageReadmes": "查看 GitHub 多语言说明",
       "moreAppsTitle": "其它应用",
       "newAppLabel": "新上线",
+      "featuredBanner": "逐句循环、放慢、换调，一句一句把自己唱会。免费开源的 Mac 练唱应用。",
+      "featuredShotAlt": "歌王练成记练唱窗口：选中一句歌词，上方标假名、下方标罗马字，旁边是只唱这一句的按钮。",
       "appDescriptions": {
         "singyourwayup": "导入自己的音频和歌词，逐句循环、放慢、换调，一句一句把歌学会。",
         "shotmap": "把视频拼成一张截图，快速查找素材。",
@@ -487,6 +492,8 @@
       "languageReadmes": "在 GitHub 閱讀繁體中文說明",
       "moreAppsTitle": "其他應用程式",
       "newAppLabel": "新上線",
+      "featuredBanner": "逐句循環、放慢、換調，一句一句把自己唱會。免費開源的 Mac 練唱應用。",
+      "featuredShotAlt": "歌王練成記練唱視窗：選中一句歌詞，上方標假名、下方標羅馬字，旁邊是只唱這一句的按鈕。",
       "appDescriptions": {
         "singyourwayup": "匯入自己的音訊與歌詞，逐句循環、放慢、換調，一句一句把歌學會。",
         "shotmap": "把影片製作成縮圖拼圖，快速尋找素材。",
@@ -620,6 +627,8 @@
       "languageReadmes": "Lire la documentation en français sur GitHub",
       "moreAppsTitle": "Autres applications",
       "newAppLabel": "Nouveau",
+      "featuredBanner": "Répétez, ralentissez et transposez chaque ligne jusqu’à pouvoir la chanter.",
+      "featuredShotAlt": "Fenêtre d’entraînement de Sing Your Way Up : une ligne de paroles sélectionnée, avec les kana au-dessus, la romanisation en dessous et un bouton pour ne chanter que cette ligne.",
       "appDescriptions": {
         "singyourwayup": "Apprenez une chanson ligne par ligne : répétez, ralentissez et transposez votre propre audio et vos paroles.",
         "shotmap": "Créez une planche-contact pour retrouver vos séquences vidéo.",
@@ -753,6 +762,8 @@
       "languageReadmes": "Читать документацию на русском на GitHub",
       "moreAppsTitle": "Другие приложения",
       "newAppLabel": "Новинка",
+      "featuredBanner": "Повторяйте, замедляйте и транспонируйте каждую строку, пока не сможете её спеть.",
+      "featuredShotAlt": "Окно тренировки Sing Your Way Up: выбрана одна строка текста, над ней кана, под ней ромадзи и кнопка, чтобы спеть только эту строку.",
       "appDescriptions": {
         "singyourwayup": "Разучивайте песню строка за строкой: повторяйте, замедляйте и транспонируйте свои записи и текст.",
         "shotmap": "Создавайте листы кадров, чтобы быстрее находить нужное видео.",
@@ -886,6 +897,8 @@
       "languageReadmes": "Leer la documentación en español en GitHub",
       "moreAppsTitle": "Otras aplicaciones",
       "newAppLabel": "Nuevo",
+      "featuredBanner": "Repite, ralentiza y transpón cada línea hasta poder cantarla.",
+      "featuredShotAlt": "Ventana de práctica de Sing Your Way Up: una línea de la letra seleccionada, con kana encima, romanización debajo y un botón para cantar solo esa línea.",
       "appDescriptions": {
         "singyourwayup": "Aprende una canción línea a línea: repite, ralentiza y transpón tu propio audio y tu letra.",
         "shotmap": "Crea una hoja de contactos de cada vídeo para encontrar tus clips.",
@@ -1019,6 +1032,8 @@
       "languageReadmes": "GitHub の各言語の説明を読む",
       "moreAppsTitle": "その他のアプリ",
       "newAppLabel": "新着",
+      "featuredBanner": "一行ずつループ・スロー・キー変更。歌えるまで練習できる無料の Mac アプリ。",
+      "featuredShotAlt": "Sing Your Way Up の練習画面：歌詞を一行選ぶと、上にふりがな、下にローマ字、横にその一行だけを再生するボタンが表示されます。",
       "appDescriptions": {
         "singyourwayup": "手持ちの音源と歌詞を読み込み、一行ずつループ・スロー・キー変更で歌えるまで練習できます。",
         "shotmap": "動画を一覧画像にまとめ、見たい場面をすばやく探せます。",
@@ -1152,6 +1167,8 @@
       "languageReadmes": "GitHub에서 한국어 문서 읽기",
       "moreAppsTitle": "다른 앱",
       "newAppLabel": "신규",
+      "featuredBanner": "한 줄씩 반복하고 느리게 듣고 키를 바꿔 가며 부를 수 있을 때까지 연습하는 무료 Mac 앱.",
+      "featuredShotAlt": "Sing Your Way Up 연습 화면: 가사 한 줄을 선택하면 위에 후리가나, 아래에 로마자가 표시되고, 그 줄만 재생하는 버튼이 옆에 있습니다.",
       "appDescriptions": {
         "singyourwayup": "직접 준비한 음원과 가사를 불러와 한 줄씩 반복·느리게·조옮김하며 노래를 익히세요.",
         "shotmap": "동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.",

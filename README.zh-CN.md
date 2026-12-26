@@ -10,7 +10,7 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 [在爱发电支持开发](https://ifdian.net/a/ixiehao)
 
-**同一位开发者的新应用：**[歌王练成记](https://ixiehao.github.io/SingYourWayUp/zh/) —— 免费开源的 Mac 逐句练唱应用。导入自己的音频和歌词，在本机自动对齐，再逐句循环、放慢、换调，直到能把这一句唱下来。
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王练成记 —— 一句一句，唱会喜欢的歌。导入自己的歌曲和歌词，在本机对齐，再逐句循环、放慢和换调。"></a></p>
 
 ## 复制并校验
 

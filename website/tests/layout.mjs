@@ -142,6 +142,25 @@ try {
             assert.deepEqual(await languageMenu.locator("a").evaluateAll((links) => links.map((link) => [link.hreflang, link.lang, new URL(link.href).pathname, link.textContent])),
               locales.map(([directory, tag, code]) => [tag, tag, `/ezNTFS/${directory}`, languages[code].name]));
             assert(await page.locator("h1").isVisible());
+            const featuredEntry = Object.entries(otherApps).find(([, app]) => app.featured);
+            if (featuredEntry) {
+              const [featuredId, featured] = featuredEntry;
+              const promo = page.locator(".promo");
+              assert(await promo.isVisible());
+              const promoLink = promo.locator("a.promo-inner");
+              assert.equal(await promoLink.getAttribute("href"), featured.site + (featured.languagePaths?.[contentLanguage] ?? ""));
+              assert.equal(await promoLink.locator("strong").textContent(),
+                `${languages[contentLanguage].newAppLabel} · ${featured.names?.[contentLanguage] ?? featured.name}`);
+              assert.equal(await promoLink.locator("img").evaluate((img) => new URL(img.src).pathname),
+                `/ezNTFS/assets/apps/${featured.icon}`);
+              const banner = promoLink.locator(".promo-banner");
+              assert.equal(await banner.textContent(), languages[contentLanguage].featuredBanner);
+              assert.equal(await banner.isVisible(), !smallPhone);
+              const promoBox = await promo.boundingBox();
+              const headerBox = await page.locator("body > header").boundingBox();
+              assert(promoBox.y >= headerBox.y + headerBox.height - 1, "the promo clears the header");
+              assert(promoBox.height <= 56, `the promo is ${promoBox.height}px tall`);
+            }
             const starLink = page.locator(".hero .repo-stars");
             assert.equal(await starLink.getAttribute("href"), repository);
             assert.equal(await starLink.locator('svg[aria-hidden="true"]').count(), 1);
@@ -162,7 +181,7 @@ try {
               assert.equal(await card.getAttribute("href"), app.site + (app.languagePaths[contentLanguage] ?? ""));
               assert.equal(await card.locator("strong").textContent(), app.names?.[contentLanguage] ?? app.name);
               assert.equal(await card.locator(".more-app-desc").textContent(), languages[contentLanguage].appDescriptions[appId]);
-              assert.equal(await card.locator("img").evaluate((img) => new URL(img.src).pathname), `/ezNTFS/assets/apps/${app.icon}`);
+              assert.equal(await card.locator(".more-app-icon").evaluate((img) => new URL(img.src).pathname), `/ezNTFS/assets/apps/${app.icon}`);
               if (app.featured) {
                 assert(await card.evaluate((node) => node.classList.contains("more-app-featured")));
                 const badge = card.locator(".more-app-badge");
@@ -170,8 +189,16 @@ try {
                 assert(await badge.isVisible());
                 const [cardBox, sectionBox] = await Promise.all([card.boundingBox(), moreApps.boundingBox()]);
                 assert(cardBox.width > sectionBox.width * 0.75, "the featured app card spans the apps section");
+                if (app.shot) {
+                  const shot = card.locator(".more-app-shot");
+                  assert.equal(await shot.evaluate((img) => new URL(img.src).pathname), `/ezNTFS/assets/apps/${app.shot}`);
+                  assert.equal(await shot.getAttribute("alt"), languages[contentLanguage].featuredShotAlt);
+                  assert.equal(await shot.getAttribute("loading"), "lazy");
+                  assert.equal(await card.locator("img").count(), 2);
+                }
               } else {
                 assert.equal(await card.locator(".more-app-badge").count(), 0);
+                assert.equal(await card.locator("img").count(), 1);
               }
             }
             assert.equal(await moreApps.locator(".more-apps-link").getAttribute("href"), "https://ixiehao.github.io/");
@@ -305,6 +332,11 @@ try {
             for (const image of await appCards.locator("img").all()) {
               await image.scrollIntoViewIfNeeded();
               await image.evaluate((img) => img.decode());
+            }
+            const featureShot = appCards.locator(".more-app-shot");
+            if (await featureShot.count()) {
+              assert(await featureShot.evaluate((img) => img.naturalWidth > 0 && img.naturalWidth === Number(img.getAttribute("width")) && img.naturalHeight === Number(img.getAttribute("height"))),
+                "the featured screenshot keeps its declared pixel size");
             }
             const dependency = page.locator(".depend-install");
             const macfuseLink = dependency.locator("a");

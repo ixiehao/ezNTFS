@@ -238,7 +238,7 @@ def render(lang, copy):
         else:
             app_cards.append(
                 f'<a class="more-app-card" href="{escape(url)}">'
-                f'<img src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
+                f'<img class="more-app-icon" src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
                 f'<span class="more-app-copy"><strong>{escape(name)}</strong>'
                 f'<span class="more-app-desc">{escape(description)}</span></span>'
                 '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
