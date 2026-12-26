@@ -21,6 +21,7 @@ struct DependencyHealthView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.healthSnapshot) private var snapshot
     @State private var showingDiskAccessGuide = false
+    @FocusState private var focusedRowControl: String?
 
     private var language: AppLanguage { model.language }
 
@@ -52,8 +53,21 @@ struct DependencyHealthView: View {
             if snapshot {
                 scrollableContent(presentation)
             } else {
-                ScrollView(.vertical) {
-                    scrollableContent(presentation)
+                ScrollViewReader { proxy in
+                    Group {
+                        if #available(macOS 13.0, *) {
+                            ScrollView(.vertical) {
+                                scrollableContent(presentation)
+                            }
+                            .focusSection()
+                        } else {
+                            ScrollView(.vertical) {
+                                scrollableContent(presentation)
+                            }
+                        }
+                    }.onChange(of: focusedRowControl) { focused in
+                        if let focused { proxy.scrollTo(focused, anchor: .bottom) }
+                    }
                 }
             }
             Divider()
@@ -257,6 +271,8 @@ struct DependencyHealthView: View {
                         .buttonStyle(ConsoleLinkButtonStyle())
                         .font(.system(size: 12.5, weight: .medium))
                         .tint(WorkspaceView.linkColor(scheme))
+                        .focused($focusedRowControl, equals: row.identifier + "-link")
+                        .id(row.identifier + "-link")
                         .accessibilityIdentifier(link == .fullDiskAccessGuide
                                                  ? "health-fda-guide-link" : "health-fuse-website-link")
                 }
@@ -275,6 +291,8 @@ struct DependencyHealthView: View {
                             .foregroundStyle(.secondary)
                     }
                     .tint(WorkspaceView.linkColor(scheme))
+                    .focused($focusedRowControl, equals: row.identifier + "-detail")
+                    .id(row.identifier + "-detail")
                     .padding(.top, 1)
                 }
             }
@@ -348,11 +366,13 @@ struct DependencyHealthView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !panel.links.isEmpty {
                     HStack(spacing: 14) {
-                        ForEach(Array(panel.links.enumerated()), id: \.offset) { _, link in
+                        ForEach(Array(panel.links.enumerated()), id: \.offset) { index, link in
                             Button(panelLinkTitle(link)) { perform(link) }
                                 .buttonStyle(ConsoleLinkButtonStyle())
                                 .font(.system(size: 12.5, weight: .medium))
                                 .tint(WorkspaceView.linkColor(scheme))
+                                .focused($focusedRowControl, equals: "health-panel-link-\(index)")
+                                .id("health-panel-link-\(index)")
                                 .accessibilityIdentifier(panelLinkIdentifier(link))
                         }
                     }
