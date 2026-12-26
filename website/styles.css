@@ -150,6 +150,8 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
 @media (max-width: 34rem) {
   .more-apps-grid { grid-template-columns: minmax(0, 1fr); }
   .promo-banner { display: none; }
+  .promo-inner { min-height: 2rem; gap: .5rem; padding-block: .25rem; }
+  .promo-inner img { width: 20px; height: 20px; }
   .promo-text { font-size: .86rem; }
   .more-app-featured { gap: .8rem; padding: 1rem 1.05rem; }
   .more-app-featured-copy { gap: .7rem; }
