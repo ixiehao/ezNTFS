@@ -203,9 +203,11 @@
 "about.macFUSE" = "透過 macFUSE 官方安裝程式另行安裝。";
 "about.componentDetails" = "第三方元件詳細資訊";
 "about.close" = "關閉";
-"health.extension" = "macFUSE 延伸功能";
+"health.extension" = "macFUSE 延伸功能載入狀態";
+"health.fuseInstallation" = "macFUSE 安裝狀態（%@）";
 "health.fullDiskAccess" = "完整磁碟存取權限";
 "health.loaded" = "已載入";
+"health.loadedVersion" = "已載入 · %@";
 "health.awaitingApproval" = "等待授權";
 "health.notLoaded" = "未載入";
 "health.fullDiskAccessGranted" = "已開啟";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "已安裝 macFUSE %@，但系統尚未載入它的延伸功能。請在「系統設定 → 隱私權與安全性」中允許來自 macFUSE 的系統軟體，依提示重新啟動，然後點按「重新檢查」。如果仍未載入，請從官方發佈頁重新安裝 macFUSE。";
 "health.extensionUnknownHint" = "無法檢查 macFUSE 延伸功能是否已載入。請點按「重新檢查」。如果反覆發生，請從官方發佈頁重新安裝 macFUSE %@。";
 "health.fullDiskAccessTitle" = "需要完整磁碟存取權限";
-"health.fullDiskAccessHint" = "請在「完整磁碟存取權限」中開啟 Service.app，然後點按「重新檢查」。如果清單中沒有 Service.app，請點按「在 Finder 中顯示」，再按「＋」加入。";
+"health.fullDiskAccessHint" = "請開啟 Service.app 的完整磁碟存取權限。若清單中沒有該服務，請從上方「如何加入 Service.app」複製路徑，在權限設定中按一下「＋」，按 ⇧⌘G 貼上路徑，加入並開啟。完成後按一下「重新檢查」。";
 "health.fullDiskAccessUnknownHint" = "無法確認掛載服務是否擁有完整磁碟存取權限。請點按「重新檢查」。如果掛載時仍提示權限錯誤，請開啟 Service.app 的完整磁碟存取權限。若這項檢查持續失敗，請重新安裝 ezNTFS。";
 "health.fullDiskAccessOpen" = "開啟完整磁碟存取權限";
+"health.fullDiskAccessFinish" = "3. 確認 Service.app 在完整磁碟存取權限清單中已開啟。返回 ezNTFS，按一下「重新檢查」。";
+"health.fullDiskAccess27Hint" = "macOS 27.3 或更新版本：若提示選擇特定檔案夾，請閱讀系統的權限說明。確認信任目前的 ezNTFS 安裝且同意授予掛載服務完整磁碟存取權限後，選擇「略過系統保護」，再開啟完全取用磁碟，依系統提示逐項確認並完成認證。";
+"health.fullDiskAccessSteps" = "1. 複製上方路徑，打開「系統設定 → 隱私權與安全性 → 完整磁碟存取權限」。舊版 macOS 請使用「系統偏好設定 → 安全性與隱私權」。\n2. 按一下「＋」，在檔案選擇視窗按 ⇧⌘G（Command + Shift + G），貼上路徑並按 Return 鍵。若未直接選取 Service.app，可移除路徑末尾的 /Service.app 並前往所在檔案夾，再選取 Service.app，按一下「打開」或「加入」。";
+"health.fullDiskAccessGuide" = "如何加入 Service.app";
 "health.checkIncompleteTitle" = "檢查未完成";
 "disk.verifyRecover" = "驗證並還原讀寫";
 "disk.recoverySourceHint" = "中斷時可能正在寫入。請保留來源檔案，並在信賴副本前先核對受影響的檔案。";

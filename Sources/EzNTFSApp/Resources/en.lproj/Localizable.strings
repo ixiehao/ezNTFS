@@ -203,9 +203,11 @@
 "about.macFUSE" = "Installed separately using the official macFUSE installer.";
 "about.componentDetails" = "Third-Party Details";
 "about.close" = "Close";
-"health.extension" = "macFUSE Extension";
+"health.extension" = "macFUSE Extension Status";
+"health.fuseInstallation" = "macFUSE Installation (%@)";
 "health.fullDiskAccess" = "Full Disk Access";
 "health.loaded" = "Loaded";
+"health.loadedVersion" = "Loaded · %@";
 "health.awaitingApproval" = "Waiting for approval";
 "health.notLoaded" = "Not loaded";
 "health.fullDiskAccessGranted" = "Enabled";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "macFUSE %@ is installed, but its extension is not loaded. In System Settings → Privacy & Security, allow system software from macFUSE, restart if asked, then click Check Again. If it is still not loaded, reinstall macFUSE from the official release.";
 "health.extensionUnknownHint" = "Could not check whether the macFUSE extension is loaded. Click Check Again. If this keeps happening, reinstall macFUSE %@ from the official release.";
 "health.fullDiskAccessTitle" = "Full Disk Access needed";
-"health.fullDiskAccessHint" = "Turn on Service.app in Full Disk Access, then click Check Again. If Service.app is not listed, click Show in Finder and add it with the + button.";
+"health.fullDiskAccessHint" = "Turn on Service.app in Full Disk Access. If it is missing, copy its path from “How to add Service.app” above, click + and press ⇧⌘G to paste the path. Add and enable it, then click Check Again.";
 "health.fullDiskAccessUnknownHint" = "Could not confirm Full Disk Access for the mount service. Click Check Again. If mounting reports a permission error, turn on Service.app in Full Disk Access. Reinstall ezNTFS if this check keeps failing.";
 "health.fullDiskAccessOpen" = "Open Full Disk Access";
+"health.fullDiskAccessFinish" = "3. Confirm that Service.app is enabled in Full Disk Access. Return to ezNTFS and click Check Again.";
+"health.fullDiskAccess27Hint" = "macOS 27.3 or later: If asked to choose specific folders, read the system’s permission information. If you trust your ezNTFS installation and agree to full disk access for mounting, choose Bypass System Protections, then Turn On Full Disk Access and complete each confirmation and authentication.";
+"health.fullDiskAccessSteps" = "1. Copy the path above. Open System Settings → Privacy & Security → Full Disk Access. On older macOS versions, use System Preferences → Security & Privacy.\n2. Click +. In the file picker, press ⇧⌘G (Shift-Command-G), paste the path and press Return. If needed, remove /Service.app from the pasted path to open its parent folder, then select Service.app. Click Open or Add.";
+"health.fullDiskAccessGuide" = "How to add Service.app";
 "health.checkIncompleteTitle" = "Check incomplete";
 "disk.verifyRecover" = "Verify & Restore Read-Write";
 "disk.recoverySourceHint" = "A write may have been in progress when the drive disconnected. Keep your source files and verify the affected copies before relying on them.";

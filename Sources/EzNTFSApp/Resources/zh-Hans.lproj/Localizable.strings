@@ -203,9 +203,11 @@
 "about.macFUSE" = "通过 macFUSE 官方安装程序单独安装。";
 "about.componentDetails" = "第三方组件详情";
 "about.close" = "关闭";
-"health.extension" = "macFUSE 扩展";
+"health.extension" = "macFUSE 扩展加载状态";
+"health.fuseInstallation" = "macFUSE 安装状态（%@）";
 "health.fullDiskAccess" = "完全磁盘访问权限";
 "health.loaded" = "已加载";
+"health.loadedVersion" = "已加载 · %@";
 "health.awaitingApproval" = "等待授权";
 "health.notLoaded" = "未加载";
 "health.fullDiskAccessGranted" = "已开启";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "已安装 macFUSE %@，但系统尚未加载它的扩展。请在「系统设置 → 隐私与安全性」中允许来自 macFUSE 的系统软件，按提示重新启动，然后点「重新检查」。如果仍未加载，请从官方发布页重新安装 macFUSE。";
 "health.extensionUnknownHint" = "无法检查 macFUSE 扩展是否已加载。请点「重新检查」。如果反复出现，请从官方发布页重新安装 macFUSE %@。";
 "health.fullDiskAccessTitle" = "需要完全磁盘访问权限";
-"health.fullDiskAccessHint" = "请在「完全磁盘访问权限」中开启 Service.app，然后点「重新检查」。如果列表中没有 Service.app，请点「在访达中显示」，再用「＋」添加。";
+"health.fullDiskAccessHint" = "请开启 Service.app 的完全磁盘访问权限。若列表中没有该服务，请从上方「如何添加 Service.app」复制路径，在权限设置中点击「＋」，按 ⇧⌘G 粘贴路径，添加并开启。完成后点击「重新检查」。";
 "health.fullDiskAccessUnknownHint" = "无法确认挂载服务是否拥有完全磁盘访问权限。请点「重新检查」。如果挂载时仍提示权限错误，请开启 Service.app 的完全磁盘访问权限。若这项检查持续失败，请重新安装 ezNTFS。";
 "health.fullDiskAccessOpen" = "打开完全磁盘访问权限";
+"health.fullDiskAccessFinish" = "3. 确认 Service.app 在完全磁盘访问权限列表中已开启。返回 ezNTFS，点击「重新检查」。";
+"health.fullDiskAccess27Hint" = "macOS 27.3 或更新版本：如果提示选择特定文件夹，请阅读系统的权限说明。确认信任当前 ezNTFS 安装且同意为挂载服务授予完全磁盘访问权限后，选择「绕过系统保护」，再开启完全磁盘访问权限，按系统提示逐项确认并完成认证。";
+"health.fullDiskAccessSteps" = "1. 复制上方路径，打开「系统设置 → 隐私与安全 → 完全磁盘访问权限」（部分版本为「隐私与安全性」）。macOS 12 请进入「系统偏好设置 → 安全性与隐私 → 隐私」。\n2. 点击「＋」，在文件选择窗口按 ⇧⌘G（Command + Shift + G），粘贴路径并按回车键。若未直接选中 Service.app，可删除路径末尾的 /Service.app 后进入所在文件夹，再选中 Service.app，点击「打开」或「添加」。";
+"health.fullDiskAccessGuide" = "如何添加 Service.app";
 "health.checkIncompleteTitle" = "检查未完成";
 "disk.verifyRecover" = "核验并恢复读写";
 "disk.recoverySourceHint" = "断开时可能正在写入。请保留源文件，并在依赖副本前先核对受影响的文件。";

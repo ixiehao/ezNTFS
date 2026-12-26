@@ -203,9 +203,11 @@
 "about.macFUSE" = "公式の macFUSE インストーラで個別にインストールします。";
 "about.componentDetails" = "サードパーティ製コンポーネント";
 "about.close" = "閉じる";
-"health.extension" = "macFUSE 機能拡張";
+"health.extension" = "macFUSE 機能拡張の読み込み状態";
+"health.fuseInstallation" = "macFUSE のインストール状態（%@）";
 "health.fullDiskAccess" = "フルディスクアクセス";
 "health.loaded" = "読み込み済み";
+"health.loadedVersion" = "読み込み済み · %@";
 "health.awaitingApproval" = "許可待ち";
 "health.notLoaded" = "未読み込み";
 "health.fullDiskAccessGranted" = "有効";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "macFUSE %@ はインストールされていますが、機能拡張が読み込まれていません。システム設定 →「プライバシーとセキュリティ」で macFUSE のシステムソフトウェアを許可し、必要に応じて再起動してから「再確認」をクリックしてください。それでも読み込まれない場合は、公式リリースから macFUSE を再インストールしてください。";
 "health.extensionUnknownHint" = "macFUSE 機能拡張が読み込まれているか確認できませんでした。「再確認」をクリックしてください。繰り返し失敗する場合は、公式リリースから macFUSE %@ を再インストールしてください。";
 "health.fullDiskAccessTitle" = "フルディスクアクセスが必要です";
-"health.fullDiskAccessHint" = "「フルディスクアクセス」で Service.app をオンにしてから「再確認」をクリックしてください。Service.app が一覧にない場合は「Finder で表示」をクリックし、「＋」で追加してください。";
+"health.fullDiskAccessHint" = "「フルディスクアクセス」で Service.app をオンにしてください。一覧にない場合は、上の「Service.app の追加方法」からパスをコピーし、設定画面の「＋」をクリックして ⇧⌘G を押し、パスを貼り付けて追加・許可してください。その後、「再確認」をクリックします。";
 "health.fullDiskAccessUnknownHint" = "マウントサービスにフルディスクアクセスがあるか確認できませんでした。「再確認」をクリックしてください。マウント時に権限エラーが表示される場合は、Service.app のフルディスクアクセスをオンにしてください。この確認が繰り返し失敗する場合は、ezNTFS を再インストールしてください。";
 "health.fullDiskAccessOpen" = "フルディスクアクセスを開く";
+"health.fullDiskAccessFinish" = "3. 「フルディスクアクセス」で Service.app がオンになっていることを確認し、ezNTFS に戻って「再確認」をクリックします。";
+"health.fullDiskAccess27Hint" = "macOS 27.3 以降：特定のフォルダを選ぶよう求められたら、システムのアクセス権の説明をお読みください。現在の ezNTFS を信頼し、マウントサービスへのフルディスクアクセスを許可する場合は、システム保護を回避する選択肢を選んでフルディスクアクセスをオンにし、画面の指示に従って確認と認証を行います。";
+"health.fullDiskAccessSteps" = "1. 上のパスをコピーし、システム設定 →「プライバシーとセキュリティ」→「フルディスクアクセス」を開きます。旧バージョンではシステム環境設定 →「セキュリティとプライバシー」を開きます。\n2. 「＋」をクリックし、ファイル選択画面で ⇧⌘G（Command + Shift + G）を押してパスを貼り付け、Return キーを押します。必要に応じてパス末尾の /Service.app を削除して親フォルダを開き、Service.app を選んで「開く」または「追加」をクリックします。";
+"health.fullDiskAccessGuide" = "Service.app の追加方法";
 "health.checkIncompleteTitle" = "確認が完了しませんでした";
 "disk.verifyRecover" = "検証して読み書きを復元";
 "disk.recoverySourceHint" = "切断時に書き込み中だった可能性があります。元ファイルを保持し、影響を受けたコピーを確認してから利用してください。";

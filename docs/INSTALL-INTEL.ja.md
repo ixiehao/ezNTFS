@@ -18,7 +18,7 @@ macFUSE のインストールが終わったら、そのインストーラを閉
 
 NTFS ドライブを接続します。機能拡張がブロックされた場合は、Monterey の「システム環境設定 → セキュリティとプライバシー → 一般」で鍵を解除し、**Benjamin Fleischer** のシステムソフトウェアを許可します。それ以降の macOS では「システム設定 → プライバシーとセキュリティ」を開きます。再起動を求められた場合は、再起動してから ezNTFS を開き直してください。[macFUSE の機能拡張を許可する手順（英語）](https://github.com/macfuse/macfuse/wiki/Getting-Started#allow-the-macfuse-kernel-extension-to-load-apple-silicon-and-intel-macs)
 
-ezNTFS が「フルディスクアクセス」を求めたら、マウントサービスの **Service.app** をオンにします。一覧にない場合は「Finder で表示」で場所を確認して追加します。許可したら ezNTFS に戻り、「マウントを再試行」を選びます。
+ezNTFS が「フルディスクアクセス」を求めたら、マウントサービスの **Service.app** をオンにします。一覧にない場合は「＋」をクリックし、Command + Shift + G を押して `/Library/Application Support/ezNTFS/` に移動し、Service.app を選択して追加します。許可したら ezNTFS に戻り、「マウントを再試行」を選びます。
 
 ## 4. 読み書きを確認し、安全に取り出す
 

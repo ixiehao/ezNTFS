@@ -203,9 +203,11 @@
 "about.macFUSE" = "공식 macFUSE 설치 프로그램으로 별도 설치합니다.";
 "about.componentDetails" = "타사 구성 요소";
 "about.close" = "닫기";
-"health.extension" = "macFUSE 확장 프로그램";
+"health.extension" = "macFUSE 확장 프로그램 로드 상태";
+"health.fuseInstallation" = "macFUSE 설치 상태 (%@)";
 "health.fullDiskAccess" = "전체 디스크 접근";
 "health.loaded" = "로드됨";
+"health.loadedVersion" = "로드됨 · %@";
 "health.awaitingApproval" = "승인 대기 중";
 "health.notLoaded" = "로드되지 않음";
 "health.fullDiskAccessGranted" = "켜짐";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "macFUSE %@이(가) 설치되어 있지만 확장 프로그램이 로드되지 않았습니다. 시스템 설정 → ‘보안 및 개인 정보 보호’에서 macFUSE의 시스템 소프트웨어를 허용하고 요청 시 재시동한 다음 ‘다시 확인’을 누르십시오. 그래도 로드되지 않으면 공식 릴리스에서 macFUSE를 다시 설치하십시오.";
 "health.extensionUnknownHint" = "macFUSE 확장 프로그램의 로드 여부를 확인할 수 없습니다. ‘다시 확인’을 누르십시오. 계속 문제가 발생하면 공식 릴리스에서 macFUSE %@을(를) 다시 설치하십시오.";
 "health.fullDiskAccessTitle" = "전체 디스크 접근 필요";
-"health.fullDiskAccessHint" = "‘전체 디스크 접근’에서 Service.app을 켠 다음 ‘다시 확인’을 누르십시오. Service.app이 목록에 없으면 ‘Finder에서 보기’를 누르고 + 버튼으로 추가하십시오.";
+"health.fullDiskAccessHint" = "전체 디스크 접근에서 Service.app을 켜십시오. 목록에 없으면 위의 ‘Service.app 추가 방법’에서 경로를 복사하고 설정 화면에서 + 버튼, ⇧⌘G를 차례로 눌러 경로를 붙여넣으십시오. 추가하고 켠 다음 ‘다시 확인’을 누릅니다.";
 "health.fullDiskAccessUnknownHint" = "마운트 서비스의 전체 디스크 접근 권한을 확인할 수 없습니다. ‘다시 확인’을 누르십시오. 마운트 시 권한 오류가 표시되면 Service.app의 전체 디스크 접근을 켜십시오. 이 확인이 계속 실패하면 ezNTFS를 다시 설치하십시오.";
 "health.fullDiskAccessOpen" = "전체 디스크 접근 열기";
+"health.fullDiskAccessFinish" = "3. 전체 디스크 접근 목록에서 Service.app이 켜져 있는지 확인합니다. ezNTFS로 돌아와 ‘다시 확인’을 누릅니다.";
+"health.fullDiskAccess27Hint" = "macOS 27.3 이상: 특정 폴더를 선택하라는 메시지가 표시되면 시스템 권한 설명을 읽으십시오. 현재 설치된 ezNTFS를 신뢰하고 마운트 서비스에 전체 디스크 접근을 허용하는 데 동의하면 시스템 보호를 우회하는 옵션을 선택한 뒤 전체 디스크 접근을 켜고 안내에 따라 확인 및 인증을 완료하십시오.";
+"health.fullDiskAccessSteps" = "1. 위 경로를 복사하고 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근을 엽니다. 이전 macOS에서는 시스템 환경설정 → 보안 및 개인 정보를 엽니다.\n2. + 버튼을 클릭한 뒤 파일 선택 창에서 ⇧⌘G(Command + Shift + G)를 누르고 경로를 붙여넣은 후 Return 키를 누릅니다. 필요한 경우 경로 끝의 /Service.app을 제거하여 상위 폴더를 열고 Service.app을 선택한 다음 열기 또는 추가를 클릭합니다.";
+"health.fullDiskAccessGuide" = "Service.app 추가 방법";
 "health.checkIncompleteTitle" = "확인 미완료";
 "disk.verifyRecover" = "검증 및 쓰기 복원";
 "disk.recoverySourceHint" = "연결이 끊길 때 쓰기가 진행 중이었을 수 있습니다. 원본 파일을 보관하고 영향을 받은 사본을 확인한 후 사용하세요.";

@@ -6,6 +6,7 @@ struct DependencyHealthView: View {
     @ObservedObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @State private var showingDiskAccessGuide = false
 
     private var language: AppLanguage { model.language }
 
@@ -60,11 +61,11 @@ struct DependencyHealthView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if let environment = model.systemReport {
                         operatingSystemRow(environment.operatingSystem)
-                        row("macFUSE \(MacFUSEInstaller.version)", status: environment.macFUSE)
+                        row(language.text("health.fuseInstallation", MacFUSEInstaller.version), status: environment.macFUSE)
                         extensionRow(environment.extensionApproval)
-                        fullDiskAccessRow(environment.fullDiskAccess)
+                        fullDiskAccessRow(environment.fullDiskAccess, serviceAvailable: report.service.path != nil)
                     } else {
-                        row("macFUSE \(MacFUSEInstaller.version)", status: report.macFUSE)
+                        row(language.text("health.fuseInstallation", MacFUSEInstaller.version), status: report.macFUSE)
                     }
                     row("NTFS-3G", status: report.ntfs3g)
                     row(language.text("health.service"), status: report.service, service: true)
@@ -126,6 +127,9 @@ struct DependencyHealthView: View {
         }
         .padding(22)
         .frame(width: 510)
+        .sheet(isPresented: $showingDiskAccessGuide) {
+            diskAccessGuide
+        }
     }
 
     private enum HealthTone { case ready, problem, pending }
@@ -197,7 +201,7 @@ struct DependencyHealthView: View {
         switch status {
         case .loaded(let version):
             tone = .ready
-            summary = version.map { language.text("health.readyVersion", $0) } ?? language.text("health.loaded")
+            summary = version.map { language.text("health.loadedVersion", $0) } ?? language.text("health.loaded")
         case .awaitingApproval:
             tone = .problem
             summary = language.text("health.awaitingApproval")
@@ -212,7 +216,7 @@ struct DependencyHealthView: View {
         return environmentRow(language.text("health.extension"), tone: tone, summary: summary, detail: detail)
     }
 
-    private func fullDiskAccessRow(_ status: FullDiskAccessStatus) -> some View {
+    private func fullDiskAccessRow(_ status: FullDiskAccessStatus, serviceAvailable: Bool) -> some View {
         let tone: HealthTone
         let summary: String
         var detail: String?
@@ -228,7 +232,53 @@ struct DependencyHealthView: View {
             summary = language.text("health.unavailable")
             detail = value
         }
-        return environmentRow(language.text("health.fullDiskAccess"), tone: tone, summary: summary, detail: detail)
+        return VStack(alignment: .leading, spacing: 4) {
+            environmentRow(language.text("health.fullDiskAccess"), tone: tone, summary: summary, detail: detail)
+            if serviceAvailable {
+                Button(language.text("health.fullDiskAccessGuide")) {
+                    showingDiskAccessGuide.toggle()
+                }
+                .buttonStyle(.link)
+                .font(.callout)
+                .padding(.leading, 27)
+                .accessibilityIdentifier("environment-full-disk-access-guide")
+            }
+        }
+    }
+
+    private var diskAccessGuide: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(language.text("health.fullDiskAccessGuide"))
+                .font(.headline)
+            Text(SystemDriver.serviceBundle.path)
+                .font(.callout.monospaced())
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button(language.text("error.copyServicePath"), action: model.copyMountHelperPath)
+                Button(language.text("error.revealService"), action: model.revealMountService)
+            }
+            Text(language.text("health.fullDiskAccessSteps"))
+                .fixedSize(horizontal: false, vertical: true)
+            if #available(macOS 27.3, *) {
+                Text(language.text("health.fullDiskAccess27Hint"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(language.text("health.fullDiskAccessFinish"))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button(language.text("health.fullDiskAccessOpen"), action: model.openDiskPermission)
+                    .buttonStyle(.borderedProminent)
+                Spacer()
+                Button(language.text("button.done")) { showingDiskAccessGuide = false }
+                    .keyboardShortcut(.cancelAction)
+            }
+        }
+        .font(.callout)
+        .padding(18)
+        .frame(width: 420, alignment: .leading)
+        .accessibilityIdentifier("environment-full-disk-access-guide-content")
     }
 
     @ViewBuilder
@@ -346,7 +396,8 @@ struct DependencyHealthView: View {
                     .font(.callout).foregroundStyle(.secondary)
                 }
                 if !model.setup, let path = status.path {
-                    Text(path).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    Text(service ? SystemDriver.serviceBundle.path : path)
+                        .font(.caption.monospaced()).foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
             }

@@ -18,7 +18,7 @@ Complete the macFUSE installation and close its installer. Follow the remaining 
 
 Connect the NTFS drive. If macOS shows **System Extension Blocked**, unlock **System Preferences → Security & Privacy → General** on Monterey and allow the system software from **Benjamin Fleischer**. On newer systems, look in **System Settings → Privacy & Security**. If macOS asks for a restart, restart and open ezNTFS again. [macFUSE kernel extension instructions](https://github.com/macfuse/macfuse/wiki/Getting-Started#allow-the-macfuse-kernel-extension-to-load-apple-silicon-and-intel-macs)
 
-If ezNTFS asks for **Full Disk Access**, enable the mount service, **Service.app**, in that settings panel. Use **Show in Finder** to locate it if it is missing from the list. Once it is enabled, return to ezNTFS and click **Retry Mount**. [Privacy and permissions](PRIVACY.md#english-summary)
+If ezNTFS asks for **Full Disk Access**, enable the mount service, **Service.app**, in that settings panel. If it is missing, click **+**, press **Command + Shift + G**, go to `/Library/Application Support/ezNTFS/`, and add Service.app. Once it is enabled, return to ezNTFS and click **Retry Mount**. [Full permission steps](PRIVACY.md#add-the-mount-service-to-full-disk-access)
 
 ## 4. Confirm read-write access and eject safely
 

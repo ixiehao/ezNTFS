@@ -20,7 +20,7 @@ macFUSE 安装成功后，关闭它的安装窗口。接着按提示安装 ezNTF
 
 插入 NTFS 硬盘。如果出现「System Extension Blocked」，在 Monterey 打开「系统偏好设置 → 安全性与隐私 → 通用」，解锁左下角的锁，允许来自 **Benjamin Fleischer** 的系统软件。较新的 macOS 在「系统设置 → 隐私与安全性」中允许。遇到重启提示时，重启后再打开 ezNTFS。[macFUSE 官方安装说明](https://github.com/macfuse/macfuse/wiki/Getting-Started#allow-the-macfuse-kernel-extension-to-load-apple-silicon-and-intel-macs)
 
-如果 ezNTFS 提示需要「完全磁盘访问权限」，请在权限设置里开启挂载服务 **Service.app**。列表里没有时，可点「在访达中显示」定位后再添加。授权后回到 ezNTFS 点「重试挂载」。[隐私与权限](PRIVACY.md)
+如果 ezNTFS 提示需要「完全磁盘访问权限」，请在权限设置里开启挂载服务 **Service.app**。列表里没有时，点击「＋」，按 **Command + Shift + G**，进入 `/Library/Application Support/ezNTFS/`，选择 Service.app 并添加。授权后回到 ezNTFS 点「重试挂载」。[完整授权步骤](PRIVACY.md#将挂载服务加入完全磁盘访问权限)
 
 ## 4. 确认可读写，使用后安全弹出
 

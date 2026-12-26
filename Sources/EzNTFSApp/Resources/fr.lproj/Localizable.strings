@@ -203,9 +203,11 @@
 "about.macFUSE" = "Installé séparément avec le programme d’installation officiel de macFUSE.";
 "about.componentDetails" = "Composants tiers";
 "about.close" = "Fermer";
-"health.extension" = "Extension macFUSE";
+"health.extension" = "État de l’extension macFUSE";
+"health.fuseInstallation" = "Installation de macFUSE (%@)";
 "health.fullDiskAccess" = "Accès complet au disque";
 "health.loaded" = "Chargée";
+"health.loadedVersion" = "Chargée · %@";
 "health.awaitingApproval" = "En attente d’autorisation";
 "health.notLoaded" = "Non chargée";
 "health.fullDiskAccessGranted" = "Activé";
@@ -219,9 +221,13 @@
 "health.extensionHint" = "macFUSE %@ est installé, mais son extension n’est pas chargée. Dans Réglages Système → Confidentialité et sécurité, autorisez les logiciels système de macFUSE, redémarrez si demandé, puis cliquez sur « Vérifier à nouveau ». Si elle n’est toujours pas chargée, réinstallez macFUSE depuis la version officielle.";
 "health.extensionUnknownHint" = "Impossible de vérifier si l’extension macFUSE est chargée. Cliquez sur « Vérifier à nouveau ». Si le problème persiste, réinstallez macFUSE %@ depuis la version officielle.";
 "health.fullDiskAccessTitle" = "Accès complet au disque requis";
-"health.fullDiskAccessHint" = "Activez Service.app dans « Accès complet au disque », puis cliquez sur « Vérifier à nouveau ». Si Service.app n’apparaît pas dans la liste, cliquez sur « Afficher dans le Finder » et ajoutez-le avec le bouton +.";
+"health.fullDiskAccessHint" = "Activez Service.app dans Accès complet au disque. S’il manque, copiez son chemin depuis « Comment ajouter Service.app » ci-dessus, cliquez sur + et appuyez sur ⇧⌘G pour coller le chemin. Ajoutez-le, activez-le et cliquez sur « Vérifier à nouveau ».";
 "health.fullDiskAccessUnknownHint" = "Impossible de confirmer l’accès complet au disque pour le service de montage. Cliquez sur « Vérifier à nouveau ». Si le montage signale une erreur d’autorisation, activez Service.app dans « Accès complet au disque ». Réinstallez ezNTFS si cette vérification échoue toujours.";
 "health.fullDiskAccessOpen" = "Ouvrir l’accès complet au disque";
+"health.fullDiskAccessFinish" = "3. Vérifiez que Service.app est activé dans Accès complet au disque. Revenez à ezNTFS et cliquez sur « Vérifier à nouveau ».";
+"health.fullDiskAccess27Hint" = "macOS 27.3 ou ultérieur : si le système propose de choisir des dossiers précis, lisez les informations sur les autorisations. Si vous faites confiance à votre installation ezNTFS et acceptez l’accès complet au disque pour le montage, choisissez de contourner les protections du système, puis activez l’accès complet au disque et suivez les étapes de confirmation et d’authentification.";
+"health.fullDiskAccessSteps" = "1. Copiez le chemin ci-dessus. Ouvrez Réglages Système → Confidentialité et sécurité → Accès complet au disque. Sur les anciennes versions de macOS, ouvrez Préférences Système → Sécurité et confidentialité.\n2. Cliquez sur +. Dans le sélecteur de fichiers, appuyez sur ⇧⌘G (Maj-Commande-G), collez le chemin et appuyez sur Retour. Si nécessaire, retirez /Service.app de la fin du chemin pour ouvrir son dossier, puis sélectionnez Service.app. Cliquez sur Ouvrir ou Ajouter.";
+"health.fullDiskAccessGuide" = "Comment ajouter Service.app";
 "health.checkIncompleteTitle" = "Vérification incomplète";
 "disk.verifyRecover" = "Vérifier et rétablir l’écriture";
 "disk.recoverySourceHint" = "Une écriture était peut-être en cours lors de la déconnexion. Conservez vos fichiers sources et vérifiez les copies concernées avant de les utiliser.";

@@ -76,7 +76,7 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 ## 帮助
 
-- 如果 macOS 拒绝访问硬盘，打开「帮助 → 检查依赖」，在权限提示中点「打开权限设置」。如果列表里没有 Service.app，点「在访达中显示」定位后添加。开启后点「重试挂载」。[隐私与权限](docs/PRIVACY.md)
+- 如果 macOS 拒绝访问硬盘，打开「帮助 → 检查依赖」，在权限提示中点「打开权限设置」。如果列表里没有 Service.app，点击「＋」后按 **Command + Shift + G**，进入 `/Library/Application Support/ezNTFS/`，选择 Service.app 并添加。开启后点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同一位开发者的其他应用
