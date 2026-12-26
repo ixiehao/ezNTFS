@@ -8,6 +8,8 @@ Votre Mac peut lire un disque NTFS, mais pas y écrire ? Avec ezNTFS, écrivez d
 
 Activez le montage automatique pour les disques que vous utilisez régulièrement. ezNTFS utilise NTFS-3G et macFUSE.
 
+[Soutenir le développement sur Afdian](https://ifdian.net/a/ixiehao)
+
 ## Copier et vérifier
 
 Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.

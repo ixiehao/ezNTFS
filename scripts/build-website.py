@@ -266,6 +266,7 @@ def render(lang, copy):
         "", f'## {copy["moreAppsTitle"]}', "",
         *app_markdown,
         f'- [{copy["allApps"]}](https://ixiehao.github.io/)',
+        "", f'[{copy["donate"]}](https://ifdian.net/a/ixiehao)',
     ]
     files[copy["directory"] + "index.html"] = document.encode()
     files[copy["directory"] + "index.md"] = ("\n".join(markdown) + "\n").encode()

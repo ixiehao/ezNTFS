@@ -8,6 +8,8 @@ Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and wr
 
 Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and macFUSE.
 
+[Support development on Afdian](https://ifdian.net/a/ixiehao)
+
 ## Copy & Verify
 
 Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.

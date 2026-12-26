@@ -8,6 +8,8 @@
 
 Activa el montaje automático para los discos que usas a menudo. ezNTFS utiliza NTFS-3G y macFUSE.
 
+[Apoyar el desarrollo en Afdian](https://ifdian.net/a/ixiehao)
+
 ## Copiar y verificar
 
 Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.
