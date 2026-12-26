@@ -160,9 +160,19 @@ try {
             for (const [index, [appId, app]] of Object.entries(otherApps).entries()) {
               const card = appCards.nth(index);
               assert.equal(await card.getAttribute("href"), app.site + (app.languagePaths[contentLanguage] ?? ""));
-              assert.equal(await card.locator("strong").textContent(), app.name);
-              assert.equal(await card.locator(".more-app-copy > span").textContent(), languages[contentLanguage].appDescriptions[appId]);
+              assert.equal(await card.locator("strong").textContent(), app.names?.[contentLanguage] ?? app.name);
+              assert.equal(await card.locator(".more-app-desc").textContent(), languages[contentLanguage].appDescriptions[appId]);
               assert.equal(await card.locator("img").evaluate((img) => new URL(img.src).pathname), `/ezNTFS/assets/apps/${app.icon}`);
+              if (app.featured) {
+                assert(await card.evaluate((node) => node.classList.contains("more-app-featured")));
+                const badge = card.locator(".more-app-badge");
+                assert.equal(await badge.textContent(), languages[contentLanguage].newAppLabel);
+                assert(await badge.isVisible());
+                const [cardBox, sectionBox] = await Promise.all([card.boundingBox(), moreApps.boundingBox()]);
+                assert(cardBox.width > sectionBox.width * 0.75, "the featured app card spans the apps section");
+              } else {
+                assert.equal(await card.locator(".more-app-badge").count(), 0);
+              }
             }
             assert.equal(await moreApps.locator(".more-apps-link").getAttribute("href"), "https://ixiehao.github.io/");
             if (smallPhone) {

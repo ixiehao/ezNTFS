@@ -30,6 +30,8 @@ if set(languages) != set(LANG_TAGS) or any(
 if any(copy["appDescriptions"].keys() != other_apps.keys() or not all(copy["appDescriptions"].values())
        for copy in languages.values()):
     raise SystemExit("Each other app needs a description in every language.")
+if any(not set(app.get("names", {})) <= set(languages) for app in other_apps.values()):
+    raise SystemExit("Localized app names must use website language codes.")
 version = data["version"]
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise SystemExit("Expected a stable release version.")
@@ -166,14 +168,17 @@ def render(lang, copy):
     app_cards = []
     app_markdown = []
     for app_id, app in other_apps.items():
-        name = app["name"]
+        name = app.get("names", {}).get(lang, app["name"])
         url = app["site"] + app["languagePaths"].get(lang, "")
         description = copy["appDescriptions"][app_id]
         image_url = f"{prefix}/assets/apps/{app['icon']}"
+        featured = app.get("featured", False)
+        badge = f'<span class="more-app-badge">{escape(copy["newAppLabel"])}</span>' if featured else ""
         app_cards.append(
-            f'<a class="more-app-card" href="{escape(url)}">'
+            f'<a class="more-app-card{" more-app-featured" if featured else ""}" href="{escape(url)}">'
             f'<img src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
-            f'<span class="more-app-copy"><strong>{escape(name)}</strong><span>{escape(description)}</span></span>'
+            f'<span class="more-app-copy">{badge}<strong>{escape(name)}</strong>'
+            f'<span class="more-app-desc">{escape(description)}</span></span>'
             '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
         )
         app_markdown.append(f'- [{name}]({url}) — {description}')

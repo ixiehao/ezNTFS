@@ -10,6 +10,8 @@ Activez le montage automatique pour les disques que vous utilisez régulièremen
 
 [Soutenir le développement sur Afdian](https://ifdian.net/a/ixiehao)
 
+**Nouveau du même développeur :** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — une application Mac gratuite et open source pour apprendre une chanson ligne par ligne. Importez votre audio et vos paroles, puis répétez, ralentissez et transposez chaque ligne jusqu’à pouvoir la chanter.
+
 ## Copier et vérifier
 
 Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.
@@ -65,6 +67,16 @@ Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur 
 [Résumé des vérifications (en chinois)](docs/QA.md#056-build-43-大文件写入)
 
 </details>
+
+## Autres applications du même développeur
+
+- [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — Apprenez une chanson ligne par ligne : répétez, ralentissez et transposez votre propre audio et vos paroles. Nécessite une puce Apple et macOS 14 ou version ultérieure.
+- [ShotMap](https://ixiehao.github.io/ShotMap/fr/) — Créez une planche-contact pour retrouver vos séquences vidéo.
+- [LumaView](https://ixiehao.github.io/LumaView/fr/) — Parcourez les photos et les images d’un dossier sur votre Mac.
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/fr/) — Convertissez, découpez et assemblez vos vidéos sur Mac.
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/) — Convertissez des images et des clips en WebP ou GIF par lot.
+- [Video Locator](https://ixiehao.github.io/VideoLocator/) — Recherchez une scène dans vos vidéos locales et accédez-y directement.
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/) — Lisez en japonais avec les furigana et la lecture audio sur Mac.
 
 ## Aide et développement
 

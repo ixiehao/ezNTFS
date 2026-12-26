@@ -10,6 +10,8 @@ Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리�
 
 [Afdian에서 개발 후원하기](https://ifdian.net/a/ixiehao)
 
+**같은 개발자의 새 앱:** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ko/) — 노래를 한 줄씩 익혀 부를 수 있게 돕는 무료 Mac 앱입니다. 직접 준비한 음원과 가사를 불러와 한 줄씩 반복하고, 느리게 듣고, 키를 바꿔 가며 연습할 수 있습니다.
+
 ## 복사 및 검증
 
 대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.
@@ -65,6 +67,16 @@ Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Se
 [검증 요약(중국어)](docs/QA.md#056-build-43-大文件写入)
 
 </details>
+
+## 같은 개발자의 다른 앱
+
+- [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ko/) — 직접 준비한 음원과 가사를 불러와 한 줄씩 반복·느리게·조옮김하며 노래를 익히세요. Apple Silicon과 macOS 14 이상이 필요합니다.
+- [ShotMap](https://ixiehao.github.io/ShotMap/ko/) — 동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.
+- [LumaView](https://ixiehao.github.io/LumaView/ko/) — Mac의 폴더에서 사진과 이미지를 편하게 둘러보세요.
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/ko/) — Mac에서 동영상을 변환하고 자르고 합치세요.
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 이미지와 짧은 영상을 WebP 또는 GIF로 일괄 변환하세요.
+- [Video Locator](https://ixiehao.github.io/VideoLocator/) — 로컬 동영상에서 장면을 찾아 해당 시점으로 이동하세요.
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/) — 후리가나와 음성으로 일본어 읽기를 연습하세요.
 
 ## 도움말 및 개발
 

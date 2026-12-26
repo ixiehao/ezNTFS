@@ -110,6 +110,10 @@ li::marker { color: var(--blue); font-weight: 700; }
 .more-app-card:hover { border-color: #9bb8e7; box-shadow: 0 6px 20px #16367512; }
 .more-app-copy { display: grid; gap: .2rem; min-width: 0; font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .more-app-copy strong { color: var(--ink); font-size: 1rem; }
+.more-app-badge { justify-self: start; padding: .05rem .5rem; border-radius: 999px; background: var(--blue); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1.5; letter-spacing: .02em; }
+.more-app-featured { grid-column: 1 / -1; gap: 1rem; align-items: center; padding: 1.25rem 1.35rem; border-color: #b7cbf0; background: linear-gradient(135deg, #fff, #edf3ff); }
+.more-app-featured .more-app-copy { gap: .3rem; font-size: .96rem; }
+.more-app-featured .more-app-copy strong { font-size: 1.2rem; }
 .more-app-arrow { color: var(--blue); line-height: 1.45; }
 .more-apps-link { display: inline-block; margin-top: 1.2rem; }
 summary { cursor: pointer; font-weight: 670; }
@@ -133,6 +137,7 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
 }
 @media (max-width: 34rem) {
   .more-apps-grid { grid-template-columns: minmax(0, 1fr); }
+  .more-app-featured { gap: .8rem; padding: 1rem 1.05rem; }
   .wrap { width: calc(100% - 2rem); }
   .top-inner { gap: .45rem; }
   .top .brand { font-size: 1.02rem; gap: .42rem; }

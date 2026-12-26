@@ -14,6 +14,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/website
 
 `website/content.json` 集中维护版本、系统要求、依赖和八语正文。页面有实质内容更新时，将 `lastModified` 设为实际更新日期，供站点地图使用。发布新的安装包后更新版本与对应的真实 App 截图。网页、Markdown、站点地图和结构化数据均从同一份内容生成。截图来自隔离 App 的演示磁盘模式。窗口以及 Tabler 操作图标和原始许可证随站点提供。
 
+「其它应用」的卡片顺序取 `otherApps` 的键顺序。每个应用在 `website/assets/apps/` 放一张 128 px 透明底 PNG 图标，并在八语 `appDescriptions` 各写一句说明；只有部分语言的官网时用 `languagePaths` 指向对应子路径，缺少的语言回落到英文首页。`names` 可按语言覆盖显示名（例如中文界面名「歌王练成记」）。标记 `"featured": true` 的应用渲染为占满整行的主推卡片，并显示当前语言的 `newAppLabel` 标签。
+
 Apple 芯片版与 Intel 版共用 `version`。发布新安装包后，按 Release 里的实际附件名更新 `setupPackages.appleSilicon` 和 `setupPackages.intel`，核对两个 Setup ZIP 和最低系统版本。八语图文指南的截图放在 `website/assets/guide/`，按 `动作-语言.webp` 命名，展示挂载前、复制校验、安全弹出、自动挂载设置和安装依赖。主图和指南使用无损 WebP，按实际显示尺寸导出，每语种页面的截图合计上限为 140 KiB。首屏之外的图按需加载。
 
 用当前发布版的界面从隔离的 `--preview-window` 取图。主图使用 `multiple`，指南使用 `readOnly`、`ready`、`ejected`。两组自动挂载和安装依赖示意图沿用 App 的本地化控件名称和演示盘，采用官网配色。在已安装 Playwright Chromium 和 `cwebp` 的 Mac 上运行 `node website/render-install-guides.mjs` 可重制八语无损 WebP。逐语核对画面和图像元数据。FAQ 中的大文件示例以[验证摘要](QA.md#056-build-43-大文件写入)为准。

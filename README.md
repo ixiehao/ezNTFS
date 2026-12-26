@@ -10,6 +10,8 @@ Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and mac
 
 [Support development on Afdian](https://ifdian.net/a/ixiehao)
 
+**New from the same developer:** [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — a free, open-source Mac app for learning a song one line at a time. Bring your own audio and lyrics, then loop, slow down and transpose each line until you can sing it.
+
 ## Copy & Verify
 
 Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.
@@ -83,10 +85,13 @@ In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard driv
 
 ## More apps from the same developer
 
+- [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — Learn a song line by line: loop, slow down and transpose your own audio and lyrics. Requires Apple silicon and macOS 14 or later.
 - [ShotMap](https://ixiehao.github.io/ShotMap/) — See each video as a contact sheet and find footage faster.
 - [LumaView](https://ixiehao.github.io/LumaView/) — Browse images and photos in a folder on your Mac.
 - [MP4Flow](https://ixiehao.github.io/MP4Flow/) — Convert and edit videos. Requires FFmpeg and ffprobe.
 - [Any2WebP](https://ixiehao.github.io/Any2WebP/) — Convert images and make GIFs. Requires Apple silicon and macOS 26 or later.
+- [Video Locator](https://ixiehao.github.io/VideoLocator/) — Search your local videos and jump to the matching scene.
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/) — Read Japanese with furigana and audio on your Mac.
 
 ## Development
 

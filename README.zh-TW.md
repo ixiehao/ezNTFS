@@ -10,6 +10,8 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 [在愛發電支持開發](https://ifdian.net/a/ixiehao)
 
+**同一位開發者的新應用：**[歌王練成記](https://ixiehao.github.io/SingYourWayUp/zh/) —— 免費開源的 Mac 逐句練唱應用。匯入自己的音訊與歌詞，在本機自動對齊，再逐句循環、放慢、換調，直到能把這一句唱下來。
+
 ## 複製並驗證
 
 要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。
@@ -65,6 +67,16 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 [驗證摘要](docs/QA.md#056-build-43-大文件写入)
 
 </details>
+
+## 同一位開發者的其他應用
+
+- [歌王練成記](https://ixiehao.github.io/SingYourWayUp/zh/) — 匯入自己的音訊與歌詞，逐句循環、放慢、換調，一句一句把歌學會。需要 Apple 晶片及 macOS 14 或更高版本。
+- [ShotMap](https://ixiehao.github.io/ShotMap/zh/) — 把影片製作成縮圖拼圖，快速尋找素材。
+- [LumaView](https://ixiehao.github.io/LumaView/zh/) — 快速瀏覽資料夾裡的圖片和照片。
+- [MP4Flow](https://ixiehao.github.io/MP4Flow/zh/) — 在 Mac 上轉換、剪輯和合併影片。
+- [Any2WebP](https://ixiehao.github.io/Any2WebP/zh/) — 批次將圖片和短片轉換為 WebP 或 GIF。
+- [Video Locator](https://ixiehao.github.io/VideoLocator/zh/) — 在本機影片庫搜尋畫面，直接跳到對應時間點。
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/zh-hant/) — 搭配假名標註與朗讀練習日文閱讀。
 
 ## 說明與開發
 

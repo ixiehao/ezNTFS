@@ -10,6 +10,8 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 [在爱发电支持开发](https://ifdian.net/a/ixiehao)
 
+**同一位开发者的新应用：**[歌王练成记](https://ixiehao.github.io/SingYourWayUp/zh/) —— 免费开源的 Mac 逐句练唱应用。导入自己的音频和歌词，在本机自动对齐，再逐句循环、放慢、换调，直到能把这一句唱下来。
+
 ## 复制并校验
 
 往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。
@@ -83,10 +85,13 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 ## 同一位开发者的其他应用
 
+- [歌王练成记](https://ixiehao.github.io/SingYourWayUp/zh/) — 导入自己的音频和歌词，逐句循环、放慢、换调，一句一句把歌学会。需要 Apple 芯片及 macOS 14 或更高版本。
 - [ShotMap](https://ixiehao.github.io/ShotMap/zh/) — 把视频拼成一张截图，快速查找素材。
 - [LumaView](https://ixiehao.github.io/LumaView/zh/) — 快速浏览文件夹里的图片和照片。
 - [MP4Flow](https://ixiehao.github.io/MP4Flow/) — 转换和简单剪辑视频，需安装 FFmpeg 和 ffprobe。
 - [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 转换图片和制作 GIF，适用于 Apple 芯片及 macOS 26 或更高版本。
+- [Video Locator](https://ixiehao.github.io/VideoLocator/zh/) — 在本地视频库中搜索画面，直接跳到对应时间点。
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/zh-hans/) — 用假名注音和朗读辅助练习日语阅读。
 
 ## 开发
 

@@ -10,6 +10,8 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 [愛発電で開発を支援](https://ifdian.net/a/ixiehao)
 
+**同じ開発者の新しいアプリ：**[Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ja/) — 楽曲を一行ずつ練習して歌えるようにする、無料の Mac アプリです。手持ちの音源と歌詞を読み込み、一行ずつループ・スロー・キー変更で歌えるまで練習できます。
+
 ## コピーして検証
 
 大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。
@@ -83,10 +85,13 @@ Apple シリコン搭載 Mac で ezNTFS 0.5.6 Build 43 を測定したところ�
 
 ## 同じ開発者のアプリ
 
+- [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ja/) — 手持ちの音源と歌詞を読み込み、一行ずつループ・スロー・キー変更で歌えるまで練習できます。Apple Silicon と macOS 14 以降が必要です。
 - [ShotMap](https://ixiehao.github.io/ShotMap/ja/) — 動画を一覧画像にまとめ、見たい場面をすばやく探せます。
 - [LumaView](https://ixiehao.github.io/LumaView/ja/) — フォルダ内の画像や写真を快適に閲覧できます。
 - [MP4Flow](https://ixiehao.github.io/MP4Flow/) — 動画の変換や簡単な編集ができます。FFmpeg と ffprobe が必要です。
 - [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 画像の変換や GIF の作成ができます。Apple Silicon と macOS 26 以降が必要です。
+- [Video Locator](https://ixiehao.github.io/VideoLocator/ja/) — ローカルの動画から場面を検索し、その時間に移動できます。
+- [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/ja/) — ふりがなと読み上げで日本語の読解を練習できます。
 
 ## 開発
 
