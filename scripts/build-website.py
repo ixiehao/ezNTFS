@@ -133,14 +133,34 @@ def render(lang, copy):
     screenshot_bytes = len(files[screenshot]) + len(files[setup_screenshot])
     files[share_image] = (SOURCE / share_image).read_bytes()
     schema = {
-        "@context": "https://schema.org", "@type": "SoftwareApplication",
-        "name": "ezNTFS", "description": copy["description"], "url": canonical(lang),
-        "inLanguage": LANG_TAGS[lang], "softwareVersion": version, "downloadUrl": [download, intel_download],
-        "operatingSystem": (f"macOS {data['minimumMacOS']}+ (Apple Silicon), "
-                            f"macOS {data['minimumIntelMacOS']}+ (Intel)"),
-        "screenshot": SITE + screenshot, "applicationCategory": "UtilitiesApplication",
-        "license": f"{REPO}/blob/main/LICENSE", "sameAs": REPO,
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "@id": canonical(lang) + "#software",
+                "name": "ezNTFS", "description": copy["description"], "url": canonical(lang),
+                "inLanguage": LANG_TAGS[lang], "softwareVersion": version, "downloadUrl": [download, intel_download],
+                "operatingSystem": (f"macOS {data['minimumMacOS']}+ (Apple Silicon), "
+                                    f"macOS {data['minimumIntelMacOS']}+ (Intel)"),
+                "screenshot": SITE + screenshot, "applicationCategory": "UtilitiesApplication",
+                "license": f"{REPO}/blob/main/LICENSE", "sameAs": REPO,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            },
+            {
+                "@type": "FAQPage",
+                "@id": canonical(lang) + "#faq",
+                "url": canonical(lang),
+                "inLanguage": LANG_TAGS[lang],
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": question,
+                        "acceptedAnswer": {"@type": "Answer", "text": answer},
+                    }
+                    for question, answer in copy["questions"]
+                ],
+            },
+        ],
     }
     prefix = ".." if copy["directory"] else "."
     app_cards = []
@@ -281,6 +301,10 @@ for lang in languages:
     ET.SubElement(entry, "loc").text = canonical(lang)
     ET.SubElement(entry, "lastmod").text = last_modified
 files["sitemap.xml"] = ET.tostring(sitemap, encoding="utf-8", xml_declaration=True) + b"\n"
+files["robots.txt"] = (
+    "User-agent: *\nAllow: /\n\n"
+    f"Sitemap: {SITE}sitemap.xml\n"
+).encode()
 files["llms.txt"] = (
     f'# ezNTFS\n\n> {languages["en"]["description"]}\n\n'
     + "\n".join(f'- [{copy["name"]}]({canonical(lang)}index.md)' for lang, copy in languages.items())

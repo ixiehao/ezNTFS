@@ -182,7 +182,19 @@ try {
             const zip = await apple.getAttribute("href");
             const stable = zip.match(/^https:\/\/github\.com\/ixiehao\/ezNTFS\/releases\/download\/v([\d.]+)\/ezNTFS-\1-Mac-AppleSilicon-Setup\.zip$/);
             assert(stable);
-            const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+            const structured = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+            const graph = structured["@graph"] ?? [structured];
+            const app = graph.find((node) => node["@type"] === "SoftwareApplication");
+            assert(app, "the page publishes a SoftwareApplication node");
+            const faqNode = graph.find((node) => node["@type"] === "FAQPage");
+            assert(faqNode && faqNode.mainEntity.length > 0, "the page publishes a FAQPage node");
+            assert.equal(faqNode.mainEntity.length, await page.locator("#faq details").count());
+            for (const entry of faqNode.mainEntity) {
+              assert.equal(entry["@type"], "Question");
+              assert(entry.name.trim());
+              assert.equal(entry.acceptedAnswer["@type"], "Answer");
+              assert(entry.acceptedAnswer.text.trim());
+            }
             const intel = page.locator("[data-intel-download]");
             assert(await intel.isVisible());
             assert.match(await intel.textContent(), /Intel Mac.*macOS 12\.7\b/);
