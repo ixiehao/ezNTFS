@@ -9,10 +9,23 @@ struct WorkspaceView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var settingsPresented = false
     @State private var errorDetailsPresented = false
+    @State private var showingDiskAccessGuide = false
 
     private var language: AppLanguage { model.language }
 
     static let tint = Color(red: 0.035, green: 0.36, blue: 0.80)
+
+    static func readyColor(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.47, green: 0.83, blue: 0.63) : Color(red: 0.13, green: 0.42, blue: 0.28)
+    }
+
+    static func alertColor(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 1.0, green: 0.74, blue: 0.35) : Color(red: 0.60, green: 0.32, blue: 0.02)
+    }
+
+    static func linkColor(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.45, green: 0.66, blue: 1.0) : tint
+    }
 
     private var showsError: Bool { model.isError && model.message != nil }
 
@@ -52,6 +65,7 @@ struct WorkspaceView: View {
                 .padding(.top, showsError ? 12 : 22)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
+            .sheet(isPresented: $showingDiskAccessGuide) { DiskAccessGuideView(model: model) }
         }
         .frame(minWidth: 565, idealWidth: 660, maxWidth: .infinity,
                minHeight: 368, maxHeight: .infinity, alignment: .topLeading)
@@ -334,14 +348,25 @@ struct WorkspaceView: View {
                     permissionActions(summary: message)
                 } else {
                     if model.needsExtensionApproval {
-                        Button(language.text("health.securitySettings"), action: model.openExtensionApproval)
+                        Button(language.text(extensionApprovalLabel), action: model.openExtensionApproval)
                             .buttonStyle(.borderedProminent)
                     }
-                    HStack(spacing: 8) {
+                    if isMountNotReadyMessage {
+                        Button(language.text("error.openEnvironment")) { model.openDependencyHealth() }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("error-open-environment")
+                    }
+                    HStack(spacing: 12) {
                         if canRetryMount {
                             Button(language.text(retryMountLabel), action: model.retryFailedMount)
                                 .buttonStyle(.bordered)
                                 .disabled(model.activity != nil)
+                        }
+                        if !isMountNotReadyMessage {
+                            Button(language.text("error.openEnvironment")) { model.openDependencyHealth() }
+                                .buttonStyle(ConsoleLinkButtonStyle())
+                                .tint(WorkspaceView.linkColor(scheme))
+                                .accessibilityIdentifier("error-open-environment")
                         }
                         if let diagnostic = model.diagnostic {
                             technicalDetails(diagnostic, summary: message, status: mountRecoveryText)
@@ -375,6 +400,15 @@ struct WorkspaceView: View {
         return "error.retryMount"
     }
 
+    private var isMountNotReadyMessage: Bool {
+        model.message?.key == "health.mountNotReady"
+    }
+
+    private var extensionApprovalLabel: String {
+        if #available(macOS 13.0, *) { return language.text("health.action.openPrivacy") }
+        return language.text("health.securitySettings")
+    }
+
     private var mountRecoveryText: String? {
         if let id = model.failedMountID, model.disks.first(where: { $0.id == id })?.mount?.readOnly == true {
             return language.text("error.mountReadOnlyAvailable")
@@ -391,23 +425,37 @@ struct WorkspaceView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 8) {
-                action(language.text("error.openPermissions"), icon: .settings, prominent: true,
-                       identifier: "permission-open-settings", method: model.openDiskPermission)
-                action(language.text("error.revealService"), icon: .folder,
-                       identifier: "permission-show-service", method: model.revealMountService)
-                if canRetryMount {
-                    action(language.text("error.retryMount"), icon: .refresh,
-                           identifier: "permission-retry-mount", method: model.retryFailedMount)
-                        .disabled(model.activity != nil)
+            if #available(macOS 13.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { permissionButtons() }
+                    VStack(alignment: .leading, spacing: 8) { permissionButtons() }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) { permissionButtons() }
+            }
+            HStack(spacing: 14) {
+                Button(language.text("health.fdaGuideLink")) { showingDiskAccessGuide = true }
+                    .buttonStyle(ConsoleLinkButtonStyle())
+                    .tint(WorkspaceView.linkColor(scheme))
+                    .accessibilityIdentifier("permission-open-guide")
+                if let diagnostic = model.diagnostic {
+                    technicalDetails(diagnostic, summary: summary, status: mountRecoveryText)
                 }
             }
-            if let diagnostic = model.diagnostic {
-                technicalDetails(diagnostic, summary: summary, status: mountRecoveryText)
-                    .controlSize(.small)
-            }
+            .font(.callout)
         }
         .padding(.top, 3)
+    }
+
+    @ViewBuilder
+    private func permissionButtons() -> some View {
+        action(language.text("health.fullDiskAccessOpen"), icon: .settings, prominent: true,
+               identifier: "permission-open-settings", method: model.openDiskPermission)
+        if canRetryMount {
+            action(language.text("error.retryMount"), icon: .refresh,
+                   identifier: "permission-retry-mount", method: model.retryFailedMount)
+                .disabled(model.activity != nil)
+        }
     }
 
     private func technicalDetails(_ diagnostic: String, summary: String, status: String? = nil) -> some View {
@@ -575,17 +623,19 @@ struct WorkspaceView: View {
     }
 
     private var readyColor: Color {
-        scheme == .dark ? Color(red: 0.47, green: 0.83, blue: 0.63) : Color(red: 0.13, green: 0.42, blue: 0.28)
+        Self.readyColor(scheme)
     }
 }
 
 struct WorkspaceSettingsView: View {
     @ObservedObject var model: AppModel
     let dismiss: () -> Void
+    @Environment(\.colorScheme) private var scheme
     private var language: AppLanguage { model.language }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 11) {
+            sectionHeader("settings.section.mount")
             VStack(spacing: 11) {
                 settingToggle(
                     language.text("settings.autoMount"), detail: language.text(
@@ -617,16 +667,25 @@ struct WorkspaceSettingsView: View {
                 }
             }
             Divider()
+            sectionHeader("settings.section.transfer")
             VStack(alignment: .leading, spacing: 6) {
-                Picker(language.text("settings.transferSize"), selection: Binding(
-                    get: { model.transferSize }, set: { model.setTransferSize($0) }
-                )) {
-                    Text(language.text("settings.transferExtraLarge")).tag(TransferSize.extraLarge)
-                    Text(language.text("settings.transferLarge")).tag(TransferSize.large)
-                    Text(language.text("settings.transferStandard")).tag(TransferSize.standard)
+                HStack(spacing: 12) {
+                    Text(language.text("settings.transferSize"))
+                        .font(.callout.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Picker(language.text("settings.transferSize"), selection: Binding(
+                        get: { model.transferSize }, set: { model.setTransferSize($0) }
+                    )) {
+                        Text(language.text("settings.transferExtraLarge")).tag(TransferSize.extraLarge)
+                        Text(language.text("settings.transferLarge")).tag(TransferSize.large)
+                        Text(language.text("settings.transferStandard")).tag(TransferSize.standard)
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityIdentifier("transfer-size")
                 }
                 .disabled(model.activity != nil)
-                .accessibilityIdentifier("transfer-size")
                 Text(language.text("settings.transferDifference"))
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -635,30 +694,102 @@ struct WorkspaceSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
-            Picker(language.text("settings.language"), selection: Binding(
-                get: { model.language }, set: { model.setLanguage($0) }
-            )) {
-                ForEach(AppLanguage.allCases) { option in
-                    Text(language.name(of: option)).tag(option)
+            sectionHeader("settings.section.general")
+            HStack(spacing: 12) {
+                Text(language.text("settings.language"))
+                    .font(.callout.weight(.medium))
+                Spacer(minLength: 8)
+                Picker(language.text("settings.language"), selection: Binding(
+                    get: { model.language }, set: { model.setLanguage($0) }
+                )) {
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(language.name(of: option)).tag(option)
+                    }
                 }
+                .labelsHidden()
+                .fixedSize()
+                .accessibilityIdentifier("interface-language")
             }
-            .accessibilityIdentifier("interface-language")
             Divider()
-            HStack(spacing: 8) {
-                action(language.text("health.title"), icon: .information, identifier: "dependency-health", fillsWidth: true) {
-                    dismiss()
-                    model.openDependencyHealth()
+            environmentRow
+            Button {
+                Task { await model.refresh() }
+            } label: {
+                HStack(spacing: 5) {
+                    TablerIcon.refresh.view(size: 12)
+                    Text(language.text("settings.refresh"))
                 }
-                action(language.text("settings.refresh"), icon: .refresh, identifier: "disk-refresh", fillsWidth: true) {
-                    Task { await model.refresh() }
-                }
-                .disabled(model.activity != nil)
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(ConsoleLinkButtonStyle())
+            .font(.system(size: 12, weight: .medium))
+            .tint(WorkspaceView.linkColor(scheme))
+            .disabled(model.activity != nil)
+            .opacity(model.activity == nil ? 1 : 0.45)
+            .accessibilityIdentifier("disk-refresh")
         }
         .padding(16)
-        .frame(width: 328, alignment: .leading)
+        .frame(width: 340, alignment: .leading)
         .tint(WorkspaceView.tint)
         .environment(\.locale, language.locale)
+    }
+
+    private func sectionHeader(_ key: String) -> some View {
+        Text(language.text(key))
+            .font(.system(size: 11.5, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Entry point to the environment check with a one-line overall status so problems are visible
+    /// without opening the sheet first.
+    private var environmentRow: some View {
+        let presentation = HealthPresentation(model: model)
+        let tone = presentation.hero.tone
+        let toneColor = tone.color(scheme)
+        let title = language.text("health.title")
+        return Button {
+            dismiss()
+            model.openDependencyHealth()
+        } label: {
+            HStack(spacing: 10) {
+                Group {
+                    if presentation.hero.spinner {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        presentation.hero.icon.tabler.view(size: 17).foregroundStyle(toneColor)
+                    }
+                }
+                .frame(width: 19, height: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.primary)
+                    Text(presentation.hero.title)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(toneColor)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tone.fill(scheme), in: RoundedRectangle(cornerRadius: 9))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9).strokeBorder(tone.border(scheme)).allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("dependency-health")
+        .accessibilityLabel("\(title), \(presentation.hero.title)")
     }
 
     private func settingToggle(_ title: String, detail: String?, identifier: String, isOn: Binding<Bool>) -> some View {
@@ -697,7 +828,7 @@ private func action(_ title: String, icon: TablerIcon? = nil, prominent: Bool = 
     .accessibilityIdentifier(identifier)
 }
 
-private struct ConsoleProgressStyle: ProgressViewStyle {
+struct ConsoleProgressStyle: ProgressViewStyle {
     func makeBody(configuration: Configuration) -> some View {
         GeometryReader { geometry in
             Capsule().fill(.primary.opacity(0.09))
@@ -711,7 +842,7 @@ private struct ConsoleProgressStyle: ProgressViewStyle {
     }
 }
 
-private struct ConsoleButtonStyle: ButtonStyle {
+struct ConsoleButtonStyle: ButtonStyle {
     let prominent: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.isEnabled) private var enabled

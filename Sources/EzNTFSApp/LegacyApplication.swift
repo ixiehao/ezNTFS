@@ -6,7 +6,8 @@ import SwiftUI
 /// AppKit owns the window and status item on Monterey. The workspace and setup views are shared.
 @MainActor
 final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
-    private let model = LaunchMode.current.previewWindow.map { AppModel(preview: $0) } ?? .shared
+    private let model = LaunchMode.current.previewWindow.map { AppModel(preview: $0) }
+        ?? LaunchMode.current.healthScenario.map { AppModel(health: $0) } ?? .shared
     private var window: NSWindow!
     private var statusItem: NSStatusItem?
     private var languageObserver: AnyCancellable?
@@ -18,7 +19,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
 
     static func run() {
         switch LaunchMode.current {
-        case .invalid, .render:
+        case .invalid, .render, .renderHealth, .renderSettings, .renderGuide:
             FileHandle.standardError.write(Data("ezNTFS: Invalid or unavailable preview arguments.\n".utf8))
             exit(64)
         default:
@@ -35,9 +36,9 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
         let content: AnyView = setup
             ? AnyView(DependencyHealthView(model: model))
             : AnyView(WorkspaceView(model: model, usesNativeToolbar: true))
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: setup ? 510 : 660, height: setup ? 390 : 560),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: setup ? 600 : 660, height: setup ? 640 : 560),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.contentMinSize = NSSize(width: setup ? 510 : 565, height: setup ? 390 : 400)
+        window.contentMinSize = NSSize(width: setup ? 560 : 565, height: setup ? 560 : 400)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: content)
         window.center()

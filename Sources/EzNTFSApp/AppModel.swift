@@ -67,6 +67,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var needsMainInstall = false
     let setup: Bool
     var setupArchitectureMatches: Bool {
+        if let previewArchitectureMatches { return previewArchitectureMatches }
         #if arch(x86_64)
         var translated: Int32 = 0
         var length = MemoryLayout<Int32>.size
@@ -119,6 +120,8 @@ final class AppModel: ObservableObject {
     private var recoveryCancelRequested = false
     private let defaults = UserDefaults.standard
     private let preview: Bool
+    private var previewHasInstalledApp: Bool?
+    private var previewArchitectureMatches: Bool?
     #if EZNTFS_MONTEREY_PREVIEW
     private let testImage = PreviewTestImage()
     private let testImageBatchKey = "montereyTestImageBatch"
@@ -205,14 +208,18 @@ final class AppModel: ObservableObject {
         let usbConnection: UInt64
     }
 
-    init(preview: Preview? = nil, setup: Bool = false) {
-        self.preview = preview != nil
-        self.setup = setup
-        bootSession = preview == nil && !setup ? Self.currentBootSession() : nil
+    init(preview: Preview? = nil, setup: Bool = false, health: HealthScenario? = nil) {
+        self.preview = preview != nil || health != nil
+        self.setup = setup || (health?.opensInSetup ?? false)
+        bootSession = preview == nil && health == nil && !setup ? Self.currentBootSession() : nil
         transferSize = TransferSize.load(from: defaults)
         language = defaults.string(forKey: "interfaceLanguage").flatMap(AppLanguage.init(rawValue:)) ?? .system
         if let preview {
             configurePreview(preview)
+            return
+        }
+        if let health {
+            configureHealthPreview(health)
             return
         }
         guard !setup else { return }
@@ -308,6 +315,127 @@ final class AppModel: ObservableObject {
             progress = CopyProgress(name: "Archive / Photo_0132.jpg", stage: .checking, filesCompleted: 131,
                                     fileCount: 256, bytesDone: 20, fileBytes: 35)
         }
+    }
+
+    /// Fills the model with a named environment state so previews and snapshots never touch the real system.
+    private func configureHealthPreview(_ scenario: HealthScenario) {
+        let fuse = DependencyStatus.ready(path: "/Library/Filesystems/macfuse.fs", version: "5.5.0")
+        let ntfs = DependencyStatus.ready(path: "/usr/local/sbin/mount_ntfs", version: "2022.10.3")
+        let service = DependencyStatus.ready(path: SystemDriver.serviceBundle.path, version: "0.5.13")
+        let supported = OperatingSystemStatus.supported(current: "27.3",
+                                                        required: SystemRequirement.minimumMacOS.description)
+        func state(os: OperatingSystemStatus? = nil, fuse selectedFuse: DependencyStatus? = nil,
+                   extensionStatus: MacFUSEExtensionStatus? = nil,
+                   access: FullDiskAccessStatus? = nil) -> SystemEnvironmentReport {
+            SystemEnvironmentReport(operatingSystem: os ?? supported, macFUSE: selectedFuse ?? fuse,
+                                    extensionApproval: extensionStatus ?? .loaded(version: "5.5.0"),
+                                    fullDiskAccess: access ?? .granted)
+        }
+
+        var report = DependencyReport(macFUSE: fuse, ntfs3g: ntfs, service: service)
+        var environment: SystemEnvironmentReport? = state()
+        var notice: InterfaceMessage?
+        var checking = false
+        var preparing = false
+        var needsMain = false
+        var installedApp = setup
+        var architectureMatches = true
+
+        switch scenario {
+        case .ready:
+            break
+        case .firstInstall:
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            environment = state(fuse: .missing, extensionStatus: .notLoaded, access: .denied)
+            installedApp = false
+        case .installComponents:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: .missing, service: .missing)
+            environment = state(access: .denied)
+            installedApp = false
+        case .upgrade:
+            needsMain = true
+            installedApp = true
+        case .readyToOpen:
+            installedApp = true
+        case .extensionApproval:
+            environment = state(extensionStatus: .awaitingApproval)
+        case .extensionNotLoaded:
+            environment = state(extensionStatus: .notLoaded)
+        case .extensionUnknown:
+            environment = state(extensionStatus: .unavailable("systemextensionsctl: registration state unavailable"))
+        case .fullDiskAccess:
+            environment = state(access: .denied)
+        case .fullDiskAccessUnknown:
+            environment = state(access: .unavailable("The mount service did not answer the access check."))
+        case .driverRepair:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: .unavailable("NTFS-3G version mismatch: found 2022.5.1, required 2022.10.3."), service: service)
+        case .serviceDisabled:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: ntfs, service: .disabled)
+            environment = state(access: .denied)
+        case .serviceUnavailable:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: ntfs, service: .unavailable("Service version 0.5.12 is older than required 0.5.13."))
+        case .awaitingService:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: ntfs, service: .disabled)
+            notice = "health.awaitingService"
+            environment = state(access: .denied)
+        case .downloading:
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            notice = "health.downloadingFuseTsinghua"
+            preparing = true
+            environment = state(fuse: .missing, extensionStatus: .notLoaded, access: .denied)
+        case .awaitingFuse:
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            notice = "health.awaitingFuse"
+            environment = state(fuse: .missing, extensionStatus: .notLoaded, access: .denied)
+            installedApp = false
+        case .awaitingInstaller:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: .missing, service: .missing)
+            notice = "health.awaitingInstaller"
+            environment = state(access: .denied)
+            installedApp = false
+        case .installIncomplete:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: .missing, service: .missing)
+            notice = "health.installIncomplete"
+            environment = state(access: .denied)
+            installedApp = false
+        case .diskBusy:
+            // Matches the real path: Install was clicked while disks were in use, so nothing
+            // has been installed yet and Retry Install is available once the disks are free.
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            notice = "health.repairBusy"
+            environment = state(fuse: .missing, extensionStatus: .notLoaded, access: .denied)
+        case .downloadError:
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            notice = "health.downloadError"
+            environment = state(fuse: .missing, extensionStatus: .notLoaded, access: .denied)
+        case .mainInstallerMissing:
+            report = DependencyReport(macFUSE: fuse, ntfs3g: .missing, service: .missing)
+            notice = "health.mainInstallerMissing"
+            environment = state(access: .denied)
+        case .osUnsupported:
+            environment = state(os: .unsupported(current: "12.6",
+                                                  required: SystemRequirement.minimumMacOS.description))
+        case .wrongArchitecture:
+            notice = "setup.wrongArchitecture"
+            architectureMatches = false
+            installedApp = false
+        case .checking:
+            report = DependencyReport(macFUSE: .missing, ntfs3g: .missing, service: .missing)
+            environment = nil
+            checking = true
+            installedApp = false
+        }
+
+        dependencyReport = scenario == .checking ? nil : report
+        systemReport = environment
+        dependencyNotice = notice
+        checkingDependencies = checking
+        preparingDependency = preparing
+        needsMainInstall = needsMain
+        previewHasInstalledApp = installedApp
+        previewArchitectureMatches = architectureMatches
+        activity = nil
+        dependencySheetPresented = !setup
     }
 
     var selected: ExternalVolume? { disks.first { $0.id == selection } }
@@ -800,7 +928,8 @@ final class AppModel: ObservableObject {
     }
 
     var hasInstalledApp: Bool {
-        setup && Bundle(url: Dependencies.installedApp) != nil
+        if let previewHasInstalledApp { return previewHasInstalledApp }
+        return setup && Bundle(url: Dependencies.installedApp) != nil
     }
 
     func openInstalledApp(closeSetup: Bool = true) {

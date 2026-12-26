@@ -48,6 +48,16 @@ macOS 27.3 及以上在授予完全磁盘访问权限时，可能先提示选择
 
 App 文案位于 `Sources/EzNTFSApp/Resources/*.lproj`，安装器文案位于 `scripts/installer/Resources/*.lproj`。语言使用稳定键，运行状态在显示时根据当前 App 语言渲染。macOS 安装器按自己的系统语言选择资源。驱动和系统返回的原始信息留在「技术详情」。提交文案改动前运行本地化检查，并在最窄窗口核对各语言的按钮、标题和错误提示。
 
+## 界面预览与离屏渲染
+
+`ezNTFS` 可执行文件支持以下调试参数。预览只注入合成状态，不改动系统设置、磁盘或权限。
+
+- `--preview-window <ready|readOnly|multiple|ejected>`：打开主界面的演示状态。
+- `--preview-health <scenario>`：打开「环境检查」或安装引导窗口。`HealthScenario` 定义在 `Sources/EzNTFSApp/HealthPreview.swift`，覆盖 `ready`、`firstInstall`、`upgrade`、`extensionApproval`、`fullDiskAccess`、`driverRepair`、`awaitingInstaller`、`diskBusy`、`downloadError` 等 24 种状态；首次安装类状态使用安装引导窗口。
+- `--render-health <path> [scenario] [dark] [lang]`、`--render-settings <path> [scenario] [dark] [lang]`、`--render-guide <path> [dark] [lang]`：导出 PNG 到指定路径。`--render-health` 与 `--render-guide` 使用 `ImageRenderer`，行内链接和检查指示器改用可在快照中绘制的 `ConsoleLinkButtonStyle` 与 `HealthSpinner`；`--render-settings` 使用 `NSHostingView`，以保留原生开关和下拉框。离屏图适合核对排版、换行与浅深色，真实窗口和控件外观仍用 `--preview-health` 检查。
+
+环境检查的文案与状态推导集中在 `HealthPresentation.swift`，样式在 `HealthStyle.swift`。同一状态只由一个摘要卡、至多一个过程提示条、清单行与唯一主操作表达，修改状态或文案后应渲染 `ready`、`firstInstall`、`extensionApproval`、`fullDiskAccess`、`awaitingInstaller`、`installIncomplete`、`downloadError` 等代表状态核对布局。
+
 ## 实现
 
 - 磁盘状态使用 Disk Arbitration、IOKit 和系统挂载事件驱动。状态读取来自 I/O Registry、Disk Arbitration 缓存描述和内核缓存挂载表。刷新与身份检查均不调用 `diskutil list` 或 `diskutil info`。每次读写挂载、复制或弹出前以当前设备身份复核。
@@ -59,7 +69,7 @@ App 文案位于 `Sources/EzNTFSApp/Resources/*.lproj`，安装器文案位于 `
 - 裸设备路径读取 `$MFT` 时，可在同一已初始化的连续区段内预读最多 8 KiB，并将原始扇区存入现有写穿缓存。NTFS-3G 仍逐条校验所请求的记录，写入失效与设备错误沿用扇区缓存的现有处理。
 - 复制在待交付位置独占创建批次暂存目录。所有写入和元数据操作结束后再逐个读回校验，只有整批通过才交付。遇到存在同名冲突的独立 AppleDouble 伴随文件时会拒绝该批，避免无声丢失。普通失败会尝试清理本次暂存。意外拔盘后如留下 `.ezntfs-….partial`，可在重新连接并确认无复制任务时处理该批次。
 - 支持批量分配的驱动在安装清单中声明 `batchAllocationProtocol`，新版驱动还在私有状态通道报告每批上限。服务只对对应的活动驱动和挂载文件系统 ID 返回该值。旧版批量驱动的上限为 64 MiB。「复制并校验」对已知长度且至少 64 MiB 的普通文件，按驱动限额和应用的 512 MiB 上限取较小值，末批以实际文件长度为止。驱动只在私有暂存目录中对顺序增长的普通无名数据流做实分配。暂存 EOF 可先于写入进度，内容仍须刷盘并完成 SHA-256 回读才能交付。
-- 「环境检查」同时核对 macOS 版本、macFUSE 5.5.0 的安装状态、扩展加载状态和挂载服务的完全磁盘访问权限。安装状态检查 macFUSE 组件的版本、签名和动态库摘要，扩展加载状态检查系统是否已加载扩展。系统版本对照本构建的最低系统（Apple 芯片 macOS 14、Intel macOS 12.7）。扩展状态通过 `/usr/bin/systemextensionsctl list` 和 `/usr/bin/kmutil showloaded` 只读查询，区分已加载、等待用户批准、未加载和查询失败。完全磁盘访问由挂载服务的 `access` XPC 操作尝试只读打开系统 TCC 数据库后回报已授权、被拒绝或不可用；旧版服务不支持该操作时显示「检查未完成」和重试指引，不影响其余检查。检测在打开窗口、点「重新检查」或从系统设置返回时重新执行，不缓存结果；未加载的扩展提供「安全性与隐私」和 macFUSE 官方发布页入口，未授权的服务提供「完全磁盘访问权限」和「在访达中显示」入口。服务可用时，无论是否已授权，均提供「如何添加 Service.app」，从系统服务路径常量显示并复制应用包路径，说明通过「＋」及 Command + Shift + G 定位、添加和复检的操作，并在 macOS 27.3 及以上显示新的确认流程。运行 `EZNTFS_TEST_LIVE_ENVIRONMENT=1 swift test --filter liveEnvironmentProbeReportsLocalState` 可在本机核对扩展和 TCC 探测输出。
+- 「环境检查」同时核对 macOS 版本、macFUSE 5.5.0 的安装状态、扩展加载状态和挂载服务的完全磁盘访问权限。安装状态检查 macFUSE 组件的版本、签名和动态库摘要，扩展加载状态检查系统是否已加载扩展。系统版本对照本构建的最低系统（Apple 芯片 macOS 14、Intel macOS 12.7）。扩展状态通过 `/usr/bin/systemextensionsctl list` 和 `/usr/bin/kmutil showloaded` 只读查询，区分已加载、等待用户批准、未加载和查询失败。完全磁盘访问由挂载服务的 `access` XPC 操作尝试只读打开系统 TCC 数据库后回报已授权、被拒绝或不可用；旧版服务不支持该操作时显示「检查未完成」和重试指引，不影响其余检查。检测在打开窗口、点「重新检查」或从系统设置返回时重新执行，不缓存结果；未加载的扩展提供「安全性与隐私」和 macFUSE 官方发布页入口，未授权的服务提供「完全磁盘访问权限」和「在访达中显示」入口。服务可用时，无论是否已授权，均提供「如何添加 Service.app」，从系统服务路径常量显示并复制应用包路径，说明通过「＋」及 Command + Shift + G 定位、添加和复检的操作，并在 macOS 27.3 及以上显示新的确认流程。运行 `EZNTFS_TEST_LIVE_ENVIRONMENT=1 swift test --filter liveEnvironmentProbeReportsLocalState` 可在本机核对扩展和 TCC 探测输出。界面用摘要卡给出总体结论和下一步，清单按「系统与驱动」「服务与权限」两组列出每项的用途、状态、下一步和可折叠的技术详情，检查中显示骨架屏；失败或等待状态在摘要下方用单一提示条说明且不重复主操作。设置弹窗显示环境状态入口，主界面的权限错误、磁盘卡片和环境检查共用同一份「完全磁盘访问权限」说明。
 
 设置可选择 1 MiB、4 MiB（默认）或 8 MiB 传输块。选择会跨启动保存，通过受限枚举传给挂载服务，其他大小的请求会被拒绝。选项在卷重新挂载后生效。成功挂载后按启动会话、文件系统 ID、设备与路径记录该卷的传输块配置。切换偏好不改动这些记录，重挂会获得新的文件系统身份。内置复制使用本次挂载的已确认配置，未记录的挂载回退到 1 MiB，复制与校验在整个任务中固定使用对应块大小。
 
