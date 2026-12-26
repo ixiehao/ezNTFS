@@ -373,9 +373,14 @@ for lang in languages:
         ET.SubElement(entry, f"{{{XHTML}}}link", rel="alternate", hreflang=hreflang, href=href)
     ET.SubElement(entry, "lastmod").text = last_modified
 files["sitemap.xml"] = ET.tostring(sitemap, encoding="utf-8", xml_declaration=True) + b"\n"
+AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+               "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot")
 files["robots.txt"] = (
+    "# Public product pages: AI search and answer crawlers are explicitly welcome.\n"
+    "# The same agents are listed in the domain-root robots.txt: https://ixiehao.github.io/robots.txt\n"
     "User-agent: *\nAllow: /\n\n"
-    f"Sitemap: {SITE}sitemap.xml\n"
+    + "".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in AI_CRAWLERS)
+    + f"Sitemap: {SITE}sitemap.xml\n"
 ).encode()
 files["llms.txt"] = (
     f'# ezNTFS\n\n> {languages["en"]["description"]}\n\n'
