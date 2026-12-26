@@ -104,6 +104,38 @@ def screenshot_size(path):
     return (dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1
 
 
+def webp_size(path):
+    """Read the pixel size of any WebP variant and publish it with the site."""
+    image = (SOURCE / path).read_bytes()
+    if len(image) < 30 or image[:4] != b"RIFF" or image[8:12] != b"WEBP":
+        raise SystemExit(f"Expected a WebP image: {path}")
+    kind = image[12:16]
+    if kind == b"VP8X":
+        width, height = int.from_bytes(image[24:27], "little") + 1, int.from_bytes(image[27:30], "little") + 1
+    elif kind == b"VP8L":
+        bits = unpack_from("<I", image, 21)[0]
+        width, height = (bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1
+    elif kind == b"VP8 ":
+        width, height = unpack_from("<H", image, 26)[0] & 0x3fff, unpack_from("<H", image, 28)[0] & 0x3fff
+    else:
+        raise SystemExit(f"Unknown WebP chunk {kind!r} in {path}")
+    files[path] = image
+    return width, height
+
+
+def app_url(app, lang):
+    return app["site"] + app["languagePaths"].get(lang, "")
+
+
+def app_name(app, lang):
+    return app.get("names", {}).get(lang, app["name"])
+
+
+featured_app = next(((app_id, app) for app_id, app in other_apps.items() if app.get("featured")), None)
+if featured_app and not languages["en"]["featuredBanner"]:
+    raise SystemExit("A featured app needs a banner sentence.")
+
+
 def canonical(lang):
     return SITE + languages[lang]["directory"]
 
@@ -165,22 +197,52 @@ def render(lang, copy):
         ],
     }
     prefix = ".." if copy["directory"] else "."
+    promo = ""
+    if featured_app:
+        featured_id, featured = featured_app
+        promo = (
+            '<div class="promo"><a class="wrap promo-inner" href="'
+            f'{escape(app_url(featured, lang))}">'
+            f'<img src="{prefix}/assets/apps/{escape(featured["icon"])}" width="26" height="26" alt="">'
+            f'<span class="promo-text"><strong>{escape(copy["newAppLabel"])} · {escape(app_name(featured, lang))}</strong>'
+            f'<span class="promo-banner">{escape(copy["featuredBanner"])}</span></span>'
+            '<span class="promo-arrow" aria-hidden="true">→</span></a></div>'
+        )
     app_cards = []
     app_markdown = []
     for app_id, app in other_apps.items():
-        name = app.get("names", {}).get(lang, app["name"])
-        url = app["site"] + app["languagePaths"].get(lang, "")
+        name = app_name(app, lang)
+        url = app_url(app, lang)
         description = copy["appDescriptions"][app_id]
         image_url = f"{prefix}/assets/apps/{app['icon']}"
         featured = app.get("featured", False)
         badge = f'<span class="more-app-badge">{escape(copy["newAppLabel"])}</span>' if featured else ""
-        app_cards.append(
-            f'<a class="more-app-card{" more-app-featured" if featured else ""}" href="{escape(url)}">'
-            f'<img src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
-            f'<span class="more-app-copy">{badge}<strong>{escape(name)}</strong>'
-            f'<span class="more-app-desc">{escape(description)}</span></span>'
-            '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
-        )
+        if featured:
+            shot = ""
+            if app.get("shot"):
+                shot_path = f"assets/apps/{app['shot']}"
+                shot_width, shot_height = webp_size(shot_path)
+                shot = (
+                    f'<img class="more-app-shot" src="{prefix}/{escape(shot_path)}" width="{shot_width}"'
+                    f' height="{shot_height}" alt="{escape(copy["featuredShotAlt"])}" loading="lazy" decoding="async">'
+                )
+            app_cards.append(
+                '<a class="more-app-card more-app-featured" href="' + escape(url) + '">'
+                '<span class="more-app-featured-copy">'
+                f'<img class="more-app-icon" src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
+                f'<span class="more-app-copy">{badge}<strong>{escape(name)}</strong>'
+                f'<span class="more-app-desc">{escape(description)}</span></span></span>'
+                f'{shot}'
+                '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
+            )
+        else:
+            app_cards.append(
+                f'<a class="more-app-card" href="{escape(url)}">'
+                f'<img src="{escape(image_url)}" width="48" height="48" alt="" loading="lazy" decoding="async">'
+                f'<span class="more-app-copy"><strong>{escape(name)}</strong>'
+                f'<span class="more-app-desc">{escape(description)}</span></span>'
+                '<span class="more-app-arrow" aria-hidden="true">↗</span></a>'
+            )
         app_markdown.append(f'- [{name}]({url}) — {description}')
     if len(copy["workflow"]) != len(WORKFLOW):
         raise SystemExit(f"Expected {len(WORKFLOW)} workflow steps for {lang}.")
@@ -240,7 +302,7 @@ def render(lang, copy):
             "setup_screenshot": setup_screenshot, "setup_width": setup_width, "setup_height": setup_height,
             "schema": json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"),
             "repository": REPO, "asset_key": asset_key, "version": version,
-            "app_cards": "\n          ".join(app_cards),
+            "promo": promo, "app_cards": "\n          ".join(app_cards),
             "star_icon": inline_icon(SOURCE / "star.svg"), "stars_key": stars_key,
             "language_icon": inline_icon(SOURCE / "world.svg"), "language_key": language_key,
             "language_readme": readme,
@@ -300,10 +362,15 @@ def render(lang, copy):
 for lang, copy in languages.items():
     render(lang, copy)
 
+XHTML = "http://www.w3.org/1999/xhtml"
+ET.register_namespace("xhtml", XHTML)
 sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+sitemap_alternates = [(LANG_TAGS[lang], canonical(lang)) for lang in languages] + [("x-default", SITE)]
 for lang in languages:
     entry = ET.SubElement(sitemap, "url")
     ET.SubElement(entry, "loc").text = canonical(lang)
+    for hreflang, href in sitemap_alternates:
+        ET.SubElement(entry, f"{{{XHTML}}}link", rel="alternate", hreflang=hreflang, href=href)
     ET.SubElement(entry, "lastmod").text = last_modified
 files["sitemap.xml"] = ET.tostring(sitemap, encoding="utf-8", xml_declaration=True) + b"\n"
 files["robots.txt"] = (
@@ -313,6 +380,11 @@ files["robots.txt"] = (
 files["llms.txt"] = (
     f'# ezNTFS\n\n> {languages["en"]["description"]}\n\n'
     + "\n".join(f'- [{copy["name"]}]({canonical(lang)}index.md)' for lang, copy in languages.items())
+    + (
+        f'\n- New app from the same developer: [{featured_app[1]["name"]}]({featured_app[1]["site"]}) — '
+        f'{languages["en"]["appDescriptions"][featured_app[0]]}'
+        if featured_app else ""
+    )
     + f"\n- [Source and documentation]({REPO})\n- [Stable release for Apple silicon and Intel]({release})"
     + f"\n- [Intel Mac installation guide]({intel_guides['en']})\n"
 ).encode()
