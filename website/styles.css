@@ -129,6 +129,10 @@ li::marker { color: var(--blue); font-weight: 700; }
 summary { cursor: pointer; font-weight: 670; }
 footer { background: #f4f7fd; border-top: 1px solid var(--line); }
 .footer-inner { display: flex; justify-content: space-between; gap: 1rem 2rem; align-items: center; flex-wrap: wrap; padding-block: 1.65rem; }
+.star-ask { margin: 0; padding-top: 1.4rem; }
+.star-ask a { display: inline-flex; gap: .45rem; align-items: flex-start; color: var(--blue); font-size: .9rem; font-weight: 650; text-decoration: none; }
+.star-ask a:hover { text-decoration: underline; }
+.star-ask svg { width: 1em; height: 1em; flex: none; margin-top: .26em; fill: currentColor; }
 @media (max-width: 64rem) {
   .wrap { width: min(72rem, calc(100% - 2.5rem)); }
   .hero-inner { gap: 1.6rem; }
