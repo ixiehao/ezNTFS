@@ -213,6 +213,9 @@ try {
             await page.locator('.section-links a[href="#download"]').click();
             assert.equal(page.url(), base + path + "#download");
             assert.equal(await page.locator(".hero #download .download-card").count(), 2);
+            const downloadTrust = page.locator("#download .download-trust");
+            assert(await downloadTrust.isVisible());
+            assert.equal(await downloadTrust.textContent(), languages[contentLanguage].downloadTrust);
             const apple = page.locator("[data-download]");
             assert(await apple.isVisible());
             assert.match(await apple.textContent(), /macOS 14\b/);
@@ -274,6 +277,13 @@ try {
             assert(await installGuide.isVisible());
             assert.equal(await installGuide.getAttribute("href"),
               `${repository}/blob/main/docs/${intelGuides[locale] ?? intelGuides.en}`);
+            const extensionGuide = page.locator('.installation a[href*="macfuse/wiki/Getting-Started#"]');
+            assert(await extensionGuide.isVisible());
+            assert.equal(await extensionGuide.textContent(), languages[contentLanguage].extensionGuide);
+            assert.match(await extensionGuide.getAttribute("href"), /#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs$/);
+            const permissionGuide = page.locator('.installation a[href*="/docs/PRIVACY.md#"]');
+            assert(await permissionGuide.isVisible());
+            assert.equal(await permissionGuide.textContent(), languages[contentLanguage].permissionGuide);
             for (const [step, parent] of [
               ["mount", "#mount"], ["copy", "#copy"], ["eject", "#eject"],
               ["auto-mount", "#auto-mount"], ["setup", ".install-aside"],
@@ -339,11 +349,19 @@ try {
                 "the featured screenshot keeps its declared pixel size");
             }
             const dependency = page.locator(".depend-install");
-            const macfuseLink = dependency.locator("a");
+            const macfuseLink = dependency.locator('a[href*="/macfuse/releases/tag/"]');
             assert(!(await macfuseLink.isVisible()));
             await dependency.locator("summary").press("Enter");
             assert(await macfuseLink.isVisible());
             assert.match(await macfuseLink.getAttribute("href"), /^https:\/\/github\.com\/macfuse\/macfuse\/releases\/tag\/macfuse-[\d.]+$/);
+            const pkgLinks = dependency.locator('a[href$=".pkg"]');
+            assert.equal(await pkgLinks.count(), 2);
+            assert.deepEqual(await pkgLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href"))), [
+              zip.replace("-Setup.zip", ".pkg"),
+              (await intel.getAttribute("href")).replace("-Setup.zip", ".pkg"),
+            ]);
+            for (const link of await pkgLinks.all()) assert(await link.isVisible());
+            assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
             const faq = page.locator("#faq details").first();
             await faq.locator("summary").press("Enter");
             assert(await faq.locator("p").isVisible());

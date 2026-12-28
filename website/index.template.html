@@ -68,6 +68,7 @@
                 <strong>Intel Mac</strong><span>$intel_requirements</span>
               </a>
             </div>
+            <p class="download-trust">$downloadTrust</p>
             <p class="chip-hint">$chipHint</p>
             <div class="download-links">
               <a class="text-link" href="#install">$install_title</a>
@@ -109,11 +110,19 @@
         <div class="install-help">
           <section class="package" aria-labelledby="install-help-title">
             <h3 id="install-help-title">$installHelp</h3>
-            <a class="text-link" href="$intel_guide_url">$intelGuide</a>
+            <div class="package-links">
+              <a class="text-link" href="$intel_guide_url">$intelGuide</a>
+              <a class="text-link" href="$macfuse_extension_url">$extensionGuide</a>
+              <a class="text-link" href="$permission_guide_url">$permissionGuide</a>
+            </div>
             <details class="depend-install">
               <summary>$macfuse_manual_title</summary>
               <p>$macfuse_manual</p>
-              <a class="text-link" href="$macfuse_url">$macfuse_link</a>
+              <div class="package-links">
+                <a class="text-link" href="$macfuse_url">$macfuse_link</a>
+                <a class="text-link" href="$apple_pkg_url">$stableChip · PKG</a>
+                <a class="text-link" href="$intel_pkg_url">Intel Mac · PKG</a>
+              </div>
             </details>
           </section>
           <section class="package" aria-labelledby="install-package-title">

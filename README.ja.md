@@ -8,15 +8,11 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 よく使うドライブは個別に自動マウントできます。NTFS の読み書きには NTFS-3G と macFUSE を使っています。
 
-[愛発電で開発を支援](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ja/"><img src="website/assets/apps/singyourwayup-card-ja.webp" width="660" alt="Sing Your Way Up —— 一行ずつ、歌えるように。自分の曲と歌詞を読み込み、この Mac で整列。1 行ずつ繰り返し、速度とキーを調整。"></a></p>
-
-## コピーして検証
-
-大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。
-
 ## 正式版 1.0.0 をダウンロード
+
+**Developer ID 署名と Apple の公証に対応した ezNTFS 初の正式版です。** インストール用アプリ、本体アプリ、マウントサービス、インストーラに署名しています。
+
+「Apple メニュー → この Mac について」でチップまたはプロセッサを確認し、対応する Setup ZIP をダウンロードしてください。
 
 | Mac | 対応 OS | インストーラ |
 | --- | --- | --- |
@@ -24,6 +20,16 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 | Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
 
 [リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
+
+リリースページでは単体の PKG インストーラと [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt) も入手できます。
+
+[愛発電で開発を支援](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ja/"><img src="website/assets/apps/singyourwayup-card-ja.webp" width="660" alt="Sing Your Way Up —— 一行ずつ、歌えるように。自分の曲と歌詞を読み込み、この Mac で整列。1 行ずつ繰り返し、速度とキーを調整。"></a></p>
+
+## コピーして検証
+
+大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。
 
 <img src="website/assets/ezntfs-ja.webp" width="660" alt="3 台の外付け NTFS ディスクとマウント状態、自動マウント、コピー、取り出しを表示する ezNTFS のウインドウ">
 
@@ -33,6 +39,8 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 ## インストール
 
+インストールまたはアップデート前に、外付けドライブ上のファイルを閉じ、ドライブを安全に取り出し、起動中の ezNTFS を終了してください。
+
 [Intel Mac インストールガイド](docs/INSTALL-INTEL.ja.md)
 
 ダウンロードしたファイルを解凍し、「Install ezNTFS」を開きます。**ezNTFS は macFUSE 5.5.0 を自動で確認します。** 対応版があればそのまま進み、必要な場合は公式パッケージをダウンロードして検証し、インストーラを開きます。管理者認証、機能拡張の許可、再起動を求められたら macOS の案内に従ってください。
@@ -41,15 +49,18 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 <img src="website/assets/guide/setup-ja.webp" width="510" alt="ezNTFS のインストール画面に未導入のコンポーネントと「依存コンポーネントをインストールまたは修復」ボタンが表示されている">
 
+Apple シリコン Mac で macFUSE を初めて使用する場合は、[サードパーティ製カーネル機能拡張に関する macFUSE の公式手順](https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs) に従って設定してください。ezNTFS のインストール時は Gatekeeper を有効にしたまま、macOS の案内に従って管理者認証、機能拡張の許可、マウントサービスのフルディスクアクセスを設定してください。
+
 単体の PKG を使う場合：
 
-1. 外付けドライブ上のファイルを閉じ、ドライブを安全に取り出してからインストールやアップデートを行います。
-2. macFUSE 5.5.0 がなければ公式版をインストールします。対応版があればそのまま使えます。[macFUSE 5.5.0 を入手](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
-3. ezNTFS の PKG を開き、macOS の案内に従ってインストールを許可します。
+1. macFUSE 5.5.0 がなければ公式版をインストールします。対応版があればそのまま使えます。[macFUSE 5.5.0 を入手](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. ezNTFS の PKG を開き、macOS の案内に従ってインストールを許可します。
 
 自動ダウンロードに失敗した場合は、上記の公式リンクから macFUSE をインストールしてから「Install ezNTFS」を開き直してください。
 
-アプリ、同梱の実行ファイル、PKG インストーラは Developer ID で署名され、Apple の公証を受けています。
+インストール後に ezNTFS を開き、「動作環境の確認」で求められる権限や依存コンポーネントを設定します。NTFS ドライブを接続して「読み書きでマウント」を選び、読み書き可能と表示されたら Finder で開けます。
+
+0.5.x からアップデートする場合は、1.0.0 の完全なインストーラですべてのコンポーネントを更新してください。マウントサービスの署名が変更されたため、macOS で Service.app にフルディスクアクセスを再度許可する必要があることがあります。[アクセス権の設定手順（英語）](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)に従ってください。
 
 インストール後は、アプリの環境チェックから修復できます。外付けディスクを使用中の場合は、安全に取り出してから再試行してください。
 
@@ -80,7 +91,7 @@ Apple シリコン搭載 Mac で ezNTFS 0.5.6 Build 43 を測定したところ�
 
 ## ヘルプ
 
-- macOS にディスクへのアクセスを拒否された場合は、「ヘルプ → 依存ツールを確認…」を開きます。権限の案内から設定を開き、Service.app を「フルディスクアクセス」に追加してオンにします。一覧にない場合は「＋」をクリックし、Command + Shift + G を押して `/Library/Application Support/ezNTFS/` に移動し、Service.app を選択して追加します。許可したら「マウントを再試行」を選びます。[プライバシーとアクセス権](docs/PRIVACY.md)
+- macOS にディスクへのアクセスを拒否された場合は、ezNTFS の「フルディスクアクセスを開く」を選びます。一覧に Service.app がない場合は「＋」をクリックし、**Command + Shift + G**（⇧⌘G）を押して `/Library/Application Support/ezNTFS/Service.app` を指定し、追加してオンにします。「動作環境の確認」に戻って「再確認」をクリックします。マウントに失敗していた場合は「マウントを再試行」を選びます。[プライバシーとアクセス権](docs/PRIVACY.md)
 - 「ヘルプ → アップデートを確認」で最新の安定版を確認できます。表示言語は「言語」メニューから変更できます。[問題を報告](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同じ開発者のアプリ

@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 from string import Template
 from struct import unpack_from
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +45,8 @@ if apple_setup != f"ezNTFS-{version}-Mac-AppleSilicon-Setup.zip" or intel_setup 
     raise SystemExit("Setup filenames must match the published version and their respective Mac targets.")
 download = f"{assets}/{apple_setup}"
 intel_download = f"{assets}/{intel_setup}"
+apple_pkg = f"{assets}/{apple_setup.removesuffix('-Setup.zip')}.pkg"
+intel_pkg = f"{assets}/{intel_setup.removesuffix('-Setup.zip')}.pkg"
 intel_guide_paths = {
     "en": "docs/INSTALL-INTEL.md",
     "zh-Hans": "docs/INSTALL-INTEL.zh-CN.md",
@@ -62,6 +65,13 @@ for path in readme_paths.values():
         raise SystemExit(f"Missing localized README: {path}")
 checksum = f"{assets}/SHA256SUMS.txt"
 macfuse = f"https://github.com/macfuse/macfuse/releases/tag/macfuse-{data['macFUSE']}"
+macfuse_extension = "https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs"
+privacy_doc = f"{REPO}/blob/main/docs/PRIVACY.md"
+permission_guides = {
+    "zh-Hans": privacy_doc + "#" + quote("将挂载服务加入完全磁盘访问权限"),
+    "zh-Hant": privacy_doc + "#" + quote("将挂载服务加入完全磁盘访问权限"),
+}
+default_permission_guide = f"{privacy_doc}#add-the-mount-service-to-full-disk-access"
 template = Template((SOURCE / "index.template.html").read_text(encoding="utf-8"))
 css = (SOURCE / "styles.css").read_bytes()
 stars_script = (SOURCE / "stars.js").read_bytes()
@@ -284,6 +294,7 @@ def render(lang, copy):
                      f"Intel Mac · macOS {data['minimumIntelMacOS']}+")
     release_install = copy["releaseInstall"].format(fuse=data["macFUSE"])
     stable_app_languages = copy["stableAppLanguages"].format(version=version)
+    permission_guide = permission_guides.get(lang, default_permission_guide)
     text = {key: escape(value) for key, value in copy.items() if isinstance(value, str)}
     stars_attrs = (
         f' title="{text["starCountSnapshot"]}" data-snapshot-at="{escape(stars_observed_at)}"'
@@ -310,6 +321,8 @@ def render(lang, copy):
             "requirements": text["requirements"].format(macos=data["minimumMacOS"]),
             "heading_first": escape(heading_first), "heading_second": escape(heading_second),
             "release_url": release, "download_url": download, "checksum_url": checksum,
+            "apple_pkg_url": apple_pkg, "intel_pkg_url": intel_pkg,
+            "macfuse_extension_url": macfuse_extension, "permission_guide_url": permission_guide,
             "release_install": escape(release_install),
             "stable_app_languages": escape(stable_app_languages),
             "compatibility": escape(compatibility),
@@ -333,7 +346,7 @@ def render(lang, copy):
         f'{copy["requirements"].format(macos=data["minimumMacOS"])} · [{copy["download"]}]({download})',
         f'- Intel Mac · {copy["stableLabel"]} · v{version} · '
         f'{copy["requirements"].format(macos=data["minimumIntelMacOS"])} · [{copy["intelDownload"]}]({intel_download})',
-        "", copy["chipHint"], "", f'[{copy["intelGuide"]}]({intel_guide})',
+        "", copy["downloadTrust"], "", copy["chipHint"], "", f'[{copy["intelGuide"]}]({intel_guide})',
         "", f'## {copy["release"]} · v{version}', "", f'**{copy["releaseSummary"]}**', "",
         compatibility, "", release_install, "", copy["releaseValidation"], "",
         f'[GitHub · v{version}]({release})',
@@ -342,8 +355,11 @@ def render(lang, copy):
         f'## {copy["installTitle"]}', "", compatibility,
         "", *[f"{i}. **{title}**  \n   {step}" for i, (title, step) in enumerate(steps, 1)], "",
         f'![{copy["setupImageAlt"]}]({prefix}/{setup_screenshot})', "",
+        f'[{copy["extensionGuide"]}]({macfuse_extension})',
+        f'[{copy["permissionGuide"]}]({permission_guide})', "",
         f'### {copy["macfuseManualTitle"]}', "", copy["macfuseManual"].format(fuse=data["macFUSE"]),
         f'[{copy["macfuseLink"]}]({macfuse})', "",
+        f'- [{copy["stableChip"]} · PKG]({apple_pkg})', f'- [Intel Mac · PKG]({intel_pkg})', "",
         copy["signing"], "", copy["upgrade"], "",
         f'[{copy["checksum"]}]({checksum})',
         f'## {copy["appLanguagesTitle"]}', "", stable_app_languages, "", copy["appLanguageSelection"], "",
@@ -392,6 +408,8 @@ files["llms.txt"] = (
     )
     + f"\n- [Source and documentation]({REPO})\n- [Stable release for Apple silicon and Intel]({release})"
     + f"\n- [Intel Mac installation guide]({intel_guides['en']})\n"
+    + f"- [Full Disk Access instructions]({default_permission_guide})\n"
+    + f"- [macFUSE extension approval for Apple silicon]({macfuse_extension})\n"
 ).encode()
 verification_key = (SOURCE / "indexnow-key.txt").read_text(encoding="utf-8").strip()
 if not re.fullmatch(r"[0-9a-f]{32}", verification_key):
