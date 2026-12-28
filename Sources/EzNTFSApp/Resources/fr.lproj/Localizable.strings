@@ -70,9 +70,9 @@
 "error.mountPointUnavailable" = "Impossible de préparer l’emplacement habituel pour le montage en lecture et écriture.";
 "error.nigate" = "Quittez Nigate avant d’utiliser ezNTFS pour le montage.";
 "error.noIdentity" = "Ce disque n’a pas d’identifiant stable. Vous pouvez le monter manuellement.";
-"error.permission" = "Activez Service.app dans Accès complet au disque. S’il manque, suivez le guide ci-dessous pour l’ajouter.";
+"error.permission" = "Ouvrez Accès complet au disque et activez Service.app. Son chemin est copié automatiquement.";
 "error.permissionTitle" = "L’écriture sur NTFS exige l’accès complet au disque";
-"error.permissionRetryHint" = "Service.app est déjà activé ? Cliquez sur « Réessayer le montage ».";
+"error.permissionRetryHint" = "ezNTFS vérifie automatiquement l’accès et reprend les montages en attente après autorisation.";
 "error.refresh" = "Impossible d’actualiser l’état du disque. Réessayez dans un instant.";
 "error.saveAutoMount" = "Impossible d’enregistrer le réglage de montage automatique de ce disque.";
 "error.mountPointPath" = "Emplacement de montage : %@";
@@ -208,7 +208,7 @@
 "health.fullDiskAccessTitle" = "Accès complet au disque requis";
 "health.fullDiskAccessOpen" = "Ouvrir l’accès complet au disque";
 "health.fullDiskAccess27Hint" = "macOS 27.3 ou ultérieur : si le système propose de choisir des dossiers précis, lisez les informations sur les autorisations. Si vous faites confiance à votre installation ezNTFS et acceptez l’accès complet au disque pour le montage, choisissez de contourner les protections du système, puis activez l’accès complet au disque et suivez les étapes de confirmation et d’authentification.";
-"health.fullDiskAccessGuide" = "Comment ajouter Service.app";
+"health.fullDiskAccessGuide" = "Autoriser l’accès complet au disque";
 "disk.verifyRecover" = "Vérifier et rétablir l’écriture";
 "disk.recoverySourceHint" = "Une écriture était peut-être en cours lors de la déconnexion. Conservez vos fichiers sources et vérifiez les copies concernées avant de les utiliser.";
 "recovery.title" = "Vérification du volume";
@@ -273,7 +273,7 @@
 "health.state.waitService" = "En attente du service";
 "health.item.fda.what" = "Permet au service de montage d’écrire sur les disques protégés.";
 "health.fda.waitStep" = "Configurez d’abord le service de montage.";
-"health.fda.deniedStep" = "Activez Service.app dans Accès complet au disque, puis vérifiez à nouveau.";
+"health.fda.deniedStep" = "Activez Service.app. L’accès est vérifié automatiquement.";
 "health.fda.unknownStep" = "Vérifiez à nouveau. Si le montage signale encore une erreur d’autorisation, activez Service.app dans Accès complet au disque.";
 "health.fdaGuideLink" = "Comment activer l’accès complet au disque";
 "health.hero.blockedTitle" = "Ce programme d’installation ne peut pas s’exécuter sur ce Mac";
@@ -307,7 +307,7 @@
 "health.hero.repairDriverDetail" = "Le pilote NTFS-3G est manquant ou endommagé.";
 "health.hero.extensionUnknownTitle" = "État de l’extension macFUSE inconnu";
 "health.hero.extensionUnknownDetail" = "ezNTFS n’a pas pu lire l’état de l’extension. Vérifiez à nouveau. Si le problème persiste, réinstallez macFUSE depuis son site web.";
-"health.hero.fdaDetail" = "Le service de montage ne peut pas écrire sur les disques protégés tant que Service.app n’est pas autorisé dans Accès complet au disque.";
+"health.hero.fdaDetail" = "Ouvrez Accès complet au disque. Si Service.app est absent, cliquez sur +, appuyez sur ⇧⌘G et collez le chemin copié.";
 "health.hero.fdaUnknownTitle" = "État de l’accès complet au disque inconnu";
 "health.hero.fdaUnknownDetail" = "ezNTFS n’a pas pu confirmer l’accès complet au disque. Vérifiez à nouveau. Si le montage signale une erreur d’autorisation, activez Service.app.";
 "health.hero.installedTitle" = "ezNTFS est prêt à être ouvert";
@@ -336,10 +336,10 @@
 "health.panel.wrongArch" = "Programme d’installation inadapté à ce Mac";
 "health.panel.notice" = "Mise à jour de l’état";
 "health.fdaGuide.intro" = "C’est Service.app qui écrit réellement sur les disques NTFS. macOS ne l’autorise qu’après son ajout à l’accès complet au disque.";
-"health.fdaGuide.path" = "Emplacement de Service.app";
-"health.fdaGuide.step1" = "Ouvrez Réglages Système → Confidentialité et sécurité → Accès complet au disque. Sur les versions plus anciennes de macOS, ouvrez Préférences Système → Sécurité et confidentialité.";
-"health.fdaGuide.step2" = "Cliquez sur +. Authentifiez-vous si demandé. Dans la fenêtre de choix de fichier, appuyez sur ⇧⌘G (Command + Shift + G), collez le chemin ci-dessus, appuyez sur Retour, sélectionnez Service.app puis cliquez sur Ouvrir.";
-"health.fdaGuide.step3" = "Vérifiez que Service.app est activé, puis revenez dans ezNTFS et cliquez sur « Vérifier à nouveau ».";
+"health.fdaGuide.path" = "Glisser dans la liste d’accès complet au disque";
+"health.fdaGuide.step1" = "Ouvrez Accès complet au disque. Le chemin de Service.app est copié dans le presse-papiers.";
+"health.fdaGuide.step2" = "Glissez Service.app dans la liste, ou cliquez sur +, appuyez sur ⇧⌘G, collez le chemin copié et sélectionnez Service.app.";
+"health.fdaGuide.step3" = "Activez Service.app et confirmez les demandes du système. ezNTFS vérifie l’accès et reprend automatiquement les montages en attente.";
 "health.fdaGuide.latest" = "Accès complet au disque dans macOS 27.3 ou ultérieur";
 "health.pathCopied" = "Chemin copié";
 "setup.quit" = "Quitter";

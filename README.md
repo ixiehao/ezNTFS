@@ -80,7 +80,7 @@ In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard driv
 
 ## Help
 
-- If macOS blocks disk access, open **Help → Check Dependencies**. In Full Disk Access, click **+**, press **Command + Shift + G**, go to `/Library/Application Support/ezNTFS/`, and add Service.app. Enable it, then click **Retry Mount**. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
+- If macOS blocks disk access, click **Open Full Disk Access** in ezNTFS. The service path is copied automatically. If Service.app is missing, click **+**, press **Command + Shift + G**, paste the path, and add it. Enable Service.app and ezNTFS will automatically check permission and resume pending mounts. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
 - Use **Help → Check for Updates** for the latest stable release. Choose your preferred language from the **Language** menu. [Report an issue](https://github.com/ixiehao/ezNTFS/issues)
 
 ## More apps from the same developer

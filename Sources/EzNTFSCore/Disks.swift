@@ -189,6 +189,18 @@ public enum Disks {
         }
     }
 
+    /// Resume only the same attached volume. A previously automatic request
+    /// must still satisfy the current automatic-mount policy after authorization.
+    public static func permissionRetryTarget(_ requested: ExternalVolume, in inventory: [ExternalVolume],
+                                             automaticPolicy: AutomaticMountPolicy? = nil) -> ExternalVolume? {
+        let candidates = automaticPolicy.map { automaticCandidates(inventory, policy: $0, attempted: []) } ?? inventory
+        let request = MountRequest(requested)
+        return candidates.first {
+            request.matches($0) && $0.deviceConnection == requested.deviceConnection && $0.canMountReadWrite
+                && (requested.volumeUUID == nil || requested.volumeUUID == $0.volumeUUID)
+        }
+    }
+
     public static func mountAttemptsAfterWake(_ attempted: Set<UInt64>,
                                              disksBeforeSleep: [ExternalVolume]) -> Set<UInt64> {
         attempted.subtracting(disksBeforeSleep.lazy.filter(\.isWritable).map(\.connection))

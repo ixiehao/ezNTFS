@@ -10,11 +10,11 @@ ezNTFS 在本机读取磁盘状态，并使用用户选择的文件执行复制�
 
 ## 将挂载服务加入完全磁盘访问权限
 
-1. 可从 ezNTFS 的「在访达中显示」确认挂载服务位置。复制完整路径 `/Library/Application Support/ezNTFS/Service.app`。
-2. 打开「系统设置 → 隐私与安全 → 完全磁盘访问权限」（部分版本为「隐私与安全性」，macOS 12 使用「系统偏好设置 → 安全性与隐私 → 隐私」）。
-3. 点击列表底部的「＋」，在文件选择窗口按 **Command + Shift + G**（⇧⌘G），粘贴路径并按回车键。若未直接选中 Service.app，可进入 `/Library/Application Support/ezNTFS/`，选择 Service.app，再点击「打开」或「添加」。
+1. 在 ezNTFS 的权限提示中点击「打开完全磁盘访问权限」。App 会打开系统设置，并将 `/Library/Application Support/ezNTFS/Service.app` 自动复制到剪贴板。
+2. 如果列表中没有 Service.app，可以从「在访达中显示」打开的位置拖入，或点击「＋」，在文件选择窗口按 **Command + Shift + G**（⇧⌘G），粘贴已复制的路径，选择 Service.app 并点击「打开」或「添加」。
+3. 开启 Service.app 的完全磁盘访问权限，按系统要求完成认证。
 4. macOS 27.3 或更新版本可能会提示选择特定文件夹。如果确认信任当前安装的 ezNTFS，且同意授予完全磁盘访问权限，请选择「绕过系统保护」，阅读并确认系统列出的各项权限，再开启完全磁盘访问权限并完成认证。[Apple 权限说明](https://support.apple.com/en-us/149699)
-5. 确认权限列表中的 Service.app 已开启，回到环境检查点击「重新检查」。如有挂载失败提示，可点击「重试挂载」。
+5. ezNTFS 会在授权期间自动检查，授权生效后恢复此前等待权限的挂载请求。必要时空闲的挂载服务由系统自动重新启动。有正在使用的读写驱动或未结清的挂载会话时，服务会继续等待。
 
 ## English summary
 
@@ -22,8 +22,8 @@ Disk settings, files, and integrity checks stay on your Mac. The mount service i
 
 ### Add the mount service to Full Disk Access
 
-1. Use **Show in Finder** in ezNTFS to confirm the service location. Copy `/Library/Application Support/ezNTFS/Service.app`.
-2. Open System Settings → Privacy & Security → Full Disk Access (System Preferences → Security & Privacy on macOS 12).
-3. Click **+**. In the file picker, press **Command + Shift + G** (⇧⌘G), paste the path and press Return. If needed, go to `/Library/Application Support/ezNTFS/`, select Service.app, then click Open or Add.
+1. Click **Open Full Disk Access** in ezNTFS. It opens System Settings and copies `/Library/Application Support/ezNTFS/Service.app` to your clipboard.
+2. If Service.app is missing, use **Show in Finder** and drag it into the list, or click **+**, press **Command + Shift + G** (⇧⌘G), paste the copied path, select Service.app, and click Open or Add.
+3. Turn on Full Disk Access for Service.app and complete the system authentication if requested.
 4. On macOS 27.3 or later, if prompted to choose specific folders, review the permission information. If you trust your ezNTFS installation and agree to Full Disk Access, choose Bypass System Protections, confirm the permissions, turn on Full Disk Access, and authenticate. [Apple’s permission guide](https://support.apple.com/en-us/149699)
-5. Confirm Service.app is enabled, return to Environment Check and click Check Again. If mounting previously failed, click Retry Mount.
+5. ezNTFS automatically checks access and resumes pending mounts when permission takes effect. If needed, the system starts a fresh mount service automatically when the service has no active drivers or unresolved mount sessions.

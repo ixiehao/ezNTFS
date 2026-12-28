@@ -550,6 +550,9 @@ struct DiskAccessGuideView: View {
             }
         }
         .frame(width: 440)
+        .onChange(of: model.systemReport?.fullDiskAccess) { access in
+            if access == .granted { close() }
+        }
         .accessibilityIdentifier("environment-full-disk-access-guide-content")
     }
 
@@ -565,12 +568,26 @@ struct DiskAccessGuideView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(language.text("health.fdaGuide.path"))
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 9) {
+                    Image(systemName: "app")
+                        .font(.system(size: 24))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Service.app").font(.system(size: 13, weight: .semibold))
+                        Text(language.text("health.fdaGuide.path"))
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+                .onDrag { NSItemProvider(object: SystemDriver.serviceBundle as NSURL) }
                 Text(SystemDriver.serviceBundle.path)
-                    .font(.system(size: 12).monospaced())
+                    .font(.system(size: 11).monospaced())
                     .textSelection(.enabled)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if #available(macOS 13.0, *) {
                     ViewThatFits(in: .horizontal) {
@@ -610,6 +627,15 @@ struct DiskAccessGuideView: View {
                 .tint(WorkspaceView.linkColor(scheme))
             }
 
+            if model.waitingForDiskPermission {
+                HStack(alignment: .top, spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text(language.text("error.permissionRetryHint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             HStack(spacing: 8) {
                 Spacer()
                 Button(language.text("button.done")) { close() }

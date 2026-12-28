@@ -61,6 +61,7 @@ public struct MountRequest: Codable, Sendable {
     func check(reply: @escaping @Sendable (String?) -> Void)
     /// Optional so an app update can still query an older installed service.
     @objc optional func access(reply: @escaping @Sendable (String?) -> Void)
+    @objc optional func refreshAccess(reply: @escaping @Sendable (String?) -> Void)
     func status(request: Data, reply: @escaping @Sendable (String?, Int64) -> Void)
     func eject(request: Data, reply: @escaping @Sendable (String?) -> Void)
     func mount(request: Data, reply: @escaping @Sendable (String?) -> Void)
@@ -80,13 +81,13 @@ public enum MountServiceClient {
     }
 
     /// Asks the mount service whether it can open a TCC-protected path. Only the service's own grant counts.
-    public static func fullDiskAccess() -> FullDiskAccessStatus {
+    public static func fullDiskAccess(refreshServiceIfDenied: Bool = false) -> FullDiskAccessStatus {
         do {
             let reply: String?
             if #available(macOS 13.0, *), MountServiceConfiguration.usesFoundationTransport {
-                reply = try callAccess(timeout: 2)
+                reply = try callAccess(timeout: 2, refreshServiceIfDenied: refreshServiceIfDenied)
             } else {
-                reply = try legacyAccessReply(timeout: 2)
+                reply = try legacyAccessReply(timeout: 2, refreshServiceIfDenied: refreshServiceIfDenied)
             }
             return FullDiskAccessProbe.classify(reply)
         } catch {
@@ -211,12 +212,13 @@ public enum MountServiceClient {
         return try sendLegacy(on: connection, operation: operation, request: request, timeout: timeout)
     }
 
-    private static func legacyAccessReply(timeout: TimeInterval) throws -> String? {
+    private static func legacyAccessReply(timeout: TimeInterval, refreshServiceIfDenied: Bool) throws -> String? {
         let connection = try openLegacyConnection()
         defer { xpc_connection_cancel(connection) }
         _ = try sendLegacy(on: connection, operation: "check", request: nil, timeout: 4)
         do {
-            _ = try sendLegacy(on: connection, operation: "access", request: nil, timeout: timeout)
+            _ = try sendLegacy(on: connection, operation: refreshServiceIfDenied ? "refreshAccess" : "access",
+                               request: nil, timeout: timeout)
             return nil
         } catch let error as EZError {
             return error.message
@@ -283,7 +285,7 @@ public enum MountServiceClient {
     }
 
     @available(macOS 13.0, *)
-    private static func callAccess(timeout: TimeInterval) throws -> String? {
+    private static func callAccess(timeout: TimeInterval, refreshServiceIfDenied: Bool) throws -> String? {
         let identity = try MountServiceConfiguration.Identity.load()
         try SystemDriver.verifyCode(at: SystemDriver.serviceExecutable, requirement: identity.serviceRequirement)
         let connection = NSXPCConnection(machServiceName: MountServiceConfiguration.name, options: .privileged)
@@ -299,7 +301,11 @@ public enum MountServiceClient {
             state.finish("挂载服务不支持访问权限检测。请重新安装 ezNTFS 以更新挂载服务。")
         }) as? EzNTFSMountService else { throw EZError("挂载服务接口不可用。") }
 
-        proxy.access?(reply: { reply in state.finish(reply) })
+        if refreshServiceIfDenied {
+            proxy.refreshAccess?(reply: { reply in state.finish(reply) })
+        } else {
+            proxy.access?(reply: { reply in state.finish(reply) })
+        }
         return try state.waitMessage(timeout: timeout)
     }
 

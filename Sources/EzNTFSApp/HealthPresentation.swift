@@ -184,9 +184,9 @@ struct HealthPresentation {
             stage = .step(step)
         } else if isExtensionUnavailable(environment) {
             stage = .extensionUnknown
-        } else if report?.service.path != nil && environment?.fullDiskAccess == .denied {
+        } else if !setup && report?.service.path != nil && environment?.fullDiskAccess == .denied {
             stage = .fullDiskAccessDenied
-        } else if report?.service.path != nil && isFullDiskAccessUnavailable(environment) {
+        } else if !setup && report?.service.path != nil && isFullDiskAccessUnavailable(environment) {
             stage = .fullDiskAccessUnknown
         } else if setup {
             stage = .readySetup
@@ -286,7 +286,7 @@ struct HealthPresentation {
                               title: language.text("health.hero.extensionUnknownTitle"),
                               detail: language.text("health.hero.extensionUnknownDetail"))
         case .fullDiskAccessDenied:
-            hero = HealthHero(tone: .attention, icon: .error, spinner: false,
+            hero = HealthHero(tone: .attention, icon: .error, spinner: model.waitingForDiskPermission,
                               title: language.text("health.fullDiskAccessTitle"),
                               detail: language.text("health.hero.fdaDetail"))
         case .fullDiskAccessUnknown:
@@ -457,7 +457,7 @@ struct HealthPresentation {
                                checking: checking, showPath: setupDetails))
         rows.append(ntfs3gRow(report.ntfs3g, language: language, checking: checking, showPath: setupDetails))
         rows.append(serviceRow(report.service, language: language, checking: checking, showPath: setupDetails))
-        if let environment {
+        if let environment, !setup {
             rows.append(fullDiskAccessRow(environment.fullDiskAccess, serviceAvailable: serviceAvailable,
                                           language: language, checking: checking))
         }

@@ -70,9 +70,9 @@
 "error.mountPointUnavailable" = "읽기 및 쓰기 마운트에 필요한 기존 위치를 준비할 수 없습니다.";
 "error.nigate" = "ezNTFS로 마운트하기 전에 Nigate를 종료하십시오.";
 "error.noIdentity" = "이 디스크에는 안정적인 식별자가 없습니다. 수동으로 마운트할 수 있습니다.";
-"error.permission" = "전체 디스크 접근에서 Service.app을 켜십시오. 목록에 없으면 아래 안내에 따라 추가하십시오.";
+"error.permission" = "전체 디스크 접근을 열고 Service.app을 켜세요. 경로가 자동으로 복사됩니다.";
 "error.permissionTitle" = "NTFS 쓰기에는 전체 디스크 접근이 필요함";
-"error.permissionRetryHint" = "Service.app이 이미 켜져 있습니까? ‘마운트 다시 시도’를 누르십시오.";
+"error.permissionRetryHint" = "ezNTFS가 권한을 자동으로 확인하고 승인 후 대기 중인 마운트를 재개합니다.";
 "error.refresh" = "디스크 상태를 새로 고칠 수 없습니다. 잠시 후 다시 시도하십시오.";
 "error.saveAutoMount" = "이 디스크의 자동 마운트 설정을 저장할 수 없습니다.";
 "error.mountPointPath" = "마운트 위치: %@";
@@ -208,7 +208,7 @@
 "health.fullDiskAccessTitle" = "전체 디스크 접근 필요";
 "health.fullDiskAccessOpen" = "전체 디스크 접근 열기";
 "health.fullDiskAccess27Hint" = "macOS 27.3 이상: 특정 폴더를 선택하라는 메시지가 표시되면 시스템 권한 설명을 읽으십시오. 현재 설치된 ezNTFS를 신뢰하고 마운트 서비스에 전체 디스크 접근을 허용하는 데 동의하면 시스템 보호를 우회하는 옵션을 선택한 뒤 전체 디스크 접근을 켜고 안내에 따라 확인 및 인증을 완료하십시오.";
-"health.fullDiskAccessGuide" = "Service.app 추가 방법";
+"health.fullDiskAccessGuide" = "전체 디스크 접근 허용";
 "disk.verifyRecover" = "검증 및 쓰기 복원";
 "disk.recoverySourceHint" = "연결이 끊길 때 쓰기가 진행 중이었을 수 있습니다. 원본 파일을 보관하고 영향을 받은 사본을 확인한 후 사용하세요.";
 "recovery.title" = "볼륨 확인 중";
@@ -273,7 +273,7 @@
 "health.state.waitService" = "서비스 대기 중";
 "health.item.fda.what" = "마운트 서비스가 보호된 디스크에 쓰도록 허용합니다.";
 "health.fda.waitStep" = "먼저 마운트 서비스를 설정하십시오.";
-"health.fda.deniedStep" = "‘전체 디스크 접근’에서 Service.app을 켠 다음 다시 확인하십시오.";
+"health.fda.deniedStep" = "Service.app을 켜면 권한이 자동으로 확인됩니다.";
 "health.fda.unknownStep" = "다시 확인하십시오. 마운트 시 권한 오류가 계속되면 ‘전체 디스크 접근’에서 Service.app을 켜십시오.";
 "health.fdaGuideLink" = "전체 디스크 접근을 켜는 방법";
 "health.hero.blockedTitle" = "이 설치 프로그램은 이 Mac에서 실행할 수 없습니다";
@@ -307,7 +307,7 @@
 "health.hero.repairDriverDetail" = "NTFS-3G 드라이버가 없거나 손상되었습니다.";
 "health.hero.extensionUnknownTitle" = "macFUSE 확장 프로그램 상태 알 수 없음";
 "health.hero.extensionUnknownDetail" = "ezNTFS가 확장 프로그램 상태를 읽지 못했습니다. 다시 확인하십시오. 계속 문제가 되면 macFUSE 웹사이트에서 다시 설치하십시오.";
-"health.hero.fdaDetail" = "‘전체 디스크 접근’에서 Service.app을 허용하기 전까지 마운트 서비스는 보호된 디스크에 쓸 수 없습니다.";
+"health.hero.fdaDetail" = "전체 디스크 접근을 여세요. Service.app이 없으면 ＋를 클릭하고 ⇧⌘G를 눌러 복사된 경로를 붙여넣으세요.";
 "health.hero.fdaUnknownTitle" = "전체 디스크 접근 상태 알 수 없음";
 "health.hero.fdaUnknownDetail" = "ezNTFS가 전체 디스크 접근을 확인하지 못했습니다. 다시 확인하십시오. 마운트 시 권한 오류가 나면 Service.app을 켜십시오.";
 "health.hero.installedTitle" = "ezNTFS를 열 준비가 되었습니다";
@@ -336,10 +336,10 @@
 "health.panel.wrongArch" = "이 Mac에 맞지 않는 설치 프로그램";
 "health.panel.notice" = "상태 알림";
 "health.fdaGuide.intro" = "NTFS 디스크에 실제로 쓰는 것은 Service.app입니다. macOS는 Service.app을 ‘전체 디스크 접근’에 추가한 뒤에만 쓰기를 허용합니다.";
-"health.fdaGuide.path" = "Service.app 위치";
-"health.fdaGuide.step1" = "‘시스템 설정 → 보안 및 개인 정보 보호 → 전체 디스크 접근’을 여십시오. 이전 macOS에서는 ‘시스템 환경설정 → 보안 및 개인 정보 보호’를 여십시오.";
-"health.fdaGuide.step2" = "+를 누르고, 요청되면 인증하십시오. 파일 선택 창에서 ⇧⌘G (Command + Shift + G)를 누른 다음 위 경로를 붙여 넣고 Return을 눌러 Service.app을 선택한 뒤 ‘열기’를 누르십시오.";
-"health.fdaGuide.step3" = "Service.app이 켜져 있는지 확인한 다음 ezNTFS로 돌아와 ‘다시 확인’을 누르십시오.";
+"health.fdaGuide.path" = "전체 디스크 접근 목록으로 드래그";
+"health.fdaGuide.step1" = "전체 디스크 접근 열기를 클릭하면 Service.app 경로가 클립보드에 복사됩니다.";
+"health.fdaGuide.step2" = "Service.app을 목록으로 드래그하거나 ＋를 클릭하고 ⇧⌘G를 눌러 복사한 경로를 붙여넣은 후 Service.app을 선택하세요.";
+"health.fdaGuide.step3" = "Service.app을 켜고 시스템 메시지를 확인하세요. ezNTFS가 권한을 확인하고 대기 중인 마운트를 자동으로 재개합니다.";
 "health.fdaGuide.latest" = "macOS 27.3 이상의 전체 디스크 접근";
 "health.pathCopied" = "경로 복사됨";
 "setup.quit" = "종료";

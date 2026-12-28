@@ -70,9 +70,9 @@
 "error.mountPointUnavailable" = "The drive’s usual location could not be prepared for read-write mounting.";
 "error.nigate" = "Quit Nigate before mounting with ezNTFS.";
 "error.noIdentity" = "This disk has no stable identifier. You can mount it manually.";
-"error.permission" = "Turn on Service.app in Full Disk Access. If it is missing, follow the guide below to add it.";
+"error.permission" = "Open Full Disk Access and turn on Service.app. Its path is copied for you.";
 "error.permissionTitle" = "Writing to NTFS requires Full Disk Access";
-"error.permissionRetryHint" = "Service.app already enabled? Click Retry Mount.";
+"error.permissionRetryHint" = "ezNTFS checks access automatically and resumes pending mounts when access is granted.";
 "error.refresh" = "Could not refresh disk status. Try again in a moment.";
 "error.saveAutoMount" = "Could not save the auto-mount setting for this disk.";
 "error.mountPointPath" = "Mount location %@";
@@ -208,7 +208,7 @@
 "health.fullDiskAccessTitle" = "Full Disk Access needed";
 "health.fullDiskAccessOpen" = "Open Full Disk Access";
 "health.fullDiskAccess27Hint" = "macOS 27.3 or later: If asked to choose specific folders, read the system’s permission information. If you trust your ezNTFS installation and agree to full disk access for mounting, choose Bypass System Protections, then Turn On Full Disk Access and complete each confirmation and authentication.";
-"health.fullDiskAccessGuide" = "How to add Service.app";
+"health.fullDiskAccessGuide" = "Grant Full Disk Access";
 "disk.verifyRecover" = "Verify & Restore Read-Write";
 "disk.recoverySourceHint" = "A write may have been in progress when the drive disconnected. Keep your source files and verify the affected copies before relying on them.";
 "recovery.title" = "Verifying volume";
@@ -273,7 +273,7 @@
 "health.state.waitService" = "Waiting for service";
 "health.item.fda.what" = "Lets the mount service write to protected disks.";
 "health.fda.waitStep" = "Set up the mount service first.";
-"health.fda.deniedStep" = "Turn on Service.app in Full Disk Access, then check again.";
+"health.fda.deniedStep" = "Enable Service.app. Access is checked automatically.";
 "health.fda.unknownStep" = "Check again. If mounting still reports a permission error, turn on Service.app in Full Disk Access.";
 "health.fdaGuideLink" = "How to turn on Full Disk Access";
 "health.hero.blockedTitle" = "This installer can’t run on this Mac";
@@ -307,7 +307,7 @@
 "health.hero.repairDriverDetail" = "The NTFS-3G driver is missing or damaged.";
 "health.hero.extensionUnknownTitle" = "macFUSE extension status unknown";
 "health.hero.extensionUnknownDetail" = "ezNTFS couldn’t read the extension status. Check again. If this keeps happening, reinstall macFUSE from its website.";
-"health.hero.fdaDetail" = "The mount service can’t write to protected disks until Service.app is allowed in Full Disk Access.";
+"health.hero.fdaDetail" = "Open Full Disk Access. If Service.app is missing, click +, press ⇧⌘G and paste the copied path.";
 "health.hero.fdaUnknownTitle" = "Full Disk Access status unknown";
 "health.hero.fdaUnknownDetail" = "ezNTFS couldn’t confirm Full Disk Access. Check again. If mounting reports a permission error, turn on Service.app.";
 "health.hero.installedTitle" = "ezNTFS is ready to open";
@@ -336,10 +336,10 @@
 "health.panel.wrongArch" = "Wrong installer for this Mac";
 "health.panel.notice" = "Status update";
 "health.fdaGuide.intro" = "Service.app does the actual writing to NTFS disks. macOS lets it do that only after you add it to Full Disk Access.";
-"health.fdaGuide.path" = "Service.app location";
-"health.fdaGuide.step1" = "Open System Settings → Privacy & Security → Full Disk Access. On older macOS versions, open System Preferences → Security & Privacy.";
-"health.fdaGuide.step2" = "Click +. If asked, authenticate. In the file picker, press ⇧⌘G (Command + Shift + G), paste the path above and press Return, then select Service.app and click Open.";
-"health.fdaGuide.step3" = "Make sure Service.app is turned on, then return to ezNTFS and click Check Again.";
+"health.fdaGuide.path" = "Drag into the Full Disk Access list";
+"health.fdaGuide.step1" = "Click Open Full Disk Access. The Service.app path is copied to the clipboard.";
+"health.fdaGuide.step2" = "Drag Service.app into the list, or click +, press ⇧⌘G, paste the copied path, and select Service.app.";
+"health.fdaGuide.step3" = "Turn on Service.app and confirm any system prompts. ezNTFS checks access and resumes pending mounts automatically.";
 "health.fdaGuide.latest" = "Full Disk Access in macOS 27.3 or later";
 "health.pathCopied" = "Path Copied";
 "setup.quit" = "Quit";

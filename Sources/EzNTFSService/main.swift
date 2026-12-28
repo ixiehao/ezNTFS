@@ -52,6 +52,8 @@ enum Service {
                     operationHandler.check(reply: reply.send)
                 case "access":
                     operationHandler.access(reply: reply.send)
+                case "refreshAccess":
+                    operationHandler.refreshAccess(reply: reply.send)
                 case "cancelRecovery":
                     operationHandler.cancelRecovery(reply: reply.send)
                 case "mount", "eject", "status", "verifyAndRecover":
@@ -129,6 +131,26 @@ private final class Operations: NSObject, EzNTFSMountService, Sendable {
             case .granted: break
             case .denied: throw EZError(FullDiskAccessProbe.deniedToken)
             case .unavailable(let detail): throw EZError(detail)
+            }
+        }
+    }
+
+    @objc func refreshAccess(reply: @escaping @Sendable (String?) -> Void) {
+        perform(reply) { _, _ in
+            switch FullDiskAccessProbe.probe() {
+            case .granted: return
+            case .unavailable(let detail): throw EZError(detail)
+            case .denied:
+                // Allow the reply to travel before recycling. The next XPC request
+                // starts the service through launchd with the current TCC grant.
+                self.queue.asyncAfter(deadline: .now() + .milliseconds(500)) {
+                    try? SystemDriver.withMountLock {
+                        guard FullDiskAccessProbe.probe() == .denied,
+                              SystemDriver.canRecycleMountService() else { return }
+                        exit(0)
+                    }
+                }
+                throw EZError(FullDiskAccessProbe.deniedToken)
             }
         }
     }

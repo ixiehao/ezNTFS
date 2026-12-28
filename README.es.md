@@ -80,6 +80,6 @@ En pruebas de ezNTFS 0.5.6 Build 43 en un Mac con chip de Apple, un disco duro S
 
 ## Ayuda y desarrollo
 
-Si macOS bloquea el acceso al disco, abre **Ayuda → Comprobar dependencias**, concede **Acceso total al disco** a `Service.app` y vuelve a intentar el montaje. Puedes reparar las dependencias desde **Comprobación del entorno** y buscar una nueva versión en **Ayuda → Buscar actualizaciones**. [Privacidad y permisos](docs/PRIVACY.md) · [Informar de un problema](https://github.com/ixiehao/ezNTFS/issues)
+Si macOS bloquea el acceso al disco, abre **Ayuda → Comprobar dependencias**, concede **Acceso total al disco** a `Service.app` y ezNTFS reanudará automáticamente los montajes pendientes. Puedes reparar las dependencias desde **Comprobación del entorno** y buscar una nueva versión en **Ayuda → Buscar actualizaciones**. [Privacidad y permisos](docs/PRIVACY.md) · [Informar de un problema](https://github.com/ixiehao/ezNTFS/issues)
 
 [Documentación de desarrollo](docs/README.md) · [Contribuir](CONTRIBUTING.md) · [Licencia MIT](LICENSE) · [Componentes de terceros](docs/THIRD_PARTY.md)

@@ -80,6 +80,6 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 ## 說明與開發
 
-如果 macOS 阻擋磁碟存取，請從 **幫助 → 檢查相依元件** 將 `Service.app` 加入 **完整磁碟存取權限**，再試一次。也可以在 **環境檢查** 中安裝或修復相依元件，或從 **幫助 → 檢查更新** 取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
+如果 macOS 阻擋磁碟存取，請從 **幫助 → 檢查相依元件** 將 `Service.app` 加入 **完整磁碟存取權限**，授權成功後會自動恢復待掛載的磁碟。也可以在 **環境檢查** 中安裝或修復相依元件，或從 **幫助 → 檢查更新** 取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
 
 [開發文件](docs/README.md) · [參與開發](CONTRIBUTING.md) · [MIT 授權條款](LICENSE) · [第三方元件](docs/THIRD_PARTY.md)

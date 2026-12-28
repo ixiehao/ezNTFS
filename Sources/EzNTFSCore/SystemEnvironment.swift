@@ -89,7 +89,7 @@ public enum SystemEnvironment {
         currentVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion,
         requiredVersion: SystemVersion = SystemRequirement.minimumMacOS,
         extensionProbe: () -> MacFUSEExtensionStatus = MacFUSEExtension.inspect,
-        accessProbe: () -> FullDiskAccessStatus = MountServiceClient.fullDiskAccess
+        accessProbe: () -> FullDiskAccessStatus = { MountServiceClient.fullDiskAccess() }
     ) -> SystemEnvironmentReport {
         SystemEnvironmentReport(
             operatingSystem: operatingSystemStatus(current: currentVersion, required: requiredVersion),

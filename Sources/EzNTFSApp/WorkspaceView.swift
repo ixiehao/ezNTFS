@@ -9,7 +9,6 @@ struct WorkspaceView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var settingsPresented = false
     @State private var errorDetailsPresented = false
-    @State private var showingDiskAccessGuide = false
 
     private var language: AppLanguage { model.language }
 
@@ -65,7 +64,7 @@ struct WorkspaceView: View {
                 .padding(.top, showsError ? 12 : 22)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .sheet(isPresented: $showingDiskAccessGuide) { DiskAccessGuideView(model: model) }
+            .sheet(isPresented: $model.diskPermissionGuidePresented) { DiskAccessGuideView(model: model) }
         }
         .frame(minWidth: 565, idealWidth: 660, maxWidth: .infinity,
                minHeight: 368, maxHeight: .infinity, alignment: .topLeading)
@@ -419,8 +418,11 @@ struct WorkspaceView: View {
 
     private func permissionActions(summary: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if canRetryMount {
-                Text(language.text("error.permissionRetryHint"))
+            if canRetryMount || model.waitingForDiskPermission {
+                HStack(spacing: 6) {
+                    if model.waitingForDiskPermission { ProgressView().controlSize(.small) }
+                    Text(language.text("error.permissionRetryHint"))
+                }
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -434,7 +436,7 @@ struct WorkspaceView: View {
                 VStack(alignment: .leading, spacing: 8) { permissionButtons() }
             }
             HStack(spacing: 14) {
-                Button(language.text("health.fdaGuideLink")) { showingDiskAccessGuide = true }
+                Button(language.text("health.fdaGuideLink")) { model.diskPermissionGuidePresented = true }
                     .buttonStyle(ConsoleLinkButtonStyle())
                     .tint(WorkspaceView.linkColor(scheme))
                     .accessibilityIdentifier("permission-open-guide")
@@ -451,7 +453,7 @@ struct WorkspaceView: View {
     private func permissionButtons() -> some View {
         action(language.text("health.fullDiskAccessOpen"), icon: .settings, prominent: true,
                identifier: "permission-open-settings", method: model.openDiskPermission)
-        if canRetryMount {
+        if canRetryMount && !model.waitingForDiskPermission {
             action(language.text("error.retryMount"), icon: .refresh,
                    identifier: "permission-retry-mount", method: model.retryFailedMount)
                 .disabled(model.activity != nil)

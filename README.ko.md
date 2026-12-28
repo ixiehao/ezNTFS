@@ -80,6 +80,6 @@ Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Se
 
 ## 도움말 및 개발
 
-macOS가 디스크 접근을 막으면 **도움말 → 종속 구성 요소 확인**을 열고 `Service.app`에 **전체 디스크 접근**을 허용한 뒤 마운트를 다시 시도하십시오. **환경 확인**에서 구성 요소를 복구할 수 있으며 **도움말 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. [개인 정보 보호 및 권한](docs/PRIVACY.md) · [문제 보고](https://github.com/ixiehao/ezNTFS/issues)
+macOS가 디스크 접근을 막으면 **도움말 → 종속 구성 요소 확인**을 열고 `Service.app`에 **전체 디스크 접근**을 허용하면 ezNTFS가 자동으로 권한을 확인하고 대기 중인 마운트를 재개합니다. **환경 확인**에서 구성 요소를 복구할 수 있으며 **도움말 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. [개인 정보 보호 및 권한](docs/PRIVACY.md) · [문제 보고](https://github.com/ixiehao/ezNTFS/issues)
 
 [개발 문서](docs/README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE) · [타사 구성 요소](docs/THIRD_PARTY.md)

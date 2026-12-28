@@ -26,6 +26,7 @@ final class DriverSessions: @unchecked Sendable {
     private let boot: UUID?
     private let lock = NSLock()
     private var active: [UInt64: [Session]] = [:]
+    var hasActiveSessions: Bool { lock.withLock { !active.isEmpty } }
     private var unknown: EZError { EZError(Disks.ejectUnconfirmedMessage) }
 
     init(directory: URL, requireProtectedPath: Bool = false,

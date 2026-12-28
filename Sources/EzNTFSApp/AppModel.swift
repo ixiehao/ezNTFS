@@ -59,12 +59,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var loginStatus = LoginStatus.notRegistered
 
     @Published var dependencySheetPresented = false
+    @Published var diskPermissionGuidePresented = false
     @Published private(set) var dependencyReport: DependencyReport?
     @Published private(set) var systemReport: SystemEnvironmentReport?
     @Published private(set) var checkingDependencies = false
     @Published private(set) var dependencyNotice: InterfaceMessage?
     @Published private(set) var preparingDependency = false
     @Published private(set) var needsMainInstall = false
+    @Published private(set) var waitingForDiskPermission = false
     let setup: Bool
     var setupArchitectureMatches: Bool {
         if let previewArchitectureMatches { return previewArchitectureMatches }
@@ -77,6 +79,18 @@ final class AppModel: ObservableObject {
         #endif
     }
     private var awaitingDependency: DependencyInstallStep?
+    private var diskPermissionWatch: Task<Void, Never>?
+    private var presentedInitialDiskPermission = false
+    private var autoPresentedDiskPermission = false
+    private struct PermissionMount {
+        let volume: ExternalVolume
+        let transferSize: TransferSize
+        let userInitiated: Bool
+        // An unattempted mount can resume immediately after a successful check.
+        // A real mount failure must first be confirmed as a permission denial.
+        var resumeOnGrant: Bool
+    }
+    private var pendingPermissionMount: PermissionMount?
     private var downloadedFUSEInstaller: URL?
     private let resumeFUSEKey = "resumeAfterMacFUSE"
 
@@ -585,6 +599,22 @@ final class AppModel: ObservableObject {
                     setMessage(nil)
                 }
             }
+            if let pending = pendingPermissionMount {
+                let target = Disks.permissionRetryTarget(pending.volume, in: inventory,
+                    automaticPolicy: pending.userInitiated ? nil : automaticMountPolicy)
+                if let target, !isPaused(target), pending.userInitiated || autoMount {
+                    if pending.resumeOnGrant, systemReport?.fullDiskAccess == .granted,
+                       dependencyReport?.canMountReadWrite == true, !preparingDependency, awaitingDependency == nil {
+                        pendingPermissionMount = nil
+                        startMount(target, userInitiated: pending.userInitiated, requestedSize: pending.transferSize)
+                        return
+                    }
+                    // Preserve an explicit request while the user is granting access.
+                    if pending.resumeOnGrant || checkingDependencies { return }
+                } else {
+                    pendingPermissionMount = nil
+                }
+            }
             if autoMount, let target = Disks.automaticCandidates(disks.filter { !isPaused($0) }, policy: automaticMountPolicy,
                                                                 attempted: sessionAttempts).first {
                 startMount(target)
@@ -759,7 +789,8 @@ final class AppModel: ObservableObject {
             .sink { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.setup || self.dependencySheetPresented || self.awaitingDependency != nil
-                            || self.dependencyReport?.canMountReadWrite != true else { return }
+                            || self.dependencyReport?.canMountReadWrite != true || self.needsDiskPermission
+                            || self.systemReport?.fullDiskAccess == .denied || self.pendingPermissionMount != nil else { return }
                     await self.checkDependencies()
                 }
             }
@@ -771,7 +802,7 @@ final class AppModel: ObservableObject {
                 Task { @MainActor in
                     guard let self else { return }
                     self.removeDownloadedInstaller()
-                    guard self.awaitingDependency != nil else { return }
+                    guard self.setup || self.awaitingDependency != nil else { return }
                     await self.checkDependencies(installerClosed: true)
                 }
             }
@@ -787,11 +818,19 @@ final class AppModel: ObservableObject {
         let (report, requiresMain, environment) = await Task.detached(priority: .utility) {
             let report = Dependencies.inspect(fromSetup: fromSetup)
             let requiresMain = fromSetup && Dependencies.needsInstallation(build: targetBuild)
-            let environment = SystemEnvironment.inspect(macFUSE: report.macFUSE)
+            // The setup bundle has a different signing identity from the installed
+            // client. Let the installed app perform the authenticated access check.
+            let environment = SystemEnvironment.inspect(macFUSE: report.macFUSE, accessProbe: {
+                fromSetup ? .unavailable("Permission check runs in the installed application.")
+                    : MountServiceClient.fullDiskAccess()
+            })
             return (report, requiresMain, environment)
         }.value
         dependencyReport = report
         systemReport = environment
+        if environment.fullDiskAccess == .denied {
+            pendingPermissionMount?.resumeOnGrant = true
+        }
         needsMainInstall = requiresMain
         checkingDependencies = false
         if installerClosed, awaitingDependency != nil, dependencyStep != nil,
@@ -809,7 +848,31 @@ final class AppModel: ObservableObject {
                 dependencyNotice = nil
             }
         }
-        guard !setup else { return }
+        if setup {
+            if dependencyStep == nil, environment.operatingSystem.isSupported, hasInstalledApp,
+               !FileManager.default.fileExists(atPath: SystemDriver.support.appendingPathComponent(".installing").path) {
+                openInstalledApp()
+            }
+            return
+        }
+        if environment.fullDiskAccess == .denied, report.canMountReadWrite, !presentedInitialDiskPermission {
+            presentedInitialDiskPermission = true
+            if !dependencySheetPresented, case .loaded = environment.extensionApproval {
+                diskPermissionGuidePresented = true
+            } else {
+                autoPresentedDiskPermission = !dependencySheetPresented
+                dependencySheetPresented = true
+            }
+        } else if environment.fullDiskAccess == .granted, report.service.path != nil {
+            if pendingPermissionMount?.resumeOnGrant == false { pendingPermissionMount = nil }
+            waitingForDiskPermission = false
+            diskPermissionWatch?.cancel()
+            diskPermissionWatch = nil
+            if autoPresentedDiskPermission, report.canMountReadWrite, case .loaded = environment.extensionApproval {
+                dependencySheetPresented = false
+                autoPresentedDiskPermission = false
+            }
+        }
         if message == Self.checkingMountMessage || message == Self.mountNotReadyMessage {
             let ready = dependencyReport?.canMountReadWrite == true
             setMessage(ready ? nil : Self.mountNotReadyMessage, error: !ready)
@@ -962,27 +1025,40 @@ final class AppModel: ObservableObject {
         startMount(target, userInitiated: true)
     }
 
-    private func startMount(_ target: ExternalVolume, userInitiated: Bool = false) {
+    private func startMount(_ target: ExternalVolume, userInitiated: Bool = false, requestedSize: TransferSize? = nil) {
         guard !preview, activity == nil, !preparingDependency, awaitingDependency == nil, target.canMountReadWrite else { return }
         guard !isPaused(target) else { return }
+        let transferSize = requestedSize ?? self.transferSize
         guard let report = dependencyReport else {
-            if userInitiated { setMessage(Self.checkingMountMessage) }
+            if userInitiated {
+                pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
+                                                          userInitiated: true, resumeOnGrant: true)
+                setMessage(Self.checkingMountMessage)
+            }
             return
         }
         guard report.canMountReadWrite else {
             setMessage(Self.mountNotReadyMessage, error: true)
             return
         }
+        if systemReport?.fullDiskAccess == .denied {
+            pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
+                                                      userInitiated: userInitiated, resumeOnGrant: true)
+            setMessage("error.permission", error: true, needsDiskPermission: true)
+            failedMountID = target.id
+            return
+        }
         if !NSRunningApplication.runningApplications(withBundleIdentifier: "io.hoochanlon.github").isEmpty {
             setMessage("error.nigate", error: true)
             return
         }
-        let transferSize = self.transferSize
+        if pendingPermissionMount?.volume.id == target.id { pendingPermissionMount = nil }
         sessionAttempts.insert(target.connection)
-        runMount(target, transferSize: transferSize)
+        runMount(target, transferSize: transferSize, userInitiated: userInitiated)
     }
 
-    private func runMount(_ target: ExternalVolume, transferSize: TransferSize, confirmOnly: Bool = false) {
+    private func runMount(_ target: ExternalVolume, transferSize: TransferSize, confirmOnly: Bool = false,
+                          userInitiated: Bool = true) {
         activityVolume = target.id
         activity = .mounting
         setMessage(InterfaceMessage(confirmOnly ? "notice.mountConfirmationRetrying" : "notice.mounting",
@@ -1005,9 +1081,14 @@ final class AppModel: ObservableObject {
                 mountConfirmed(target, showNotice: true)
             } catch {
                 mountFailed(target, detail: error.localizedDescription)
+                if needsDiskPermission, !confirmOnly {
+                    pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
+                                                              userInitiated: userInitiated, resumeOnGrant: false)
+                }
             }
             activityVolume = nil
             activity = nil
+            if needsDiskPermission { await checkDependencies() }
             await refresh()
         }
     }
@@ -1362,7 +1443,40 @@ final class AppModel: ObservableObject {
 
     func openDiskPermission() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") else { return }
-        NSWorkspace.shared.open(url)
+        copyMountHelperPath()
+        guard NSWorkspace.shared.open(url), !preview else { return }
+        watchDiskPermission()
+    }
+
+    private func watchDiskPermission() {
+        guard diskPermissionWatch == nil else { return }
+        waitingForDiskPermission = true
+        diskPermissionWatch = Task { [weak self] in
+            // Check only the signed service while System Settings is open. A less
+            // frequent idle recycle handles systems that cache a process's denial.
+            let deadline = DispatchTime.now() + .seconds(300)
+            var nextRecycle = DispatchTime.now() + .seconds(12)
+            while !Task.isCancelled, DispatchTime.now() < deadline {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                guard !self.sleeping, self.activity == nil, !self.checkingDependencies,
+                      !self.preparingDependency, self.awaitingDependency == nil else { continue }
+                let recycle = DispatchTime.now() >= nextRecycle
+                if recycle { nextRecycle = DispatchTime.now() + .seconds(15) }
+                let access = await Task.detached(priority: .utility) {
+                    MountServiceClient.fullDiskAccess(refreshServiceIfDenied: recycle)
+                }.value
+                guard !Task.isCancelled else { return }
+                if access == .denied {
+                    self.pendingPermissionMount?.resumeOnGrant = true
+                } else if access == .granted {
+                    await self.checkDependencies()
+                }
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.waitingForDiskPermission = false
+            self.diskPermissionWatch = nil
+        }
     }
 
     func copyMountHelperPath() {
@@ -1400,6 +1514,11 @@ final class AppModel: ObservableObject {
     func retryFailedMount() {
         guard activity == nil, let failedMountID,
               let target = disks.first(where: { $0.id == failedMountID }) else { return }
+        if needsDiskPermission, systemReport?.fullDiskAccess == .denied {
+            watchDiskPermission()
+            Task { await checkDependencies() }
+            return
+        }
         if let size = pendingMountConfirmations[target.id] {
             select(target.id)
             runMount(target, transferSize: size, confirmOnly: true)

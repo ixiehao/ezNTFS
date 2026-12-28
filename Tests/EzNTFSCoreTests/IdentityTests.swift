@@ -33,6 +33,21 @@ struct IdentityTests {
                         volume(paired, connection: 11, disk: "disk6")]
         #expect(Disks.automaticCandidates(observed, remembered: [paired], attempted: []).isEmpty)
     }
+
+    @Test func permissionRetryRevalidatesAttachmentAndAutomaticPolicy() {
+        let original = volume(paired, connection: 10, disk: "disk4")
+        let reconnected = volume(paired, connection: 11, disk: "disk6")
+        let mounted = ExternalVolume(connection: original.connection, deviceConnection: original.deviceConnection,
+                                     fingerprint: paired, partition: original.partition, wholeDisk: original.wholeDisk,
+                                     name: original.name, mount: VolumeMount(path: "/Volumes/Fixture", kind: "macfuse", readOnly: false),
+                                     fileSystemConfirmed: true)
+        #expect(Disks.permissionRetryTarget(original, in: [original]) == original)
+        #expect(Disks.permissionRetryTarget(original, in: [reconnected]) == nil)
+        #expect(Disks.permissionRetryTarget(original, in: [mounted]) == nil)
+        #expect(Disks.permissionRetryTarget(original, in: [original], automaticPolicy: .remembered([paired])) == original)
+        #expect(Disks.permissionRetryTarget(original, in: [original], automaticPolicy: .remembered([])) == nil)
+        #expect(Disks.permissionRetryTarget(original, in: [original, reconnected], automaticPolicy: .remembered([paired])) == nil)
+    }
     @Test func separatelyRemembersDisksAndPreservesAnExplicitEmptyList() throws {
         let domain = "local.ezntfs.tests." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: domain))

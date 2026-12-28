@@ -32,6 +32,7 @@ struct DriverSessionTests {
         let root = try directory()
         defer { try? fm.removeItem(at: root) }
         let sessions = DriverSessions(directory: root, boot: boot)
+        #expect(!sessions.hasActiveSessions)
         for n: UInt64 in [1,2] {
             let child = try sessions.launch(target(n), uid: getuid(), path: "mock", ntfsSerial: n) {
                 try DriverSupervisor(executable: "/bin/sh", arguments: ["-c",
@@ -39,6 +40,9 @@ struct DriverSessionTests {
             }
             _ = try? child.waitForCleanExit()
         }
+        // A dead driver may still carry a write failure. The service must keep
+        // those in-memory sessions even when there are no live driver processes.
+        #expect(sessions.hasActiveSessions)
         for manager in [sessions, DriverSessions(directory: root, boot: boot)] {
             #expect(throws: EZError.self) {
                 try manager.eject(target(1), uid: getuid(), mounts: { [:] },

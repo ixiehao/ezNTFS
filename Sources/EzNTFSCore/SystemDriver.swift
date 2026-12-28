@@ -47,6 +47,12 @@ public enum SystemDriver {
         return try mount()
     }
 
+    /// Call under the mount lock, on the service's serial operations queue.
+    public static func canRecycleMountService() -> Bool {
+        !DriverSessions.service.hasActiveSessions
+            && DriverUsage.inspect(under: support.appendingPathComponent("Driver").path) == .idle
+    }
+
     private static func loadReceipt() throws -> Receipt {
         try protectedPath(driverReceipt)
         return try PropertyListDecoder().decode(Receipt.self, from: Data(contentsOf: driverReceipt))

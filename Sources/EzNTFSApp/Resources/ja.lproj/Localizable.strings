@@ -70,9 +70,9 @@
 "error.mountPointUnavailable" = "ディスクの元の場所で読み書きの準備ができませんでした。";
 "error.nigate" = "ezNTFS でマウントする前に Nigate を終了してください。";
 "error.noIdentity" = "このディスクには安定した識別子がありません。手動でマウントできます。";
-"error.permission" = "「フルディスクアクセス」で Service.app をオンにしてください。一覧にない場合は、下の手順を参照して追加してください。";
+"error.permission" = "フルディスクアクセスを開き、Service.app をオンにしてください。パスは自動でコピーされます。";
 "error.permissionTitle" = "NTFS への書き込みにはフルディスクアクセスが必要です";
-"error.permissionRetryHint" = "Service.app がオンの場合は「マウントを再試行」を選んでください。";
+"error.permissionRetryHint" = "ezNTFS が権限を自動確認し、許可後に保留中のマウントを再開します。";
 "error.refresh" = "ディスクの状態を更新できませんでした。しばらくしてからやり直してください。";
 "error.saveAutoMount" = "このディスクの自動マウント設定を保存できませんでした。";
 "error.mountPointPath" = "元のマウント先 %@";
@@ -208,7 +208,7 @@
 "health.fullDiskAccessTitle" = "フルディスクアクセスが必要です";
 "health.fullDiskAccessOpen" = "フルディスクアクセスを開く";
 "health.fullDiskAccess27Hint" = "macOS 27.3 以降：特定のフォルダを選ぶよう求められたら、システムのアクセス権の説明をお読みください。現在の ezNTFS を信頼し、マウントサービスへのフルディスクアクセスを許可する場合は、システム保護を回避する選択肢を選んでフルディスクアクセスをオンにし、画面の指示に従って確認と認証を行います。";
-"health.fullDiskAccessGuide" = "Service.app の追加方法";
+"health.fullDiskAccessGuide" = "フルディスクアクセスを許可";
 "disk.verifyRecover" = "検証して読み書きを復元";
 "disk.recoverySourceHint" = "切断時に書き込み中だった可能性があります。元ファイルを保持し、影響を受けたコピーを確認してから利用してください。";
 "recovery.title" = "ボリュームを検証中";
@@ -273,7 +273,7 @@
 "health.state.waitService" = "サービスの準備待ち";
 "health.item.fda.what" = "マウントサービスが保護されたディスクに書き込めるようにします。";
 "health.fda.waitStep" = "先にマウントサービスをセットアップしてください。";
-"health.fda.deniedStep" = "「フルディスクアクセス」で Service.app をオンにしてから再確認してください。";
+"health.fda.deniedStep" = "Service.app をオンにすると、権限が自動確認されます。";
 "health.fda.unknownStep" = "再確認してください。マウントでアクセス権エラーが続く場合は、「フルディスクアクセス」で Service.app をオンにしてください。";
 "health.fdaGuideLink" = "フルディスクアクセスを有効にする方法";
 "health.hero.blockedTitle" = "このインストーラはこの Mac では実行できません";
@@ -307,7 +307,7 @@
 "health.hero.repairDriverDetail" = "NTFS-3G ドライバが不足しているか破損しています。";
 "health.hero.extensionUnknownTitle" = "macFUSE 機能拡張の状態を確認できません";
 "health.hero.extensionUnknownDetail" = "ezNTFS は機能拡張の状態を読み取れませんでした。再確認してください。改善しない場合は、macFUSE の公式サイトから再インストールしてください。";
-"health.hero.fdaDetail" = "「フルディスクアクセス」で Service.app を許可するまで、マウントサービスは保護されたディスクに書き込めません。";
+"health.hero.fdaDetail" = "フルディスクアクセスを開きます。Service.app がない場合は「＋」をクリックして ⇧⌘G を押し、コピーされたパスを貼り付けます。";
 "health.hero.fdaUnknownTitle" = "フルディスクアクセスの状態を確認できません";
 "health.hero.fdaUnknownDetail" = "ezNTFS はフルディスクアクセスを確認できませんでした。再確認してください。マウントでアクセス権エラーが出る場合は Service.app をオンにしてください。";
 "health.hero.installedTitle" = "ezNTFS を開く準備ができました";
@@ -336,10 +336,10 @@
 "health.panel.wrongArch" = "この Mac に合わないインストーラです";
 "health.panel.notice" = "状態のお知らせ";
 "health.fdaGuide.intro" = "NTFS ディスクへの実際の書き込みは Service.app が行います。macOS がそれを許可するのは、「フルディスクアクセス」に追加した後です。";
-"health.fdaGuide.path" = "Service.app の場所";
-"health.fdaGuide.step1" = "「システム設定 → プライバシーとセキュリティ → フルディスクアクセス」を開きます。古い macOS では「システム環境設定 → セキュリティとプライバシー」を開きます。";
-"health.fdaGuide.step2" = "「＋」をクリックし、求められたら認証します。ファイル選択画面で ⇧⌘G (Command + Shift + G) を押し、上のパスを貼り付けて Return を押してから、Service.app を選んで「開く」をクリックします。";
-"health.fdaGuide.step3" = "Service.app がオンになっていることを確認し、ezNTFS に戻って「再確認」をクリックします。";
+"health.fdaGuide.path" = "フルディスクアクセスの一覧へドラッグ";
+"health.fdaGuide.step1" = "「フルディスクアクセスを開く」をクリックすると、Service.app のパスがコピーされます。";
+"health.fdaGuide.step2" = "Service.app を一覧へドラッグするか、「＋」をクリックし、⇧⌘G を押してコピーしたパスを貼り付け、Service.app を選択します。";
+"health.fdaGuide.step3" = "Service.app をオンにしてシステムの確認に応答します。ezNTFS が権限を確認し、保留中のマウントを自動で再開します。";
 "health.fdaGuide.latest" = "macOS 27.3 以降のフルディスクアクセス";
 "health.pathCopied" = "パスをコピーしました";
 "setup.quit" = "終了";

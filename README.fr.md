@@ -80,6 +80,6 @@ Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur 
 
 ## Aide et développement
 
-Si macOS bloque l’accès au disque, ouvrez **Aide → Vérifier les dépendances**, accordez l’**accès complet au disque** à `Service.app`, puis réessayez. Vous pouvez réparer les dépendances depuis la **Vérification de l’environnement** et rechercher une nouvelle version depuis **Aide → Rechercher des mises à jour**. [Confidentialité et autorisations](docs/PRIVACY.md) · [Signaler un problème](https://github.com/ixiehao/ezNTFS/issues)
+Si macOS bloque l’accès au disque, ouvrez **Aide → Vérifier les dépendances**, accordez l’**accès complet au disque** à `Service.app`, puis ezNTFS reprend automatiquement les montages en attente. Vous pouvez réparer les dépendances depuis la **Vérification de l’environnement** et rechercher une nouvelle version depuis **Aide → Rechercher des mises à jour**. [Confidentialité et autorisations](docs/PRIVACY.md) · [Signaler un problème](https://github.com/ixiehao/ezNTFS/issues)
 
 [Documentation de développement](docs/README.md) · [Contribuer](CONTRIBUTING.md) · [Licence MIT](LICENSE) · [Composants tiers](docs/THIRD_PARTY.md)
