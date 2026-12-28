@@ -8,6 +8,21 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 可為常用磁碟啟用自動掛載。ezNTFS 使用 NTFS-3G 和 macFUSE。
 
+## 下載 1.0.0 正式版
+
+**ezNTFS 首個採用 Developer ID 簽署並通過 Apple 公證的正式版本。** 安裝引導程式、應用程式、掛載服務及安裝套件均已簽署。
+
+在「蘋果選單 → 關於這台 Mac」確認晶片或處理器，再下載對應的 Setup ZIP 安裝套件。
+
+| 機型 | 最低系統版本 | 安裝套件 |
+| --- | --- | --- |
+| Apple 晶片 | macOS 14 或更新版本 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 或更新版本 | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+
+[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
+
+版本發布頁也提供獨立 PKG 安裝套件與 [SHA-256 校驗檔案](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
+
 [在愛發電支持開發](https://ifdian.net/a/ixiehao)
 
 <p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王練成記 —— 匯入自己的歌曲與歌詞，在本機對齊，再逐句循環、放慢和換調，一句一句把歌學會。"></a></p>
@@ -15,15 +30,6 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 ## 複製並驗證
 
 要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。
-
-## 下載 1.0.0 正式版
-
-| 機型 | 最低系統版本 | 安裝套件 |
-| --- | --- | --- |
-| Apple 晶片 | macOS 14 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
-
-[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
 
 <img src="website/assets/ezntfs-zh-Hant.webp" width="660" alt="ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕">
 
@@ -33,15 +39,21 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 ## 安裝
 
+安裝或更新前，請關閉外接磁碟上的檔案，安全退出磁碟，並結束正在執行的 ezNTFS。
+
 解壓縮下載的 ZIP，開啟 **Install ezNTFS** 並依照提示操作。安裝程式會自動確認 macFUSE 5.5.0。若缺少相容版本，會下載並驗證官方安裝套件。依 macOS 提示授權、允許延伸功能或重新啟動。[Intel Mac 安裝指南（簡體中文）](docs/INSTALL-INTEL.zh-CN.md)
 
 缺少元件時，點選 **安裝或修復相依元件** 並依引導操作。
 
 <img src="website/assets/guide/setup-zh-Hant.webp" width="510" alt="ezNTFS 安裝引導列出缺少的元件，底部顯示「安裝或修復相依元件」按鈕">
 
-若使用獨立 PKG，先關閉外接磁碟上的檔案並安全退出磁碟。確認 macFUSE 5.5.0 已安裝，再開啟 ezNTFS PKG，依照 macOS 提示授權。自動下載失敗時，可以先手動安裝 macFUSE，再重新開啟 Install ezNTFS。[macFUSE 官方下載](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核心延伸功能設定指南](https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs) 完成設定。安裝 ezNTFS 時保留 macOS 的正常 Gatekeeper 安全檢查。管理員授權、延伸功能許可及掛載服務的完整磁碟存取權限仍需依系統提示處理。
 
-應用程式、隨附的執行檔和 PKG 安裝包均採用 Developer ID 簽署，並通過 Apple 公證。
+若使用獨立 PKG，請確認 macFUSE 5.5.0 已安裝，再開啟 ezNTFS PKG，依照 macOS 提示授權。自動下載失敗時，可以先手動安裝 macFUSE，再重新開啟 Install ezNTFS。[macFUSE 官方下載](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+
+完成安裝後開啟 ezNTFS，依環境檢查提示處理缺少的權限或元件。連接 NTFS 硬碟，選擇「掛載讀寫」，顯示可讀寫後即可在 Finder 中開啟。
+
+從 0.5.x 更新時，請執行完整的 1.0.0 安裝套件以更新所有元件。掛載服務的簽署身分已變更，macOS 可能要求重新授予 Service.app 完整磁碟存取權限。請依照[權限設定說明（簡體中文）](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
 
 ## 使用方式
 
@@ -80,6 +92,6 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 ## 說明與開發
 
-如果 macOS 阻擋磁碟存取，請從 **幫助 → 檢查相依元件** 將 `Service.app` 加入 **完整磁碟存取權限**，再試一次。也可以在 **環境檢查** 中安裝或修復相依元件，或從 **幫助 → 檢查更新** 取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
+如果 macOS 阻擋磁碟存取，請在 ezNTFS 選擇「開啟完整磁碟存取權限」。若列表中沒有 Service.app，按一下「＋」、**Command + Shift + G**（⇧⌘G），輸入 `/Library/Application Support/ezNTFS/Service.app`，加入並開啟其權限。返回「環境檢查」，按「重新檢查」，如有掛載失敗則按「重試掛載」。也可以在「環境檢查」中安裝或修復相依元件，或從「幫助 → 檢查更新」取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
 
 [開發文件](docs/README.md) · [參與開發](CONTRIBUTING.md) · [MIT 授權條款](LICENSE) · [第三方元件](docs/THIRD_PARTY.md)

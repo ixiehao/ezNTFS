@@ -8,6 +8,21 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 常用的盘可以单独开启自动挂载。底层读写由 NTFS-3G 和 macFUSE 提供。
 
+## 下载 1.0.0 正式版
+
+**ezNTFS 首个 Developer ID 签名并通过 Apple 公证的正式版本。** 安装引导、应用本体、挂载服务和安装包均已签名。
+
+在「苹果菜单 → 关于本机」确认 Mac 使用的芯片或处理器，再下载对应的 Setup ZIP 安装包。
+
+| Mac | 最低系统 | 安装包 |
+| --- | --- | --- |
+| Apple 芯片 | macOS 14 及以上 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 及以上 | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+
+[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
+
+发布页同时提供独立 PKG 安装包及 [SHA-256 校验文件](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
+
 [在爱发电支持开发](https://ifdian.net/a/ixiehao)
 
 <p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王练成记 —— 一句一句，唱会喜欢的歌。导入自己的歌曲和歌词，在本机对齐，再逐句循环、放慢和换调。"></a></p>
@@ -15,15 +30,6 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 ## 复制并校验
 
 往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。
-
-## 下载 1.0.0 正式版
-
-| Mac | 最低系统 | 安装包 |
-| --- | --- | --- |
-| Apple 芯片 | macOS 14 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
-
-[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
 <img src="docs/images/promo-cover-zh-Hans.webp" width="660" alt="ezNTFS：在 Mac 读写 NTFS 硬盘，免费开源，无需重新格式化。画面为外置硬盘示意图。">
 
@@ -33,6 +39,8 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 ## 安装
 
+安装或升级前，请关闭外置硬盘上的文件，安全弹出硬盘，并退出正在运行的 ezNTFS。
+
 [Intel Mac 图文安装教程](docs/INSTALL-INTEL.zh-CN.md)
 
 解压安装包后打开「Install ezNTFS」，按引导继续。**ezNTFS 会自动检测 macFUSE 5.5.0。** 已有兼容版本就跳过，否则会自动下载、验证并打开官方 macFUSE 安装器。管理员授权、扩展许可和重启按 macOS 提示完成。
@@ -41,15 +49,18 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 <img src="website/assets/guide/setup-zh-Hans.webp" width="510" alt="ezNTFS 安装引导列出缺少的组件，底部显示「安装或修复依赖」按钮">
 
+Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内核扩展设置指南](https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs) 完成设置。安装 ezNTFS 时保持 macOS 正常的 Gatekeeper 安全检查。管理员授权、扩展许可和挂载服务的完全磁盘访问权限仍需按系统提示处理。
+
 如果使用独立 PKG：
 
-1. 关闭外置硬盘上的文件，安全弹出硬盘后再安装或升级。
-2. 缺少 macFUSE 5.5.0 时，先安装官方版本。已有兼容版本可直接使用。[下载 macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
-3. 打开 ezNTFS 的 PKG，按 macOS 提示授权安装。
+1. 缺少 macFUSE 5.5.0 时，先安装官方版本。已有兼容版本可直接使用。[下载 macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. 打开 ezNTFS 的 PKG，按 macOS 提示授权安装。
 
 自动下载失败时，可使用上面的官方链接手动安装 macFUSE，再回到「Install ezNTFS」继续。
 
-应用、随附的可执行文件和 PKG 安装包均使用 Developer ID 签名，并通过 Apple 公证。
+安装完成后打开 ezNTFS。如果环境检查提示缺少权限或组件，请按引导处理。连接 NTFS 硬盘，点「挂载读写」，显示「可读写」后即可在访达中打开。
+
+从 0.5.x 升级时，请运行完整的 1.0.0 安装包以更新所有组件。挂载服务的签名身份已变更，macOS 可能要求再次为 Service.app 授予完全磁盘访问权限。请按[权限步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
 
 修复依赖时，可从「环境检查 → 安装或修复依赖」进入。硬盘正在使用时，先安全弹出再重试。
 
@@ -80,7 +91,7 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 ## 帮助
 
-- 如果 macOS 拒绝访问硬盘，打开「帮助 → 检查依赖」，在权限提示中点「打开权限设置」。如果列表里没有 Service.app，点击「＋」后按 **Command + Shift + G**，进入 `/Library/Application Support/ezNTFS/`，选择 Service.app 并添加。开启后点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
+- 如果 macOS 拒绝访问硬盘，在 ezNTFS 中点「打开完全磁盘访问权限」。列表里没有 Service.app 时，点击「＋」后按 **Command + Shift + G**（⇧⌘G），输入 `/Library/Application Support/ezNTFS/Service.app`，添加并开启 Service.app 的权限。返回环境检查，点「重新检查」。若此前挂载失败，再点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同一位开发者的其他应用
