@@ -134,6 +134,19 @@ struct CopyImageTests {
                                           directory: target, expectedMount: mounted)
         #expect(second.files == 2 + boundarySizes.count)
 
+        // A batch containing only directories still needs a device sync and must
+        // preserve the metadata of nested empty directories across remounts.
+        let emptyTree = root.appendingPathComponent("empty-tree", isDirectory: true)
+        let emptyChild = emptyTree.appendingPathComponent("nested", isDirectory: true)
+        try fs.createDirectory(at: emptyChild, withIntermediateDirectories: true)
+        let oldDate = Date(timeIntervalSince1970: 1_700_000_000)
+        _ = try Tool.run("/usr/bin/xattr", ["-w", "com.ezntfs.fixture", "directory metadata", emptyChild.path])
+        for directory in [emptyChild, emptyTree] {
+            try fs.setAttributes([.modificationDate: oldDate], ofItemAtPath: directory.path)
+        }
+        let emptyCopy = try VerifiedCopy.run(sources: [emptyTree], directory: target, expectedMount: mounted)
+        #expect(emptyCopy.files == 0 && emptyCopy.bytes == 0 && emptyCopy.writeSeconds > 0)
+
         // An APFS companion can describe unrelated metadata even if its header is valid.
         let genuine = first.destination.appendingPathComponent("source/._测试.txt")
         try Data(contentsOf: genuine).write(to: collision)
@@ -319,6 +332,55 @@ struct CopyImageTests {
             == Data("literal file".utf8))
         let xattr = try Tool.run("/usr/bin/xattr", ["-p", "com.ezntfs.fixture", existing.path])
         #expect(String(decoding: xattr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) == "metadata")
+        let copiedTree = emptyCopy.destination.appendingPathComponent("empty-tree", isDirectory: true)
+        let copiedChild = copiedTree.appendingPathComponent("nested", isDirectory: true)
+        #expect(try fs.contentsOfDirectory(atPath: copiedChild.path).isEmpty)
+        for directory in [copiedChild, copiedTree] {
+            let attributes = try fs.attributesOfItem(atPath: directory.path)
+            #expect(attributes[.modificationDate] as? Date == oldDate)
+        }
+        let directoryXattr = try Tool.run("/usr/bin/xattr", ["-p", "com.ezntfs.fixture", copiedChild.path])
+        #expect(String(decoding: directoryXattr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) == "directory metadata")
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_STATUS_FAULTS"] == "1"
+                   && ProcessInfo.processInfo.environment["EZNTFS_STATUS_DRIVER"] != nil
+                   && ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil))
+    func batchSyncFailureDoesNotPublishDirectoryCopy() throws {
+        let environment = ProcessInfo.processInfo.environment
+        let driver = try #require(environment["EZNTFS_STATUS_DRIVER"])
+        let fixture = try #require(environment["EZNTFS_TEST_IMAGE"])
+        let fs = FileManager.default
+        let base = URL(fileURLWithPath: try canonicalPath(fs.temporaryDirectory.path))
+        let root = base.appendingPathComponent("ezntfs-sync-" + UUID().uuidString)
+        let mount = root.appendingPathComponent("mount", isDirectory: true)
+        let target = mount.appendingPathComponent("target", isDirectory: true)
+        let image = root.appendingPathComponent("fixture.img")
+        let empty = root.appendingPathComponent("empty", isDirectory: true)
+        let fault = root.appendingPathComponent("fail-sync")
+        try fs.createDirectory(at: mount, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        let backing = try MountedDisk.at(root.path)
+        defer {
+            try? fs.removeItem(at: fault)
+            do {
+                try unmountTestImage(image, at: mount, backing: backing)
+                try fs.removeItem(at: root)
+            } catch { Issue.record("Sync fixture cleanup failed: \(error.localizedDescription)") }
+        }
+        try fs.createDirectory(at: empty, withIntermediateDirectories: false)
+        _ = try Tool.run("/bin/cp", ["-c", fixture, image.path])
+        try Mounting.mountImage(source: image.path, destination: mount, label: "EZNTFS-SYNC-QA", driver: driver)
+        let mounted = try MountedDisk.at(mount.path)
+        try fs.createDirectory(at: target, withIntermediateDirectories: false)
+        try Data().write(to: fault)
+        do {
+            _ = try VerifiedCopy.run(sources: [empty], directory: target, expectedMount: mounted)
+            Issue.record("A directory batch was published despite a device sync failure.")
+        } catch let error as EZError {
+            #expect(error.message.hasPrefix(Disks.ejectWriteFailureMessage))
+            #expect(error.message.contains("同步暂存副本"))
+        }
+        #expect(try fs.contentsOfDirectory(atPath: target.path).isEmpty)
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE"] != nil))
