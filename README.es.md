@@ -16,20 +16,20 @@ Activa el montaje automático para los discos que usas a menudo. ezNTFS utiliza 
 
 Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.
 
-## Descargar la versión estable 0.5.13
+## Descargar la versión estable 1.0.0
 
 | Mac | Sistema mínimo | Instalador |
 | --- | --- | --- |
-| Mac con chip de Apple | macOS 14 | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.13/ezNTFS-0.5.13-Mac-AppleSilicon-Setup.zip) |
-| Mac con Intel | macOS 12.7 Monterey | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.13/ezNTFS-0.5.13-Mac-Intel-Monterey-Setup.zip) |
+| Mac con chip de Apple | macOS 14 | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
+| Mac con Intel | macOS 12.7 Monterey | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
 
-[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v0.5.13) · [Sitio oficial de ezNTFS](https://ixiehao.github.io/ezNTFS/es/)
+[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [Sitio oficial de ezNTFS](https://ixiehao.github.io/ezNTFS/es/)
 
 <img src="website/assets/ezntfs-es.webp" width="660" alt="Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión">
 
 ## Idiomas de la aplicación
 
-La versión 0.5.13 para Mac con chip de Apple y Mac con Intel está disponible en inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
+La versión 1.0.0 para Mac con chip de Apple y Mac con Intel está disponible en inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
 
 ## Instalación
 
@@ -41,7 +41,7 @@ Si falta algún componente, pulsa **Instalar o reparar dependencias** para empez
 
 Si usas el PKG independiente, primero cierra los archivos de los discos externos y expúlsalos de forma segura. Instala macFUSE 5.5.0 si hace falta, abre el PKG de ezNTFS y autoriza la instalación. Si falla la descarga automática, instala macFUSE a mano y vuelve a abrir Install ezNTFS. [Descarga oficial de macFUSE](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 
-La aplicación y sus ejecutables tienen firma ad hoc. El PKG no está firmado ni notarizado por Apple.
+La aplicación, sus ejecutables y los paquetes PKG están firmados con Developer ID y notarizados por Apple.
 
 ## Uso
 
