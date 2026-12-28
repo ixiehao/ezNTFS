@@ -88,23 +88,39 @@ public struct VolumeMount: Sendable, Equatable {
         var mounts: [String: VolumeMount] = [:]
         for entry in try cachedMountEntries() {
             let source = fileSystemString(entry.f_mntfromname)
-            let prefix = source.hasPrefix("/dev/rdisk") ? "/dev/r" : "/dev/"
-            guard source.hasPrefix(prefix) else { continue }
-            let device = String(source.dropFirst(prefix.count))
-            guard Disks.isPartitionName(device) else { continue }
+            let kind = fileSystemString(entry.f_fstypename)
+            guard let record = mountDevice(source: source, kind: kind) else { continue }
+            let device = record.partition
             let (bytes, overflow) = UInt64(entry.f_bavail).multipliedReportingOverflow(by: UInt64(entry.f_bsize))
             if let wholeDisk, mounts[device] != nil,
                device == wholeDisk || device.hasPrefix(wholeDisk + "s") {
                 throw EZError(Disks.ejectUnconfirmedMessage)
             }
             mounts[device] = VolumeMount(
-                path: fileSystemString(entry.f_mntonname), kind: fileSystemString(entry.f_fstypename),
+                path: fileSystemString(entry.f_mntonname), kind: record.kind,
                 readOnly: entry.f_flags & UInt32(MNT_RDONLY) != 0,
                 availableCapacity: overflow ? nil : Int64(exactly: bytes)
             )
             mounts[device]?.fileSystemID = withUnsafeBytes(of: entry.f_fsid) { Data($0) }
         }
         return mounts
+    }
+
+    static func mountDevice(source: String, kind: String) -> (partition: String, kind: String)? {
+        // Monterey can use Apple's LiveFiles driver for native NTFS mounts.
+        // Its source is ntfs://diskNsM/<volume label>, with the type "lifs".
+        if kind == "lifs", source.hasPrefix("ntfs://") {
+            let tail = source.dropFirst("ntfs://".count)
+            guard let separator = tail.firstIndex(of: "/") else { return nil }
+            let partition = String(tail[..<separator])
+            guard Disks.isPartitionName(partition) else { return nil }
+            return (partition, "ntfs")
+        }
+        let prefix = source.hasPrefix("/dev/rdisk") ? "/dev/r" : "/dev/"
+        guard source.hasPrefix(prefix) else { return nil }
+        let partition = String(source.dropFirst(prefix.count))
+        guard Disks.isPartitionName(partition) else { return nil }
+        return (partition, kind)
     }
 
     static func containsMountPoint(_ path: String) throws -> Bool {

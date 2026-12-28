@@ -7,6 +7,42 @@ struct MountRecoveryTests {
     private let partition = "disk4s1"
     private let native = VolumeMount(path: "/Volumes/Fixture", kind: "ntfs", readOnly: true)
 
+    @Test func recognizesMontereyLiveFilesNTFSForTheNativeHandoff() throws {
+        let record = try #require(VolumeMount.mountDevice(
+            source: "ntfs://disk4s1/Backup Plus Drive", kind: "lifs"))
+        #expect(record.partition == partition)
+        #expect(record.kind == "ntfs")
+
+        let mount = VolumeMount(path: "/Volumes/Backup Plus Drive", kind: record.kind, readOnly: true)
+        var current = volume(mount: mount, arbitration: true)
+        #expect(current.hasConfirmedNativeReadOnlyMount)
+        var unmounts = 0
+        var starts = 0
+        try Mounting.mountAfterRelease(partition: record.partition, confirm: { current }, unmount: {
+            #expect(current.hasConfirmedNativeReadOnlyMount)
+            unmounts += 1
+            current = volume()
+        }, restore: { Issue.record("Unexpected recovery") }, wait: { _ in }) {
+            #expect(current.hasReleasedMount)
+            starts += 1
+        }
+        #expect(unmounts == 1)
+        #expect(starts == 1)
+        #expect(!volume(mount: VolumeMount(path: mount.path, kind: record.kind, readOnly: false),
+                        arbitration: true).canMountReadWrite)
+    }
+
+    @Test func distinguishesLiveFilesNTFSFromOtherSources() {
+        #expect(VolumeMount.mountDevice(source: "/dev/disk4s1", kind: "ntfs")?.partition == partition)
+        #expect(VolumeMount.mountDevice(source: "/dev/rdisk4s1", kind: "macfuse")?.kind == "macfuse")
+        #expect(VolumeMount.mountDevice(source: "ntfs://disk4s1/Backup", kind: "nfs") == nil)
+        #expect(VolumeMount.mountDevice(source: "exfat://disk4s1/Backup", kind: "lifs") == nil)
+        #expect(VolumeMount.mountDevice(source: "ntfs://disk4s1evil/Backup", kind: "lifs") == nil)
+        #expect(VolumeMount.mountDevice(source: "ntfs://disk4s1", kind: "lifs") == nil)
+        #expect(VolumeMount.mountDevice(source: "ntfs://otherhost/disk4s1/Backup", kind: "lifs") == nil)
+        #expect(VolumeMount.mountDevice(source: "ntfs://disk4s1:0/Backup", kind: "lifs") == nil)
+    }
+
     @Test func prefersTheActualMountPathToTheVolumeName() throws {
         let original = try Mounting.preferredMountPoint(original: "/Volumes/資料 1", volumeName: "資料")
         #expect(original.path == "/Volumes/資料 1")
