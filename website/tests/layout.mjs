@@ -229,6 +229,13 @@ try {
             const faqNode = graph.find((node) => node["@type"] === "FAQPage");
             assert(faqNode && faqNode.mainEntity.length > 0, "the page publishes a FAQPage node");
             assert.equal(faqNode.mainEntity.length, await page.locator("#faq details").count());
+            const questions = languages[contentLanguage].questions;
+            assert.deepEqual(faqNode.mainEntity.map((entry) => [entry.name, entry.acceptedAnswer.text]), questions);
+            assert.deepEqual(await page.locator("#faq details summary").allTextContents(),
+              questions.map(([question]) => question));
+            assert.deepEqual(await page.locator("#faq details p").allTextContents(),
+              questions.map(([, answer]) => answer));
+            assert.match(questions[2][1], /SHA-256/);
             for (const entry of faqNode.mainEntity) {
               assert.equal(entry["@type"], "Question");
               assert(entry.name.trim());
@@ -297,18 +304,26 @@ try {
             }
             const description = await page.locator('meta[name="description"]').getAttribute("content");
             assert.match(description, /NTFS/);
-            assert.match(await page.title(), /^ezNTFS/);
+            assert.equal(await page.title(), languages[contentLanguage].title);
+            assert.equal(description, languages[contentLanguage].description);
+            assert.equal(await page.locator("h1").count(), 1);
+            assert.equal((await page.locator("h1").textContent()).trim(), languages[contentLanguage].heading.join(" "));
             assert.equal(await page.locator(".intro").textContent(), languages[contentLanguage].intro);
             if (locale === "en") {
-              assert.match(await page.title(), /Free NTFS for Mac/);
-              assert.match(description, /free and open-source NTFS tool/);
+              assert.match(await page.title(), /Free NTFS for Mac.*Write to Read-Only Drives/);
+              assert.match(description, /read-only on Mac.*Finder without reformatting/);
             }
             if (locale === "zh-CN") {
-              assert.match(await page.locator("h1").textContent(), /在 Mac 上\s+读写 NTFS 硬盘/);
-              assert.match(description, /免费开源的原生 macOS 应用/);
+              assert.match(await page.locator("h1").textContent(), /Mac 上 NTFS 硬盘\s+只能读不能写？/);
+              assert.match(description, /拷不进去.*访达直接读写 NTFS，无需格式化/);
             }
             assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), await page.title());
             assert.equal(await page.locator('meta[property="og:description"]').getAttribute("content"), description);
+            assert.equal(await page.locator('meta[name="twitter:title"]').getAttribute("content"), await page.title());
+            assert.equal(await page.locator('meta[name="twitter:description"]').getAttribute("content"), description);
+            const driveHelp = page.locator('#faq a[href="https://support.apple.com/en-us/101830"]');
+            assert.equal(await driveHelp.textContent(), languages[contentLanguage].driveHelpLink);
+            assert(await driveHelp.isVisible());
             const shareImage = `assets/social/ezntfs-${contentLanguage}.png`;
             assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), site + shareImage);
             assert.equal(await page.locator('meta[property="og:image:type"]').getAttribute("content"), "image/png");
@@ -324,6 +339,19 @@ try {
               const png = await share.body();
               assert.equal(png.readUInt32BE(16), 1200);
               assert.equal(png.readUInt32BE(20), 630);
+              const markdown = await (await page.request.get(base + path + "index.md")).text();
+              assert(markdown.startsWith(`# ${languages[contentLanguage].title}\n`));
+              assert(markdown.includes(`> ${description}\n`));
+              assert(markdown.includes(`<${site + path}>`));
+              assert(markdown.includes(questions[2][0]) && markdown.includes(questions[2][1]));
+              assert(markdown.includes(`[${languages[contentLanguage].driveHelpLink}](https://support.apple.com/en-us/101830)`));
+              if (locale === "en") {
+                const llms = await (await page.request.get(base + "llms.txt")).text();
+                assert(llms.includes(`> ${description}\n`));
+                assert(llms.includes("## Pages") && llms.includes("## Documentation"));
+                assert(llms.includes("## Optional") === Object.values(otherApps).some((entry) => entry.featured));
+                assert(locales.every(([directory]) => llms.includes(`${site + directory}index.md`)));
+              }
             }
             assert.equal(app.description, description);
             assert.equal(app.inLanguage, locale);

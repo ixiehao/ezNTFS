@@ -2,11 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · 한국어
 
-<p align="center"><img src="docs/promotion/ezntfs-overview-ko.webp" width="790" alt="ezNTFS — Mac에서 NTFS 디스크에 쓰세요. 디스크 마운트, 복사 검증, 안전하게 추출."></p>
+**Mac에서 외장 NTFS 디스크의 파일은 열리는데 새 파일을 복사할 수 없나요?** Finder에서 디스크를 선택하고 Command-I(⌘I)를 눌러 포맷을 확인하세요. [Apple의 외장 디스크 문제 해결 안내](https://support.apple.com/en-us/101830)도 참고할 수 있습니다.
 
-Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리는데 저장이 안 되나요? 무료 오픈 소스 앱 ezNTFS를 사용하면 디스크를 다시 포맷하지 않고 Finder에서 파일을 읽고 쓸 수 있습니다.
-
-자주 사용하는 디스크에는 자동 마운트를 켜 두세요. ezNTFS는 NTFS-3G와 macFUSE를 사용합니다.
+디스크가 NTFS 형식이라면 ezNTFS를 사용해 다시 포맷하지 않고 Finder에서 파일을 복사하고 편집하거나 저장할 수 있습니다. Mac과 Windows 사이에서 파일을 옮길 때도 같은 외장 디스크를 계속 사용할 수 있습니다. ezNTFS는 NTFS-3G와 macFUSE를 사용하는 무료 오픈 소스 앱입니다.
 
 ## 안정 버전 1.0.0 다운로드
 
@@ -23,19 +21,13 @@ Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리�
 
 릴리스 페이지에서는 독립 실행형 PKG 설치 프로그램과 [SHA-256 체크섬](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)도 제공합니다.
 
-[Afdian에서 개발 후원하기](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ko/"><img src="website/assets/apps/singyourwayup-card-ko.webp" width="660" alt="Sing Your Way Up —— 한 줄씩, 노래를 배워요. 내 노래와 가사를 불러와 Mac에서 정렬하고, 한 줄씩 반복하며 속도와 키를 바꿔요."></a></p>
+<p align="center"><img src="docs/promotion/ezntfs-overview-ko.webp" width="790" alt="ezNTFS — Mac에서 NTFS 디스크에 쓰세요. 디스크 마운트, 복사 검증, 안전하게 추출."></p>
 
 ## 복사 및 검증
 
-대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.
+사진, 대용량 동영상 또는 업무 파일을 한꺼번에 전달할 때 복사본의 내용이 원본과 같은지 확인하고 싶나요? NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ezNTFS에서 **복사 및 검증…**을 선택하세요. 앱은 전체 파일의 쓰기 내용을 디스크에 동기화한 다음 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.
 
 <img src="website/assets/ezntfs-ko.webp" width="660" alt="데모 NTFS 디스크 3개의 마운트 상태와 자동 마운트, 복사, 추출 기능을 보여 주는 ezNTFS 창">
-
-## 앱 언어
-
-1.0.0 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
 
 ## 설치
 
@@ -57,8 +49,8 @@ Apple Silicon Mac에서 macFUSE를 처음 사용한다면 [타사 커널 확장 
 
 ## 사용 방법
 
-- 디스크가 다른 NTFS 드라이버로 마운트되어 있다면 먼저 마운트를 해제한 후 **읽기 및 쓰기로 마운트**를 선택하십시오.
-- 설정에서 **연결 시 마운트**와 **이 디스크 자동 마운트**를 켜세요. 안정적인 식별자가 없는 디스크는 수동으로 마운트할 수 있습니다.
+- Mac의 파일을 디스크에 복사하거나 저장하려면 **읽기 및 쓰기로 마운트**를 선택하고 Finder에서 디스크를 여세요. 디스크가 다른 NTFS 드라이버로 마운트되어 있다면 먼저 마운트를 해제하세요.
+- 같은 디스크를 자주 연결한다면 설정에서 **연결 시 마운트**와 **이 디스크 자동 마운트**를 켜세요. 안정적인 식별자가 없는 디스크는 수동으로 마운트할 수 있습니다.
 
   <img src="website/assets/guide/auto-mount-ko.webp" width="330" alt="ezNTFS 설정에서 데모 디스크의 자동 마운트 옵션 두 개가 켜져 있는 화면">
 
@@ -80,7 +72,21 @@ Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Se
 
 </details>
 
+## 앱 언어
+
+1.0.0 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
+
+## 도움말 및 개발
+
+macOS가 디스크 접근을 막으면 ezNTFS에서 **전체 디스크 접근 열기**를 선택하세요. 목록에 Service.app이 없으면 **+**를 누르고 **Command + Shift + G**(⇧⌘G)를 눌러 `/Library/Application Support/ezNTFS/Service.app`을 입력한 후 추가하고 권한을 켜세요. 환경 확인으로 돌아가 **다시 확인**을 누르고 마운트에 실패했다면 **마운트 다시 시도**를 누르세요. **환경 확인**에서 구성 요소를 복구할 수 있으며 **도움말 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. [개인 정보 보호 및 권한](docs/PRIVACY.md) · [문제 보고](https://github.com/ixiehao/ezNTFS/issues)
+
+[개발 문서](docs/README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE) · [타사 구성 요소](docs/THIRD_PARTY.md)
+
 ## 같은 개발자의 다른 앱
+
+[Afdian에서 개발 후원하기](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ko/"><img src="website/assets/apps/singyourwayup-card-ko.webp" width="660" alt="Sing Your Way Up —— 한 줄씩, 노래를 배워요. 내 노래와 가사를 불러와 Mac에서 정렬하고, 한 줄씩 반복하며 속도와 키를 바꿔요."></a></p>
 
 - [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ko/) — 직접 준비한 음원과 가사를 불러와 한 줄씩 반복·느리게·조옮김하며 노래를 익히세요. Apple Silicon과 macOS 14 이상이 필요합니다.
 - [ShotMap](https://ixiehao.github.io/ShotMap/ko/) — 동영상을 한 장의 이미지로 만들어 원하는 장면을 빠르게 찾으세요.
@@ -89,9 +95,3 @@ Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Se
 - [Any2WebP](https://ixiehao.github.io/Any2WebP/) — 이미지와 짧은 영상을 WebP 또는 GIF로 일괄 변환하세요.
 - [Video Locator](https://ixiehao.github.io/VideoLocator/) — 로컬 동영상에서 장면을 찾아 해당 시점으로 이동하세요.
 - [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/) — 후리가나와 음성으로 일본어 읽기를 연습하세요.
-
-## 도움말 및 개발
-
-macOS가 디스크 접근을 막으면 ezNTFS에서 **전체 디스크 접근 열기**를 선택하세요. 목록에 Service.app이 없으면 **+**를 누르고 **Command + Shift + G**(⇧⌘G)를 눌러 `/Library/Application Support/ezNTFS/Service.app`을 입력한 후 추가하고 권한을 켜세요. 환경 확인으로 돌아가 **다시 확인**을 누르고 마운트에 실패했다면 **마운트 다시 시도**를 누르세요. **환경 확인**에서 구성 요소를 복구할 수 있으며 **도움말 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. [개인 정보 보호 및 권한](docs/PRIVACY.md) · [문제 보고](https://github.com/ixiehao/ezNTFS/issues)
-
-[개발 문서](docs/README.md) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE) · [타사 구성 요소](docs/THIRD_PARTY.md)

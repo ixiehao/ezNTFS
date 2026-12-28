@@ -19,6 +19,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="$shareImageAlt">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="$title">
+  <meta name="twitter:description" content="$description">
   <meta name="twitter:image" content="$share_image">
   <meta name="twitter:image:alt" content="$shareImageAlt">
   <link rel="icon" href="$prefix/assets/ezntfs.svg" type="image/svg+xml">
@@ -26,7 +28,7 @@
   <script src="$prefix/stars.js?v=$stars_key" type="module"></script>
   <script src="$prefix/language-picker.js?v=$language_key" type="module"></script>
   <link rel="alternate" type="text/markdown" href="index.md" title="$title">
-  <link rel="describedby" href="$prefix/llms.txt">
+  <link rel="describedby" type="text/plain" href="$prefix/llms.txt">
   <script type="application/ld+json">$schema</script>
 </head>
 <body>
@@ -142,7 +144,10 @@
     </section>
     <section class="wrap questions" id="faq">
       <h2>$faq</h2>
-      <div>$questions</div>
+      <div>
+        $questions
+        <p><a class="text-link" href="$drive_help_url">$driveHelpLink</a></p>
+      </div>
     </section>
     <section class="more-apps" id="other-apps" aria-labelledby="more-apps-title">
       <div class="wrap">
