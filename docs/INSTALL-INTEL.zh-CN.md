@@ -2,11 +2,11 @@
 
 [English](INSTALL-INTEL.md) · 简体中文 · [日本語](INSTALL-INTEL.ja.md)
 
-Intel 正式版支持 macOS 12.7 Monterey 或更新版本。先在「 → 关于本机」确认这台 Mac 显示的是 Intel 处理器。[下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.11/ezNTFS-0.5.11-Mac-Intel-Monterey-Setup.zip)
+Intel 正式版支持 macOS 12.7 Monterey 或更新版本。先在「 → 关于本机」确认这台 Mac 显示的是 Intel 处理器。[下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip)
 
 ## 1. 打开安装引导
 
-如果正在使用移动硬盘，先关闭盘上的文件并安全弹出。解压下载的 ZIP，在访达中打开「Install ezNTFS」。Monterey 如果提示无法验证开发者，可在「系统偏好设置 → 安全性与隐私 → 通用」为这个安装引导点「仍要打开」，再按提示确认。较新的 macOS 在「系统设置 → 隐私与安全性」中处理。[Apple 安全打开 App 的说明](https://support.apple.com/zh-cn/102445)
+如果正在使用移动硬盘，先关闭盘上的文件并安全弹出。解压下载的 ZIP，在访达中打开「Install ezNTFS」。1.0.0 使用 Developer ID 签名并通过 Apple 公证。若 macOS 提示签名无效或拒绝打开，请先核对官方发布来源和 SHA-256 校验值。
 
 ## 2. 按提示安装依赖
 
@@ -19,6 +19,8 @@ macFUSE 安装成功后，关闭它的安装窗口。接着按提示安装 ezNTF
 ## 3. 首次挂载时允许 macFUSE 扩展
 
 插入 NTFS 硬盘。如果出现「System Extension Blocked」，在 Monterey 打开「系统偏好设置 → 安全性与隐私 → 通用」，解锁左下角的锁，允许来自 **Benjamin Fleischer** 的系统软件。较新的 macOS 在「系统设置 → 隐私与安全性」中允许。遇到重启提示时，重启后再打开 ezNTFS。[macFUSE 官方安装说明](https://github.com/macfuse/macfuse/wiki/Getting-Started#allow-the-macfuse-kernel-extension-to-load-apple-silicon-and-intel-macs)
+
+「允许」按钮只在 macOS 请求扩展授权时出现。如果环境检查显示 macFUSE 已安装但未加载，可先对测试 NTFS 硬盘点一次「挂载读写」。Monterey 中仍未出现按钮时，可按 macFUSE 官方排障说明运行 `sudo /usr/bin/kmutil load -p /Library/Filesystems/macfuse.fs/Contents/Extensions/12/macfuse.kext` 触发扩展加载，再按系统提示授权、重启并重新检查。 [macFUSE Troubleshooting Guide](https://github.com/macfuse/macfuse/wiki/Getting-Started#troubleshooting-guide)
 
 如果 ezNTFS 提示需要「完全磁盘访问权限」，请在权限设置里开启挂载服务 **Service.app**。列表里没有时，点击「＋」，按 **Command + Shift + G**，进入 `/Library/Application Support/ezNTFS/`，选择 Service.app 并添加。授权后回到 ezNTFS 点「重试挂载」。[完整授权步骤](PRIVACY.md#将挂载服务加入完全磁盘访问权限)
 

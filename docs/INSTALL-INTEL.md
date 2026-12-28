@@ -2,11 +2,11 @@
 
 English · [简体中文](INSTALL-INTEL.zh-CN.md) · [日本語](INSTALL-INTEL.ja.md)
 
-The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. [Download the Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v0.5.11/ezNTFS-0.5.11-Mac-Intel-Monterey-Setup.zip)
+The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. [Download the Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip)
 
 ## 1. Open the setup app
 
-Close any files on external drives and safely eject the drives. Unzip the download and open **Install ezNTFS** in Finder. If macOS asks you to approve the app, use **Open Anyway** for the installer you downloaded from the release link above. On Monterey, look in **System Preferences → Security & Privacy → General**. On newer systems, look in **System Settings → Privacy & Security**. [Apple's guide to app security prompts](https://support.apple.com/en-us/102445)
+Close any files on external drives and safely eject the drives. Unzip the download and open **Install ezNTFS** in Finder. Version 1.0.0 is signed with Developer ID and notarized by Apple. If macOS reports an invalid signature or refuses to open the installer, verify that it came from the official release and matches the published SHA-256 before continuing.
 
 ## 2. Install dependencies
 
@@ -17,6 +17,8 @@ Complete the macFUSE installation and close its installer. Follow the remaining 
 ## 3. Approve the macFUSE extension if prompted
 
 Connect the NTFS drive. If macOS shows **System Extension Blocked**, unlock **System Preferences → Security & Privacy → General** on Monterey and allow the system software from **Benjamin Fleischer**. On newer systems, look in **System Settings → Privacy & Security**. If macOS asks for a restart, restart and open ezNTFS again. [macFUSE kernel extension instructions](https://github.com/macfuse/macfuse/wiki/Getting-Started#allow-the-macfuse-kernel-extension-to-load-apple-silicon-and-intel-macs)
+
+The Allow button appears only when macOS requests extension approval. If the environment check shows macFUSE as installed but not loaded, first try **Mount Read-Write** on a test NTFS drive. On Monterey, if no Allow button appears, you can follow the official macFUSE troubleshooting guide to trigger the load with `sudo /usr/bin/kmutil load -p /Library/Filesystems/macfuse.fs/Contents/Extensions/12/macfuse.kext`. Follow the system prompts, restart if requested, and check the environment again. [macFUSE Troubleshooting Guide](https://github.com/macfuse/macfuse/wiki/Getting-Started#troubleshooting-guide)
 
 If ezNTFS asks for **Full Disk Access**, enable the mount service, **Service.app**, in that settings panel. If it is missing, click **+**, press **Command + Shift + G**, go to `/Library/Application Support/ezNTFS/`, and add Service.app. Once it is enabled, return to ezNTFS and click **Retry Mount**. [Full permission steps](PRIVACY.md#add-the-mount-service-to-full-disk-access)
 
