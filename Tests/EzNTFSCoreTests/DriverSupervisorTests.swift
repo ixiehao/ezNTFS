@@ -14,7 +14,7 @@ struct DriverSupervisorTests {
                 return await events.next() != nil
             }
             group.addTask {
-                try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
                 return false
             }
             let received = await group.next() ?? false

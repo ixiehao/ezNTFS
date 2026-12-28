@@ -16,6 +16,8 @@ scripts/package-installer.sh /path/to/ntfs-3g_ntfsprogs-2026.9.28.tgz
 
 PKG 安装主 App、按需启动的系统服务和版本化驱动。安装器会从本机官方 macFUSE 安装中校验并复制必要的动态库到系统目录。输出目录按构建架构分开，成品使用 `ezNTFS-<版本>-Mac-AppleSilicon.pkg` 或 `ezNTFS-<版本>-Mac-Intel.pkg`，配套 ZIP 在同一包名后加 `-Setup.zip`。脚本拒绝覆盖已存在的正式产物。仅构建应用用于调试时可用 `scripts/build-app.sh`。拖放式 DMG 用于界面预览，完整部署从 PKG 入口安装。
 
+以上为开发构建入口。正式分发使用 [Developer ID 签名与公证流程](RELEASING.md#正式安装包) 并完成对应架构的真实安装验证。
+
 PKG 默认按当前架构构建。可以为 App、系统服务、安装辅助程序和 NTFS-3G 指定同一个目标架构。下例构建 Intel 原生包，要求构建机已安装官方 macFUSE 5.5.0，并能运行 Intel 命令行程序。在 Apple 芯片 Mac 上，这项构建验证使用 Rosetta。Intel Mac 使用 Xcode 26.3 等同时支持 Swift 6 和 Intel 的工具链。
 
 ```zsh

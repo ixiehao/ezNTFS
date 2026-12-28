@@ -27,8 +27,16 @@ if [[ -n "${EZNTFS_INSTALLER_SIGN_IDENTITY:-}" ]]; then
   }
   installer_options=(--sign "$EZNTFS_INSTALLER_SIGN_IDENTITY" --timestamp)
 fi
-stage="$(mktemp -d "${TMPDIR:-/tmp}/ezntfs-package.XXXXXXXX")"
-trap 'rm -rf -- "$stage"' EXIT
+if [[ -n "${EZNTFS_NOTARY_RECORD_DIR:-}" ]]; then
+  : "${EZNTFS_RELEASE_TEAM:?Use release-notarized-installer.sh}"
+  : "${EZNTFS_PACKAGE_STAGE:?Missing release staging directory}"
+  [[ "${#installer_options[@]}" != 0 && "$identity" != - && ! -e "$output" ]]
+  stage="$EZNTFS_PACKAGE_STAGE"
+  mkdir -- "$stage"
+else
+  stage="$(mktemp -d "${TMPDIR:-/tmp}/ezntfs-package.XXXXXXXX")"
+  trap 'rm -rf -- "$stage"' EXIT
+fi
 driver="$stage/driver"
 enable_legacy_service=no
 if [[ -n "$artifact_suffix" ]]; then
@@ -125,16 +133,31 @@ build_product() {
     --resources "$stage/resources" "${installer_options[@]}" "$package"
 }
 
+notarize_package() {
+  if [[ -n "${EZNTFS_NOTARY_RECORD_DIR:-}" ]]; then
+    /usr/sbin/pkgutil --check-signature "$1"
+    scripts/notarize-release-item.sh "$1" "$1" "$EZNTFS_NOTARY_RECORD_DIR/$2"
+    /usr/sbin/pkgutil --check-signature "$1"
+  fi
+}
+
+app_output="$output"
+if [[ -n "${EZNTFS_NOTARY_RECORD_DIR:-}" ]]; then
+  app_output="$stage/app-build"
+fi
+
 print -r -- 'install_service=no' >> "$settings"
 /usr/bin/pkgbuild --root "$payload" --scripts "$stage/scripts" --ownership recommended \
   --identifier local.ezntfs.driver --version "$version" --install-location / "$stage/components/Driver.pkg"
 build_product Driver.pkg local.ezntfs.driver "$stage/ezNTFS-Driver.pkg"
+notarize_package "$stage/ezNTFS-Driver.pkg" driver
 EZNTFS_DRIVER_REPAIR_PKG="$stage/ezNTFS-Driver.pkg" \
+  EZNTFS_APP_OUTPUT_DIR="$app_output" \
   EZNTFS_DRIVER_NOTICES="$payload$support/Driver/$build/source" \
   EZNTFS_TEST_IMAGE="${EZNTFS_TEST_IMAGE:-${EZNTFS_TEST_IMAGE_OUTPUT:-}}" scripts/build-app.sh
 
 mkdir -p "$payload/Applications" "$payload/Library/LaunchDaemons" "$payload$support/Service.app/Contents/MacOS"
-/usr/bin/ditto "$output/ezNTFS.app" "$payload/Applications/ezNTFS.app"
+/usr/bin/ditto "$app_output/ezNTFS.app" "$payload/Applications/ezNTFS.app"
 build_root="${EZNTFS_BUILD_ROOT:-$project/.build/package-$architecture-$deployment_target$artifact_suffix}"
 export CLANG_MODULE_CACHE_PATH="$build_root/module-cache"
 export SWIFTPM_MODULECACHE_OVERRIDE="$build_root/module-cache"
@@ -214,13 +237,15 @@ build_main_component() {
 build_main_component
 mkdir -p "$stage/reinstall$support"
 build_product ezNTFS.pkg local.ezntfs.installer "$stage/reinstall$support/ezNTFS-Reinstall.pkg"
+notarize_package "$stage/reinstall$support/ezNTFS-Reinstall.pkg" reinstall
 /usr/bin/pkgbuild --root "$stage/reinstall" --ownership recommended --identifier local.ezntfs.reinstall-cache \
   --version "$version" --install-location / "$stage/components/Reinstall.pkg"
 build_product ezNTFS.pkg local.ezntfs.installer "$stage/$name.pkg" with-reinstall
+notarize_package "$stage/$name.pkg" main
 
 # The setup app is a separate bundle so it can verify macFUSE before opening the main PKG.
 setup="$stage/Install ezNTFS.app"
-/usr/bin/ditto "$output/ezNTFS.app" "$setup"
+/usr/bin/ditto "$app_output/ezNTFS.app" "$setup"
 /bin/rm "$setup/Contents/MacOS/ezntfs-tool"
 if [[ "$monterey_fixture" == yes ]]; then
   /bin/rm "$setup/Contents/Resources/EZNTFS-QA.img.gz"
@@ -231,9 +256,31 @@ fi
 /usr/bin/install -m 644 "$stage/$name.pkg" "$setup/Contents/Resources/ezNTFS-Install.pkg"
 /usr/bin/codesign --force --sign "$identity" "${sign_options[@]}" "$setup"
 /usr/bin/codesign --verify --deep --strict "$setup"
-/usr/bin/ditto -c -k --keepParent "$setup" "$stage/$setup_zip"
-
 /usr/bin/xar -tf "$stage/$name.pkg"
-/usr/bin/python3 scripts/publish-exclusive.py "$stage/$name.pkg" "$destination"
-/usr/bin/python3 scripts/publish-exclusive.py "$stage/$setup_zip" "$output/$setup_zip"
+if [[ -n "${EZNTFS_NOTARY_RECORD_DIR:-}" ]]; then
+  # ZIPs cannot carry a ticket. Submit the setup app, staple the app, and
+  # archive the stapled bundle for distribution.
+  mkdir -- "$stage/submission"
+  /usr/bin/ditto -c -k --keepParent "$setup" "$stage/submission/$setup_zip"
+  scripts/notarize-release-item.sh "$stage/submission/$setup_zip" "$setup" "$EZNTFS_NOTARY_RECORD_DIR/setup"
+  /usr/bin/codesign --verify --deep --strict "$setup"
+  /usr/bin/ditto -c -k --keepParent "$setup" "$stage/$setup_zip"
+  /usr/bin/python3 scripts/verify-notarized-installer.py "$stage/$name.pkg" "$stage/$setup_zip" \
+    "$architecture" "$deployment_target" "$EZNTFS_RELEASE_TEAM" "$version" \
+    "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' Resources/Info.plist)"
+  # Publish the verified pair together, preserving the signed originals and
+  # notarization records in the private staging directory.
+  mkdir -p -- "$project/dist"
+  delivery="$(mktemp -d "$project/dist/.notarized.XXXXXXXX")"
+  trap 'rm -rf -- "$delivery"' EXIT
+  /usr/bin/ditto "$stage/$name.pkg" "$delivery/$name.pkg"
+  /usr/bin/ditto "$stage/$setup_zip" "$delivery/$setup_zip"
+  (cd -- "$delivery" && /usr/bin/shasum -a 256 "$name.pkg" "$setup_zip" > SHA256SUMS.txt)
+  /usr/bin/python3 scripts/publish-exclusive.py "$delivery" "$output"
+else
+  /usr/bin/ditto -c -k --keepParent "$setup" "$stage/$setup_zip"
+  /usr/bin/python3 scripts/publish-exclusive.py "$stage/$name.pkg" "$destination"
+  /usr/bin/python3 scripts/publish-exclusive.py "$stage/$setup_zip" "$output/$setup_zip"
+fi
+
 (cd -- "$output" && /usr/bin/shasum -a 256 "$name.pkg" "$setup_zip")

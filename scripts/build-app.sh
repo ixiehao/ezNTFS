@@ -21,7 +21,7 @@ fi
 /usr/bin/swift build "${swift_options[@]}" --configuration release -debug-info-format none
 binaries="$(/usr/bin/swift build "${swift_options[@]}" --configuration release -debug-info-format none --show-bin-path)"
 version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
-output="$project/dist/ezNTFS-$version-$architecture$artifact_suffix"
+output="${EZNTFS_APP_OUTPUT_DIR:-$project/dist/ezNTFS-$version-$architecture$artifact_suffix}"
 destination="$output/ezNTFS.app"
 if [[ -L "$project/dist" || -L "$output" || -e "$destination" || -L "$destination" ]]; then
   print -u2 -- "目标目录是符号链接，或本版本 App 已存在。"
