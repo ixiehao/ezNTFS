@@ -120,9 +120,9 @@ public enum VerifiedCopy {
         var copied: [(index: Int, digest: SHA256.Digest)] = []
         copied.reserveCapacity(count)
         var bytes: Int64 = 0
-        var writeSeconds = 0.0
         var verifySeconds = 0.0
 
+        let writeStart = ProcessInfo.processInfo.systemUptime
         for (index, entry) in entries.enumerated() {
             try Task.checkCancellation()
             let relative = entry.parts.joined(separator: "/")
@@ -131,14 +131,13 @@ public enum VerifiedCopy {
                 continue
             }
             let filesCompleted = copied.count
-            let (digest, elapsed) = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer,
-                                                  chunkSize: chunkSize, batchBytes: expectedMount.batchBytes) { done in
+            let digest = try writeFile(entry, relative: relative, stageFD: stageFD, buffer: buffer,
+                                       chunkSize: chunkSize, batchBytes: expectedMount.batchBytes) { done in
                 progress(CopyProgress(name: entry.source.lastPathComponent, stage: .copying,
                                       filesCompleted: filesCompleted, fileCount: count, bytesDone: done,
                                       fileBytes: entry.attributes.st_size))
             }
             copied.append((index, digest))
-            writeSeconds += elapsed
             bytes += entry.attributes.st_size
         }
 
@@ -147,6 +146,12 @@ public enum VerifiedCopy {
             try Task.checkCancellation()
             try writeDirectoryMetadata(entry, stageFD: stageFD)
         }
+
+        // NTFS-3G registers the same device-wide sync for fsync and fsyncdir.
+        // All staged writes and metadata updates are complete before this flush.
+        try Task.checkCancellation()
+        guard fsync(stageFD) == 0 else { throw destinationFailure("同步暂存副本") }
+        let writeSeconds = ProcessInfo.processInfo.systemUptime - writeStart
 
         // On macFUSE, a later metadata write can create or change an AppleDouble file.
         // Verify the complete batch after all content and metadata writes have finished.
@@ -363,7 +368,6 @@ public enum VerifiedCopy {
         try copyExtendedAttributes(input, to: output)
         var timestamps = [entry.attributes.st_atimespec, entry.attributes.st_mtimespec]
         guard futimens(output, &timestamps) == 0 else { throw posixError("保留文件夹日期") }
-        guard fsync(output) == 0 else { throw destinationFailure("同步副本文件夹") }
     }
 
     private static func copyExtendedAttributes(_ input: Int32, to output: Int32) throws {
@@ -381,14 +385,13 @@ public enum VerifiedCopy {
     private static func writeFile(
         _ entry: Entry, relative: String, stageFD: Int32, buffer: UnsafeMutableRawPointer, chunkSize: Int,
         batchBytes: Int64, report: (Int64) -> Void
-    ) throws -> (SHA256.Digest, Double) {
+    ) throws -> SHA256.Digest {
         let input = open(entry.source.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard input >= 0 else { throw posixError("打开源文件") }
         defer { _ = close(input) }
         guard sameFile(input, as: entry.attributes) else { throw EZError("源文件已变化。") }
         let output = openat(stageFD, relative, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW_ANY, 0o600)
         guard output >= 0 else { throw posixError("新建副本文件") }
-        let start = ProcessInfo.processInfo.systemUptime
         let hash: SHA256.Digest
         do {
             hash = try readAndHash(input, output: output, expectedBytes: entry.attributes.st_size,
@@ -399,13 +402,12 @@ public enum VerifiedCopy {
             guard futimens(output, &timestamps) == 0 else { throw posixError("保留文件日期") }
             try copyExtendedAttributes(input, to: output)
             guard sameFile(input, as: entry.attributes) else { throw EZError("源文件在复制期间有改动。") }
-            guard fsync(output) == 0 else { throw destinationFailure("同步副本") }
         } catch {
             guard close(output) == 0 else { throw destinationFailure("关闭副本") }
             throw error
         }
         guard close(output) == 0 else { throw destinationFailure("关闭副本") }
-        return (hash, ProcessInfo.processInfo.systemUptime - start)
+        return hash
     }
 
     private static func verifyFile(

@@ -118,6 +118,8 @@ EZNTFS_TEST_IMAGE="$fixture_dir/fixture.img" swift test
 
 弹出状态测试使用 `EZNTFS_STATUS_DRIVER` 指向带状态协议的驱动，`EZNTFS_STATUS_FIXTURES` 指向存放两份空白 NTFS 镜像 `512.img` 和 `4096.img` 的目录。文件名对应实际逻辑扇区大小。运行 `swift test --filter DriverSessionTests`。测试复制普通文件镜像并执行真实挂载和卸载，模拟最后的整盘弹出。仅隔离故障构建可设置 `EZNTFS_STATUS_FAULTS=1`。安装包禁止包含故障注入开关。
 
+用同一隔离故障驱动，设置 `EZNTFS_STATUS_FAULTS=1`、`EZNTFS_STATUS_DRIVER` 和 `EZNTFS_TEST_IMAGE` 后运行 `swift test --filter batchSyncFailureDoesNotPublishDirectoryCopy`，验证「复制并校验」整批刷盘失败时会清理暂存目录并拒绝交付。
+
 使用 `EZNTFS_MONTEREY_PREVIEW=1` 代替 `EZNTFS_MONTEREY=1` 可生成包含空白 NTFS 镜像的开发测试包。安装后点「连接测试磁盘」，应用会创建私有副本，可按普通磁盘方式开启自动挂载和安全弹出。「验证读写」写入并校验一个合成文件，重新连接后再次点击会核对刚才写入的同一文件。实际读写挂载仍走系统服务，服务会确认镜像归当前登录用户所有。实盘包和默认构建均跳过虚拟磁盘。
 
 设置 `EZNTFS_TEST_IMAGE_TEMPLATE` 指向包内的 `EZNTFS-QA.img.gz`，以 `swift test -Xswiftc -DEZNTFS_MONTEREY_PREVIEW` 验证测试镜像的连接、弹出和重连身份。
