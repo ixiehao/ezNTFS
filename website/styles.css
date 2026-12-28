@@ -174,11 +174,11 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
   .download-card { padding-inline: .6rem; }
 }
 @media (max-width: 24rem) {
-  .hero-inner { padding-block: 1rem; }
-  .repo-stars { margin-bottom: .45rem; }
+  .hero-inner { padding-block: .5rem 1rem; }
+  .repo-stars { margin-bottom: .25rem; }
   h1, :lang(zh) h1, :lang(ja) h1 { font-size: 2rem; }
-  .intro { margin-top: .55rem; font-size: 1rem; line-height: 1.4; }
-  .downloads { margin-top: .8rem; }
+  .intro { margin-top: .4rem; font-size: 1rem; line-height: 1.4; }
+  .downloads { margin-top: .45rem; }
   .downloads h2 { gap: .25rem .55rem; }
   .download-card { padding-block: .6rem; }
 }

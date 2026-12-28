@@ -865,7 +865,7 @@
         "¿NTFS de solo lectura",
         "en Mac?"
       ],
-      "intro": "Copia y guarda archivos desde Finder en tu disco NTFS de Windows sin formatearlo. ezNTFS es gratis y de código abierto.",
+      "intro": "Escribe en discos NTFS desde Finder sin formatearlos. ezNTFS es gratis y de código abierto.",
       "screenshotAlt": "Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión",
       "screenshotLabel": "ezNTFS {version} con discos de demostración.",
       "shareImageAlt": "ezNTFS. Gratis y de código abierto. Lee y escribe en NTFS desde el Mac.",
