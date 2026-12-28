@@ -302,7 +302,8 @@ public enum Disks {
             .flatMap { DADiskCopyDescription($0) as? [String: Any] }
         if storage.testImageOwner == nil, description?[kDADiskDescriptionDeviceInternalKey as String] as? Bool == true { return nil }
         let kind = description?[kDADiskDescriptionVolumeKindKey as String] as? String
-        if let kind, kind != "ntfs", kind != "macfuse" { return nil }
+        if let kind, kind != "ntfs", kind != "macfuse",
+           !(kind == "lifs" && mount?.kind == "ntfs") { return nil }
         let confirmed = kind == "ntfs" || mount?.kind == "ntfs"
         // GPT Basic Data may also contain exFAT or FAT. A type ID alone cannot authorize a mount.
         guard confirmed || known.contains(fingerprint) else { return nil }
