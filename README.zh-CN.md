@@ -2,11 +2,9 @@
 
 [English](README.md) · 简体中文 · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hans.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 轻松读写硬盘 挂载硬盘、复制并校验、安全弹出。"></p>
+**NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？** 在访达中选中硬盘，按 Command-I（⌘I）查看磁盘格式。[Apple 官方磁盘排查指南](https://support.apple.com/en-us/101830)
 
-Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。
-
-常用的盘可以单独开启自动挂载。底层读写由 NTFS-3G 和 macFUSE 提供。
+如果格式是 NTFS，ezNTFS 让你无需重新格式化，就能直接在访达里拷入、修改文件，继续用同一块硬盘在 Mac 和 Windows 之间传资料。ezNTFS 免费开源，底层读写由 NTFS-3G 和 macFUSE 提供。
 
 ## 下载 1.0.0 正式版
 
@@ -23,19 +21,13 @@ Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进�
 
 发布页同时提供独立 PKG 安装包及 [SHA-256 校验文件](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
 
-[在爱发电支持开发](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王练成记 —— 一句一句，唱会喜欢的歌。导入自己的歌曲和歌词，在本机对齐，再逐句循环、放慢和换调。"></a></p>
+<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hans.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 轻松读写硬盘 挂载硬盘、复制并校验、安全弹出。"></p>
 
 ## 复制并校验
 
-往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。
+要交接一批照片、大视频或工作资料，想确认拷走的文件内容与原件一致？将 NTFS 硬盘挂载读写，使用 ezNTFS 的「复制并校验…」功能。它先将整批写入同步到磁盘，再逐个读回副本，与原文件核对 SHA-256。所有文件都通过校验后，副本才会出现在新文件夹。
 
 <img src="docs/images/promo-cover-zh-Hans.webp" width="660" alt="ezNTFS：在 Mac 读写 NTFS 硬盘，免费开源，无需重新格式化。画面为外置硬盘示意图。">
-
-## 应用语言
-
-1.0.0 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
 
 ## 安装
 
@@ -66,8 +58,8 @@ Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内�
 
 ## 使用
 
-- **挂载读写**后，就可以在访达里往盘上拷贝文件。如果硬盘由其他 NTFS 驱动接管，先正常卸载。
-- 在设置里开启「插盘后自动挂载」和「自动挂载当前硬盘」。缺少稳定标识的硬盘可手动挂载。
+- 想从 Mac 往硬盘里存文件，先选择「挂载读写」，再点「在访达中打开」。如果硬盘由其他 NTFS 驱动接管，先正常卸载。
+- 工作中经常插拔同一块盘，在设置里开启「插盘后自动挂载」和「自动挂载当前硬盘」。缺少稳定标识的硬盘可手动挂载。
 
   <img src="website/assets/guide/auto-mount-zh-Hans.webp" width="330" alt="ezNTFS 设置中，演示硬盘已开启「插盘后自动挂载」和「自动挂载当前硬盘」">
 
@@ -89,12 +81,20 @@ Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内�
 
 </details>
 
+## 应用语言
+
+1.0.0 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
+
 ## 帮助
 
 - 如果 macOS 拒绝访问硬盘，在 ezNTFS 中点「打开完全磁盘访问权限」。列表里没有 Service.app 时，点击「＋」后按 **Command + Shift + G**（⇧⌘G），输入 `/Library/Application Support/ezNTFS/Service.app`，添加并开启 Service.app 的权限。返回环境检查，点「重新检查」。若此前挂载失败，再点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同一位开发者的其他应用
+
+[在爱发电支持开发](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王练成记 —— 一句一句，唱会喜欢的歌。导入自己的歌曲和歌词，在本机对齐，再逐句循环、放慢和换调。"></a></p>
 
 - [歌王练成记](https://ixiehao.github.io/SingYourWayUp/zh/) — 导入自己的音频和歌词，逐句循环、放慢、换调，一句一句把歌学会。需要 Apple 芯片及 macOS 14 或更高版本。
 - [ShotMap](https://ixiehao.github.io/ShotMap/zh/) — 把视频拼成一张截图，快速查找素材。

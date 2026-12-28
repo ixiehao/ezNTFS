@@ -66,6 +66,7 @@ for path in readme_paths.values():
 checksum = f"{assets}/SHA256SUMS.txt"
 macfuse = f"https://github.com/macfuse/macfuse/releases/tag/macfuse-{data['macFUSE']}"
 macfuse_extension = "https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs"
+drive_help = "https://support.apple.com/en-us/101830"
 privacy_doc = f"{REPO}/blob/main/docs/PRIVACY.md"
 permission_guides = {
     "zh-Hans": privacy_doc + "#" + quote("将挂载服务加入完全磁盘访问权限"),
@@ -323,6 +324,7 @@ def render(lang, copy):
             "release_url": release, "download_url": download, "checksum_url": checksum,
             "apple_pkg_url": apple_pkg, "intel_pkg_url": intel_pkg,
             "macfuse_extension_url": macfuse_extension, "permission_guide_url": permission_guide,
+            "drive_help_url": drive_help,
             "release_install": escape(release_install),
             "stable_app_languages": escape(stable_app_languages),
             "compatibility": escape(compatibility),
@@ -340,7 +342,8 @@ def render(lang, copy):
         }
     )
     markdown = [
-        f'# {copy["title"]}', "", copy["intro"], "", f'[{copy["githubStars"]}]({REPO})',
+        f'# {copy["title"]}', "", f'> {copy["description"]}', "", f'<{canonical(lang)}>',
+        "", copy["intro"], "", f'[{copy["githubStars"]}]({REPO})',
         "", f'## {copy["downloadTitle"]}', "",
         f'- {copy["stableChip"]} · {copy["stableLabel"]} · v{version} · '
         f'{copy["requirements"].format(macos=data["minimumMacOS"])} · [{copy["download"]}]({download})',
@@ -366,6 +369,7 @@ def render(lang, copy):
         f'[{copy["languageReadmes"]}]({readme})', "",
         "", f'## {copy["faq"]}', "",
         *[f"**{question}**  \n{answer}\n" for question, answer in copy["questions"]],
+        f'[{copy["driveHelpLink"]}]({drive_help})',
         "", f'## {copy["moreAppsTitle"]}', "",
         *app_markdown,
         f'- [{copy["allApps"]}](https://ixiehao.github.io/)',
@@ -400,16 +404,18 @@ files["robots.txt"] = (
 ).encode()
 files["llms.txt"] = (
     f'# ezNTFS\n\n> {languages["en"]["description"]}\n\n'
+    + "## Pages\n\n"
     + "\n".join(f'- [{copy["name"]}]({canonical(lang)}index.md)' for lang, copy in languages.items())
-    + (
-        f'\n- New app from the same developer: [{featured_app[1]["name"]}]({featured_app[1]["site"]}) — '
-        f'{languages["en"]["appDescriptions"][featured_app[0]]}'
-        if featured_app else ""
-    )
+    + "\n\n## Documentation\n"
     + f"\n- [Source and documentation]({REPO})\n- [Stable release for Apple silicon and Intel]({release})"
     + f"\n- [Intel Mac installation guide]({intel_guides['en']})\n"
     + f"- [Full Disk Access instructions]({default_permission_guide})\n"
     + f"- [macFUSE extension approval for Apple silicon]({macfuse_extension})\n"
+    + (
+        f'\n## Optional\n\n- New app from the same developer: [{featured_app[1]["name"]}]({featured_app[1]["site"]}) — '
+        f'{languages["en"]["appDescriptions"][featured_app[0]]}\n'
+        if featured_app else ""
+    )
 ).encode()
 verification_key = (SOURCE / "indexnow-key.txt").read_text(encoding="utf-8").strip()
 if not re.fullmatch(r"[0-9a-f]{32}", verification_key):

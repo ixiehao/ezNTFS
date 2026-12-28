@@ -103,8 +103,8 @@
     "en": {
       "name": "English",
       "directory": "",
-      "title": "ezNTFS – Free NTFS for Mac | Read and Write External Drives",
-      "description": "Read and write in Finder with ezNTFS, a free and open-source NTFS tool. Developer ID-signed, Apple-notarized downloads for Apple silicon and Intel.",
+      "title": "ezNTFS – Free NTFS for Mac | Write to Read-Only Drives",
+      "description": "NTFS drive read-only on Mac? Free, open-source ezNTFS lets you write in Finder without reformatting, transfer files to Windows and verify important copies.",
       "skip": "Skip to content",
       "language": "Language",
       "features": "Illustrated guide",
@@ -122,14 +122,14 @@
       "privacy": "Privacy",
       "requirements": "macOS {macos} or later",
       "heading": [
-        "Read and write",
-        "NTFS on Mac"
+        "NTFS read-only",
+        "on Mac?"
       ],
-      "intro": "Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.",
+      "intro": "Free, open-source ezNTFS lets your Mac copy and save files on Windows NTFS drives in Finder without reformatting.",
       "screenshotAlt": "ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection",
       "screenshotLabel": "ezNTFS {version} shown with simulated drives.",
       "shareImageAlt": "ezNTFS. Free and open source. Read and write NTFS on Mac.",
-      "workflowTitle": "Read and write an NTFS drive on Mac",
+      "workflowTitle": "Use the same drive on Mac and Windows",
       "workflow": [
         [
           "Mount for read and write",
@@ -137,8 +137,8 @@
           "An NTFS drive marked Read-Only with the Mount Read-Write button in ezNTFS"
         ],
         [
-          "Copy & Verify",
-          "Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.",
+          "Copy & Verify important files",
+          "Moving important photos, videos or entire folders? Once your NTFS drive is writable, choose Copy & Verify. After flushing the batch to disk, ezNTFS reads each copy back and compares its SHA-256 with the original. The new folder appears only after every file passes.",
           "Read-Write status, Open in Finder and Copy & Verify buttons, and a sample verification result"
         ],
         [
@@ -176,12 +176,16 @@
       "faq": "Common questions",
       "questions": [
         [
-          "Why can’t my Mac write to my NTFS drive?",
-          "macOS can usually read NTFS but does not include write support. To check the format, select the drive in Finder and choose File → Get Info."
+          "Why can’t I copy files to my external drive on Mac?",
+          "Select the drive in Finder and choose File → Get Info. If the format is NTFS, macOS can usually read existing files but has no built-in write support. If the drive uses another format, check available space and permissions."
         ],
         [
-          "Can I write to a Windows NTFS drive on Mac without reformatting?",
-          "Yes. Connect your drive, choose Mount Read-Write in ezNTFS, then copy files in Finder. Your drive keeps its NTFS format and existing files, so you can still use it on Windows."
+          "Can I transfer files between Mac and Windows without reformatting my NTFS drive?",
+          "Yes. Install ezNTFS, select Mount Read-Write and copy or save files in Finder. Safely eject the drive before reconnecting it to Windows. The drive keeps its NTFS format."
+        ],
+        [
+          "How can I tell whether important files were copied correctly?",
+          "On a writable NTFS drive, choose Copy & Verify in ezNTFS to copy files or folders. It reads each copy back after flushing the writes and compares SHA-256 with the source. The batch is delivered only after every file passes. Verification runs when you choose this operation."
         ],
         [
           "Is ezNTFS free?",
@@ -241,13 +245,14 @@
         "video-locator": "Search your local videos and jump to the matching scene.",
         "yomigoyomi": "Read Japanese with furigana and audio on your Mac."
       },
-      "allApps": "View all apps"
+      "allApps": "View all apps",
+      "driveHelpLink": "Apple Support: If you can’t save files to an external drive"
     },
     "zh-Hans": {
       "name": "简体中文",
       "directory": "zh/",
-      "title": "ezNTFS｜Mac 外置 NTFS 硬盘读写工具，免费开源",
-      "description": "ezNTFS 是免费开源的原生 macOS 应用，无需格式化即可在访达读写 NTFS 移动硬盘。Apple 芯片及 Intel 版安装包均采用 Developer ID 签名并通过 Apple 公证。",
+      "title": "ezNTFS｜Mac NTFS 硬盘只能读不能写？免费读写",
+      "description": "Mac 外置硬盘文件能读却拷不进去？ezNTFS 免费开源，让访达直接读写 NTFS，无需格式化，可与 Windows 传输文件，并核对重要资料的副本。",
       "skip": "跳到正文",
       "language": "语言",
       "features": "图文上手",
@@ -265,14 +270,14 @@
       "privacy": "隐私",
       "requirements": "macOS {macos} 或更新版本",
       "heading": [
-        "在 Mac 上",
-        "读写 NTFS 硬盘"
+        "Mac 上 NTFS 硬盘",
+        "只能读不能写？"
       ],
-      "intro": "Windows 用过的 NTFS 移动硬盘接到 Mac，文件能打开，却拷不进去？ezNTFS 免费开源，让你直接在访达里读写，无需格式化，原有文件照旧。",
+      "intro": "直接在访达读写 Windows 用过的 NTFS 硬盘，拷贝和保存文件，无需重新格式化。ezNTFS 免费开源。",
       "screenshotAlt": "ezNTFS 窗口显示三个外置 NTFS 硬盘、各自的挂载状态以及自动挂载、复制和弹出操作",
       "screenshotLabel": "ezNTFS {version} 界面，使用演示磁盘。",
       "shareImageAlt": "ezNTFS 免费开源，在 Mac 上读写 NTFS 硬盘。",
-      "workflowTitle": "怎么在 Mac 上写入 NTFS 移动硬盘",
+      "workflowTitle": "一块硬盘，在 Mac 和 Windows 之间传文件",
       "workflow": [
         [
           "挂载读写",
@@ -280,8 +285,8 @@
           "ezNTFS 中的模拟 NTFS 硬盘显示「只读」，卡片上有蓝色「挂载读写」按钮"
         ],
         [
-          "复制并校验",
-          "往 NTFS 硬盘拷一批大视频时，先挂载读写，再点「复制并校验」。ezNTFS 写入并刷盘后，逐个读回副本，和原文件核对 SHA-256。整批通过后，副本才会出现在新文件夹。",
+          "重要资料，复制并校验",
+          "拷一批重要照片、大视频或整个文件夹时，先挂载读写，再点「复制并校验」。ezNTFS 将整批写入内容刷盘后，逐个读回副本，与原文件核对 SHA-256。只有整批通过，副本才会出现在新文件夹。",
           "硬盘显示「可读写」，可点击「在访达中打开」或「复制并校验」，下方是示例校验结果"
         ],
         [
@@ -319,12 +324,16 @@
       "faq": "常见问题",
       "questions": [
         [
-          "为什么 Mac 能读取 NTFS 硬盘，却无法写入？",
-          "macOS 通常能读取 NTFS，但系统本身不支持写入。在访达中选中移动硬盘，点「文件 → 显示简介」即可查看格式。"
+          "为什么 Mac 外置硬盘能读取文件，却拷不进去？",
+          "在访达中选中硬盘，点「文件 → 显示简介」查看格式。如果是 NTFS，macOS 通常能打开已有文件，但没有内建写入支持。如果是其他格式，请检查剩余空间和访问权限。"
         ],
         [
-          "怎么让 Mac 读写 Windows 的 NTFS 硬盘？",
-          "接上移动硬盘，在 ezNTFS 里点「挂载读写」，然后在访达里拷文件。硬盘保留 NTFS 格式和已有文件，接回 Windows 也能继续使用。"
+          "不格式化 NTFS 硬盘，可以在 Mac 和 Windows 之间传文件吗？",
+          "可以。安装 ezNTFS 后点「挂载读写」，就能在访达里拷贝或保存文件。正常安全弹出后可接回 Windows，硬盘保留 NTFS 格式。"
+        ],
+        [
+          "拷贝重要资料或大文件后，怎么确认内容完整？",
+          "将 NTFS 硬盘挂载为可读写后，在 ezNTFS 中选择「复制并校验」来复制文件或目录。这项操作会在刷盘后逐个读回副本，并和原文件核对 SHA-256，整批通过校验后才交付。主动选择此功能才会执行该校验。"
         ],
         [
           "ezNTFS 免费吗？",
@@ -384,13 +393,14 @@
         "video-locator": "在本地视频库中搜索画面，直接跳到对应时间点。",
         "yomigoyomi": "用假名注音和朗读辅助练习日语阅读。"
       },
-      "allApps": "查看全部应用"
+      "allApps": "查看全部应用",
+      "driveHelpLink": "Apple 支持：Mac 无法将文件存储到外置驱动器（英文）"
     },
     "zh-Hant": {
       "name": "繁體中文",
       "directory": "zh-tw/",
-      "title": "ezNTFS｜Mac 外接 NTFS 硬碟讀寫工具，免費開源",
-      "description": "免費開源的 ezNTFS 讓你在 Finder 讀寫外接 NTFS 硬碟，無須格式化。Apple 晶片和 Intel 版安裝程式均採用 Developer ID 簽署並通過 Apple 公證。",
+      "title": "ezNTFS｜Mac 外接 NTFS 硬碟唯讀？免費讀寫",
+      "description": "Mac 外接硬碟能讀卻無法寫入？ezNTFS 免費且開放原始碼，可直接在 Finder 讀寫 NTFS，無須重新格式化，可與 Windows 傳輸檔案並驗證重要副本。",
       "skip": "跳至內容",
       "language": "選擇語言",
       "features": "圖文指南",
@@ -408,14 +418,14 @@
       "privacy": "隱私權",
       "requirements": "macOS {macos} 或更新版本",
       "heading": [
-        "在 Mac 上",
-        "讀寫 NTFS 硬碟"
+        "Mac 上 NTFS 硬碟",
+        "只能讀不能寫？"
       ],
-      "intro": "Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫入？ezNTFS 免費且開放原始碼，讓你直接在 Finder 讀寫，無須重新格式化，原有檔案照常保留。",
+      "intro": "直接在 Finder 讀寫 Windows 用過的 NTFS 硬碟，複製與儲存檔案，無須重新格式化。ezNTFS 免費且開放原始碼。",
       "screenshotAlt": "ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕",
       "screenshotLabel": "ezNTFS {version} 的畫面，使用示範硬碟。",
       "shareImageAlt": "ezNTFS 免費開源，在 Mac 上讀寫 NTFS 硬碟。",
-      "workflowTitle": "在 Mac 上讀寫外接 NTFS 硬碟",
+      "workflowTitle": "同一顆硬碟，在 Mac 和 Windows 間傳輸檔案",
       "workflow": [
         [
           "掛載讀寫",
@@ -423,8 +433,8 @@
           "標示為「唯讀」的示範硬碟，以及「掛載讀寫」按鈕"
         ],
         [
-          "複製並驗證",
-          "要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。",
+          "重要檔案，複製並驗證",
+          "要傳輸重要照片、大型影片或整個資料夾時，先掛載為可讀寫，再選擇「複製並驗證」。ezNTFS 將整批寫入內容同步至磁碟後，逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新資料夾。",
           "硬碟顯示可讀寫，並顯示 Finder、複製與驗證按鈕，以及驗證結果"
         ],
         [
@@ -462,12 +472,16 @@
       "faq": "常見問題",
       "questions": [
         [
-          "為什麼 Mac 無法寫入 NTFS 硬碟？",
-          "macOS 通常可以讀取 NTFS，但內建功能無法寫入。若要確認磁碟格式，請在 Finder 選取硬碟，再選擇「檔案 → 取得資訊」。"
+          "為什麼 Mac 的外接硬碟能讀取檔案，卻無法寫入？",
+          "在 Finder 選取硬碟，再選擇「檔案 → 取得資訊」確認格式。如果是 NTFS，macOS 通常能開啟現有檔案，但沒有內建寫入功能。如果是其他格式，請檢查剩餘空間和存取權限。"
         ],
         [
-          "不重新格式化，能在 Mac 上寫入 Windows 的 NTFS 硬碟嗎？",
-          "可以。接上硬碟並在 ezNTFS 選擇「掛載讀寫」，即可從 Finder 複製檔案。NTFS 格式和原有檔案都會保留，仍可在 Windows 使用。"
+          "不重新格式化 NTFS 硬碟，可以在 Mac 和 Windows 間傳輸檔案嗎？",
+          "可以。安裝 ezNTFS 後選擇「掛載讀寫」，即可在 Finder 複製或儲存檔案。安全退出後可接回 Windows，硬碟維持 NTFS 格式。"
+        ],
+        [
+          "如何確認重要檔案或大型檔案已正確複製？",
+          "將 NTFS 硬碟掛載為可讀寫後，在 ezNTFS 中選擇「複製並驗證」來複製檔案或資料夾。寫入同步至磁碟後，會逐一讀回副本並與原始檔案比對 SHA-256，整批通過後才交付。選擇此功能才會執行該驗證。"
         ],
         [
           "ezNTFS 免費嗎？",
@@ -527,13 +541,14 @@
         "video-locator": "在本機影片庫搜尋畫面，直接跳到對應時間點。",
         "yomigoyomi": "搭配假名標註與朗讀練習日文閱讀。"
       },
-      "allApps": "查看所有應用程式"
+      "allApps": "查看所有應用程式",
+      "driveHelpLink": "Apple 支援：Mac 無法將檔案儲存至外接磁碟（英文）"
     },
     "fr": {
       "name": "Français",
       "directory": "fr/",
-      "title": "ezNTFS — Lire et écrire sur les disques NTFS sur Mac",
-      "description": "Lisez et écrivez vos disques NTFS dans le Finder avec ezNTFS, gratuit et open source. Versions Mac Apple et Intel signées Developer ID et notariées par Apple.",
+      "title": "ezNTFS — Écrire sur NTFS depuis un Mac gratuitement",
+      "description": "Disque NTFS en lecture seule sur Mac ? ezNTFS, gratuit et open source, permet d’écrire via le Finder sans reformater et de vérifier les copies importantes.",
       "skip": "Aller au contenu",
       "language": "Choisir la langue",
       "features": "Guide illustré",
@@ -551,14 +566,14 @@
       "privacy": "Confidentialité",
       "requirements": "macOS {macos} ou version ultérieure",
       "heading": [
-        "Disques NTFS",
-        "sur Mac"
+        "NTFS en lecture seule",
+        "sur Mac ?"
       ],
-      "intro": "Votre Mac peut lire un disque NTFS, mais pas y écrire ? Avec ezNTFS, écrivez dans le Finder sans reformater le disque. Gratuit et open source.",
+      "intro": "Copiez et enregistrez vos fichiers dans le Finder sur votre disque NTFS Windows sans le reformater. ezNTFS est gratuit et open source.",
       "screenshotAlt": "Fenêtre d’ezNTFS montrant trois disques NTFS de démonstration et leurs états de montage, avec les commandes de montage automatique, de copie et d’éjection",
       "screenshotLabel": "Fenêtre d’ezNTFS {version} avec des disques simulés.",
       "shareImageAlt": "ezNTFS. Gratuit et open source. Lire et écrire sur NTFS sur Mac.",
-      "workflowTitle": "Lire et écrire sur un disque NTFS sur Mac",
+      "workflowTitle": "Utiliser le même disque sur Mac et Windows",
       "workflow": [
         [
           "Monter en lecture et écriture",
@@ -566,8 +581,8 @@
           "Disque de démonstration en lecture seule, avec le bouton Monter en lecture et écriture"
         ],
         [
-          "Copier et vérifier",
-          "Pour transférer plusieurs vidéos volumineuses, montez le disque NTFS en lecture-écriture et choisissez « Copier et vérifier ». Une fois l’écriture synchronisée, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.",
+          "Copier et vérifier vos fichiers importants",
+          "Vous transférez des photos importantes, de grosses vidéos ou des dossiers entiers ? Montez le disque en lecture et écriture, puis choisissez « Copier et vérifier ». Après la synchronisation de toutes les écritures, ezNTFS relit chaque copie et compare son empreinte SHA-256 à celle de l’original. Les copies apparaissent dans un nouveau dossier une fois tous les fichiers vérifiés.",
           "Disque accessible en lecture et écriture, commandes du Finder et de copie, et résultat de vérification"
         ],
         [
@@ -605,12 +620,16 @@
       "faq": "Questions fréquentes",
       "questions": [
         [
-          "Pourquoi mon Mac ne peut-il pas écrire sur mon disque NTFS ?",
-          "macOS sait généralement lire les disques NTFS, mais ne permet pas d’y écrire. Pour vérifier le format, sélectionnez le disque dans le Finder et choisissez « Fichier → Lire les informations »."
+          "Pourquoi ne puis-je pas copier de fichiers sur mon disque externe depuis mon Mac ?",
+          "Dans le Finder, sélectionnez le disque et choisissez « Fichier → Lire les informations ». Si son format est NTFS, macOS peut généralement lire les fichiers existants, mais ne dispose pas de fonction d’écriture intégrée. Si le format est différent, vérifiez l’espace libre et les autorisations."
         ],
         [
-          "Puis-je écrire sur un disque Windows NTFS sans le reformater ?",
-          "Oui. Connectez le disque, choisissez « Monter en lecture et écriture » dans ezNTFS, puis copiez les fichiers dans le Finder. Le format NTFS et les fichiers existants sont conservés et le disque reste utilisable sous Windows."
+          "Puis-je transférer des fichiers entre Mac et Windows sans reformater mon disque NTFS ?",
+          "Oui. Après avoir installé ezNTFS, choisissez « Monter en lecture et écriture », puis copiez ou enregistrez vos fichiers via le Finder. Éjectez le disque avant de le reconnecter à Windows. Il conserve son format NTFS."
+        ],
+        [
+          "Comment vérifier que mes fichiers importants ont bien été copiés ?",
+          "Avec un disque NTFS monté en lecture et écriture, choisissez « Copier et vérifier » dans ezNTFS pour copier les fichiers ou dossiers. Une fois les écritures synchronisées, chaque copie est relue et son SHA-256 est comparé à celui de l’original. Le lot est livré uniquement si chaque fichier est vérifié. Cette vérification s’effectue lorsque vous choisissez cette opération."
         ],
         [
           "ezNTFS est-il gratuit ?",
@@ -670,13 +689,14 @@
         "video-locator": "Recherchez une scène dans vos vidéos locales et accédez-y directement.",
         "yomigoyomi": "Lisez en japonais avec les furigana et la lecture audio sur Mac."
       },
-      "allApps": "Voir toutes les applications"
+      "allApps": "Voir toutes les applications",
+      "driveHelpLink": "Assistance Apple : si vous ne pouvez pas enregistrer des fichiers sur un disque externe (en anglais)"
     },
     "ru": {
       "name": "Русский",
       "directory": "ru/",
-      "title": "ezNTFS — бесплатное чтение и запись NTFS на Mac",
-      "description": "ezNTFS — бесплатная программа с открытым кодом для записи на NTFS в Finder. Версии для Mac с Apple и Intel подписаны Developer ID и заверены Apple.",
+      "title": "ezNTFS — бесплатная запись на диски NTFS на Mac",
+      "description": "Диск NTFS на Mac доступен только для чтения? Бесплатная ezNTFS с открытым кодом позволяет записывать файлы в Finder без форматирования и проверять копии.",
       "skip": "Перейти к содержанию",
       "language": "Выбрать язык",
       "features": "Руководство",
@@ -694,14 +714,14 @@
       "privacy": "Конфиденциальность",
       "requirements": "macOS {macos} или новее",
       "heading": [
-        "Чтение и запись",
-        "NTFS на Mac"
+        "NTFS на Mac",
+        "только для чтения?"
       ],
-      "intro": "NTFS на Mac только для чтения? С ezNTFS можно записывать файлы в Finder без форматирования. Бесплатно, с открытым кодом.",
+      "intro": "Копируйте файлы на NTFS-диск в Finder без форматирования. ezNTFS бесплатна, исходный код открыт.",
       "screenshotAlt": "Окно ezNTFS с тремя демонстрационными дисками NTFS, состояниями монтирования и кнопками копирования и извлечения",
       "screenshotLabel": "Окно ezNTFS {version} с демонстрационными дисками.",
       "shareImageAlt": "ezNTFS. Бесплатная программа с открытым исходным кодом для чтения и записи NTFS на Mac.",
-      "workflowTitle": "Работа с диском NTFS на Mac",
+      "workflowTitle": "Один диск для Mac и Windows",
       "workflow": [
         [
           "Смонтируйте диск для записи",
@@ -709,8 +729,8 @@
           "Демонстрационный диск в режиме «Только чтение» и кнопка монтирования для чтения и записи"
         ],
         [
-          "Копировать и проверить",
-          "Чтобы перенести несколько больших видео, подключите диск NTFS для чтения и записи и выберите «Копировать и проверить». После записи и сброса данных на диск ezNTFS считывает каждую копию и сверяет её SHA-256 с оригиналом. Копии появятся в новой папке, только когда все файлы пройдут проверку.",
+          "Копировать и проверить важные файлы",
+          "Переносите важные фотографии, большие видео или целые папки? Смонтируйте диск для чтения и записи и выберите «Копировать и проверить». После записи всего пакета и сброса данных на диск ezNTFS считывает каждую копию и сверяет её SHA-256 с оригиналом. Копии появятся в новой папке, только когда все файлы пройдут проверку.",
           "Диск доступен для чтения и записи, видны кнопки Finder и копирования и результат проверки"
         ],
         [
@@ -748,12 +768,16 @@
       "faq": "Частые вопросы",
       "questions": [
         [
-          "Почему мой Mac не может записывать данные на диск NTFS?",
-          "macOS обычно читает NTFS, но не поддерживает запись. Чтобы проверить формат, выберите диск в Finder и откройте «Файл → Свойства»."
+          "Почему я не могу скопировать файлы на внешний диск с Mac?",
+          "Выберите диск в Finder и откройте «Файл → Свойства», чтобы проверить формат. Если это NTFS, macOS обычно читает существующие файлы, но не имеет встроенной функции записи. Для других форматов проверьте свободное место и права доступа."
         ],
         [
-          "Можно ли записывать файлы на диск Windows NTFS без форматирования?",
-          "Да. Подключите диск, выберите «Монтировать для чтения и записи» в ezNTFS и скопируйте файлы в Finder. Формат NTFS и имеющиеся файлы сохраняются. Диск по-прежнему можно использовать в Windows."
+          "Можно ли переносить файлы между Mac и Windows без форматирования NTFS?",
+          "Да. Установите ezNTFS, выберите «Монтировать для чтения и записи» и копируйте или сохраняйте файлы в Finder. Безопасно извлеките диск перед подключением к Windows. Формат NTFS сохраняется."
+        ],
+        [
+          "Как проверить, что важные или большие файлы правильно скопированы?",
+          "На диске NTFS, смонтированном для чтения и записи, выберите «Копировать и проверить» в ezNTFS, чтобы скопировать файлы или папки. После сброса данных на диск программа считывает каждую копию и сверяет SHA-256 с оригиналом. Пакет выдаётся только после проверки всех файлов. Проверка выполняется при выборе этой операции."
         ],
         [
           "ezNTFS бесплатна?",
@@ -813,13 +837,14 @@
         "video-locator": "Находите нужные сцены в локальных видео и сразу переходите к ним.",
         "yomigoyomi": "Читайте на японском с фуриганой и озвучкой на Mac."
       },
-      "allApps": "Все приложения"
+      "allApps": "Все приложения",
+      "driveHelpLink": "Поддержка Apple: если не удаётся сохранить файлы на внешнем диске (на английском)"
     },
     "es": {
       "name": "Español",
       "directory": "es/",
-      "title": "ezNTFS — Lee y escribe en discos NTFS desde tu Mac",
-      "description": "Lee y escribe en discos NTFS desde Finder con ezNTFS, gratis y de código abierto. Descargas para Mac Apple e Intel con firma Developer ID y notarización de Apple.",
+      "title": "ezNTFS — Escribir en discos NTFS en Mac gratis",
+      "description": "¿Disco NTFS de solo lectura en Mac? ezNTFS, gratis y de código abierto, permite escribir desde Finder sin formatear y verificar las copias importantes.",
       "skip": "Ir al contenido",
       "language": "Elegir idioma",
       "features": "Guía ilustrada",
@@ -837,14 +862,14 @@
       "privacy": "Privacidad",
       "requirements": "macOS {macos} o posterior",
       "heading": [
-        "Lee y escribe",
-        "NTFS en Mac"
+        "¿NTFS de solo lectura",
+        "en Mac?"
       ],
-      "intro": "¿Tu Mac lee el disco NTFS, pero no puede escribir en él? Con ezNTFS, gratis y de código abierto, lee y escribe desde Finder sin formatear el disco.",
+      "intro": "Escribe en discos NTFS desde Finder sin formatearlos. ezNTFS es gratis y de código abierto.",
       "screenshotAlt": "Ventana de ezNTFS con tres discos NTFS de demostración, sus estados de montaje y controles de montaje automático, copia y expulsión",
       "screenshotLabel": "ezNTFS {version} con discos de demostración.",
       "shareImageAlt": "ezNTFS. Gratis y de código abierto. Lee y escribe en NTFS desde el Mac.",
-      "workflowTitle": "Cómo usar un disco NTFS externo en el Mac",
+      "workflowTitle": "Usa el mismo disco en Mac y Windows",
       "workflow": [
         [
           "Monta el disco en lectura y escritura",
@@ -852,8 +877,8 @@
           "Disco NTFS de demostración en modo de solo lectura y botón para montarlo en lectura y escritura"
         ],
         [
-          "Copiar y verificar",
-          "Para pasar varios vídeos grandes, monta el disco NTFS en modo de lectura y escritura y elige «Copiar y verificar». Tras sincronizar la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.",
+          "Copiar y verificar archivos importantes",
+          "¿Vas a transferir fotos importantes, vídeos grandes o carpetas enteras? Monta el disco en lectura y escritura y elige «Copiar y verificar». Después de sincronizar toda la escritura, ezNTFS vuelve a leer cada copia y compara su huella SHA-256 con la del original. Las copias aparecen en una carpeta nueva solo cuando todos los archivos superan la verificación.",
           "Disco en lectura y escritura, botones de Finder y de copia, y ejemplo de verificación"
         ],
         [
@@ -891,12 +916,16 @@
       "faq": "Preguntas frecuentes",
       "questions": [
         [
-          "¿Por qué mi Mac no puede escribir en un disco NTFS?",
-          "macOS normalmente puede leer NTFS, pero no incluye escritura. Para consultar el formato, selecciona el disco en Finder y elige «Archivo → Obtener información»."
+          "¿Por qué no puedo copiar archivos a mi disco externo desde el Mac?",
+          "Selecciona el disco en Finder y elige «Archivo → Obtener información» para consultar el formato. Si es NTFS, macOS suele leer los archivos existentes, pero no incluye escritura. Para otros formatos, comprueba el espacio libre y los permisos."
         ],
         [
-          "¿Puedo escribir en un disco NTFS de Windows sin formatearlo?",
-          "Sí. Conecta el disco, elige «Montar en lectura y escritura» en ezNTFS y copia archivos en Finder. Se conservan el formato NTFS y los archivos existentes, y puedes seguir usando el disco en Windows."
+          "¿Puedo transferir archivos entre Mac y Windows sin formatear mi disco NTFS?",
+          "Sí. Instala ezNTFS, elige «Montar en lectura y escritura» y copia o guarda archivos desde Finder. Expulsa el disco de forma segura antes de conectarlo de nuevo a Windows. Se conserva el formato NTFS."
+        ],
+        [
+          "¿Cómo compruebo que mis archivos importantes se han copiado correctamente?",
+          "Con un disco NTFS montado en lectura y escritura, elige «Copiar y verificar» en ezNTFS para copiar archivos o carpetas. Tras sincronizar la escritura, se vuelve a leer cada copia y se compara su SHA-256 con el original. Solo se entrega el lote cuando todos los archivos superan la verificación. La verificación se ejecuta al elegir esta operación."
         ],
         [
           "¿ezNTFS es gratis?",
@@ -956,13 +985,14 @@
         "video-locator": "Busca escenas en tus vídeos locales y salta al momento exacto.",
         "yomigoyomi": "Lee en japonés con furigana y audio en tu Mac."
       },
-      "allApps": "Ver todas las aplicaciones"
+      "allApps": "Ver todas las aplicaciones",
+      "driveHelpLink": "Soporte de Apple: si no puedes guardar archivos en un disco externo (en inglés)"
     },
     "ja": {
       "name": "日本語",
       "directory": "ja/",
-      "title": "ezNTFS｜Mac で外付け NTFS ドライブを読み書きする無料アプリ",
-      "description": "無料・オープンソースの ezNTFS なら Finder で NTFS ドライブを読み書きできます。Apple シリコン版・Intel 版ともに Developer ID 署名と Apple の公証に対応。",
+      "title": "ezNTFS｜Mac で NTFS に書き込む無料アプリ",
+      "description": "Mac で NTFS の外付けドライブが読み取り専用に？無料・オープンソースの ezNTFS なら再フォーマットせずに Finder で書き込めます。Windows とファイルをやり取りし、大切なコピーの検証もできます。",
       "skip": "本文へ移動",
       "language": "言語",
       "features": "図解ガイド",
@@ -980,14 +1010,14 @@
       "privacy": "プライバシー",
       "requirements": "macOS {macos} 以降",
       "heading": [
-        "Mac で NTFS を",
-        "読み書き"
+        "Mac で NTFS に",
+        "書き込めない？"
       ],
-      "intro": "Windows で使っていた NTFS ドライブは、Mac でファイルを開けても書き込めないことがあります。無料のオープンソースアプリ ezNTFS なら、再フォーマットせずに Finder で読み書きできます。",
+      "intro": "Windows の NTFS ドライブに Finder からコピーや保存ができます。再フォーマット不要の無料オープンソースアプリです。",
       "screenshotAlt": "3 台の外付け NTFS ディスクとマウント状態、自動マウント、コピー、取り出しを表示する ezNTFS のウインドウ",
       "screenshotLabel": "ezNTFS {version} の画面。ディスクはデモ用です。",
       "shareImageAlt": "ezNTFS は無料のオープンソースアプリ。Mac で NTFS を読み書きできます。",
-      "workflowTitle": "Mac で外付け NTFS ドライブを使う",
+      "workflowTitle": "同じドライブで Mac と Windows のファイルをやり取り",
       "workflow": [
         [
           "読み書きでマウント",
@@ -995,8 +1025,8 @@
           "読み取り専用の NTFS ドライブと「読み書きでマウント」ボタン"
         ],
         [
-          "コピーして検証",
-          "大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。",
+          "大切なファイルをコピーして検証",
+          "大切な写真や大容量の動画、フォルダをまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は一括して書き込みをドライブに反映し、コピーを一つずつ読み戻して元ファイルと SHA-256 を照合します。すべて検証を通過したときだけ、新しいフォルダにコピーがまとめられます。",
           "読み書きできるドライブの操作ボタンと、コピーを検証した結果の例"
         ],
         [
@@ -1034,12 +1064,16 @@
       "faq": "よくある質問",
       "questions": [
         [
-          "Mac で NTFS ドライブに書き込めないのはなぜですか？",
-          "macOS は通常 NTFS を読み取れますが、標準では書き込めません。形式は Finder の「ファイル → 情報を見る」で確認できます。"
+          "Mac で外付けドライブにファイルをコピーできないのはなぜ？",
+          "Finder でドライブを選択し、「ファイル → 情報を見る」で形式を確認してください。NTFS 形式なら macOS は通常、既存のファイルを読み取れますが、標準の書き込み機能がありません。それ以外の形式なら、空き容量やアクセス権を確認してください。"
         ],
         [
-          "Windows の NTFS ドライブに、フォーマットせず Mac から書き込めますか？",
-          "ドライブをつなぎ、ezNTFS で「読み書きでマウント」を選ぶと、Finder でファイルをコピーできます。NTFS 形式と既存のファイルはそのままで、Windows でも引き続き使えます。"
+          "NTFS ドライブを再フォーマットせずに Mac と Windows で使えますか？",
+          "はい。ezNTFS をインストールし、「読み書きでマウント」を選ぶと、Finder でファイルをコピー・保存できます。安全に取り出してから Windows に接続できます。NTFS 形式はそのままです。"
+        ],
+        [
+          "大切なファイルや大容量データのコピーが正しくできたか確認するには？",
+          "読み書きできる状態の NTFS ドライブで、ezNTFS の「コピーして検証」からファイルやフォルダをコピーしてください。書き込みを反映したあと、コピーを読み戻し、元ファイルと SHA-256 を照合します。すべて検証を通過したときだけコピーが完了します。この検証は「コピーして検証」を選んだときに行われます。"
         ],
         [
           "ezNTFS は無料ですか？",
@@ -1099,13 +1133,14 @@
         "video-locator": "ローカルの動画から場面を検索し、その時間に移動できます。",
         "yomigoyomi": "ふりがなと読み上げで日本語の読解を練習できます。"
       },
-      "allApps": "すべてのアプリを見る"
+      "allApps": "すべてのアプリを見る",
+      "driveHelpLink": "Apple サポート：外付けドライブにファイルを保存できない場合（英語）"
     },
     "ko": {
       "name": "한국어",
       "directory": "ko/",
-      "title": "ezNTFS — Mac용 무료 NTFS 읽기 및 쓰기 도구",
-      "description": "무료 오픈 소스 앱 ezNTFS로 Finder에서 NTFS 디스크를 읽고 쓰세요. Apple Silicon 및 Intel용 설치 파일은 Developer ID 서명과 Apple 공증을 받았습니다.",
+      "title": "ezNTFS — Mac에서 읽기 전용 NTFS 디스크에 무료로 쓰기",
+      "description": "Mac에서 NTFS 외장 디스크가 읽기 전용인가요? 무료 오픈 소스 ezNTFS로 다시 포맷하지 않고 Finder에서 쓰고, Windows와 파일을 주고받고, 중요한 복사본을 검증하세요.",
       "skip": "본문으로 건너뛰기",
       "language": "언어 선택",
       "features": "그림 안내",
@@ -1124,13 +1159,13 @@
       "requirements": "macOS {macos} 이상",
       "heading": [
         "Mac에서 NTFS",
-        "읽기 및 쓰기"
+        "읽기만 되나요?"
       ],
-      "intro": "Windows에서 쓰던 NTFS 디스크를 Mac에 연결했더니 파일은 열리는데 저장이 안 되나요? 무료 오픈 소스 앱 ezNTFS를 사용하면 디스크를 다시 포맷하지 않고 Finder에서 파일을 읽고 쓸 수 있습니다.",
+      "intro": "Windows NTFS 디스크를 다시 포맷하지 않고 Finder에서 파일을 복사하고 저장하세요. ezNTFS는 무료 오픈 소스 앱입니다.",
       "screenshotAlt": "데모 NTFS 디스크 3개의 마운트 상태와 자동 마운트, 복사, 추출 기능을 보여 주는 ezNTFS 창",
       "screenshotLabel": "데모 디스크를 표시한 ezNTFS {version} 화면입니다.",
       "shareImageAlt": "ezNTFS는 Mac에서 NTFS를 읽고 쓸 수 있는 무료 오픈 소스 앱입니다.",
-      "workflowTitle": "Mac에서 외장 NTFS 디스크 사용하기",
+      "workflowTitle": "같은 디스크로 Mac과 Windows에서 파일 주고받기",
       "workflow": [
         [
           "읽기 및 쓰기로 마운트",
@@ -1138,8 +1173,8 @@
           "읽기 전용 데모 디스크와 읽기 및 쓰기로 마운트 버튼"
         ],
         [
-          "복사 및 검증",
-          "대용량 동영상 여러 개를 옮길 때는 NTFS 디스크를 읽기·쓰기 모드로 마운트하고 ‘복사 및 검증’을 선택하세요. ezNTFS는 쓰기 내용을 디스크에 반영한 뒤 복사본을 하나씩 다시 읽고 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.",
+          "중요한 파일 복사 및 검증",
+          "중요한 사진이나 대용량 동영상, 폴더 전체를 옮길 때는 디스크를 읽기 및 쓰기로 마운트한 뒤 ‘복사 및 검증’을 선택하세요. ezNTFS가 모든 쓰기를 디스크에 반영하고 복사본을 하나씩 다시 읽어 원본과 SHA-256을 대조합니다. 모든 파일이 검증을 통과하면 복사본이 새 폴더에 나타납니다.",
           "읽기 및 쓰기 상태, Finder와 복사 버튼, 검증 결과 예시"
         ],
         [
@@ -1177,12 +1212,16 @@
       "faq": "자주 묻는 질문",
       "questions": [
         [
-          "Mac에서 NTFS 디스크에 쓸 수 없는 이유는 무엇인가요?",
-          "macOS는 일반적으로 NTFS를 읽을 수 있지만 기본 쓰기 기능은 제공하지 않습니다. 포맷을 확인하려면 Finder에서 디스크를 선택한 뒤 ‘파일 → 정보 가져오기’를 엽니다."
+          "Mac에서 외장 디스크로 파일을 복사할 수 없는 이유는 무엇인가요?",
+          "Finder에서 디스크를 선택한 뒤 ‘파일 → 정보 가져오기’에서 포맷을 확인하세요. NTFS라면 macOS에서 기존 파일을 읽을 수 있지만 기본 쓰기 기능은 제공되지 않습니다. 다른 포맷이라면 남은 공간과 접근 권한을 확인하세요."
         ],
         [
-          "디스크를 포맷하지 않고 Windows의 NTFS 디스크에 쓸 수 있나요?",
-          "네. 디스크를 연결한 다음 ezNTFS에서 ‘읽기 및 쓰기로 마운트’를 선택하고 Finder에서 파일을 복사하세요. NTFS 포맷과 기존 파일을 유지하므로 Windows에서도 계속 사용할 수 있습니다."
+          "NTFS 디스크를 다시 포맷하지 않고 Mac과 Windows에서 파일을 주고받을 수 있나요?",
+          "네. ezNTFS를 설치하고 ‘읽기 및 쓰기로 마운트’를 선택한 뒤 Finder에서 파일을 복사하거나 저장하세요. 디스크를 안전하게 추출한 후 Windows에 연결하면 됩니다. NTFS 포맷은 그대로 유지됩니다."
+        ],
+        [
+          "중요한 파일이나 대용량 파일이 제대로 복사되었는지 어떻게 확인하나요?",
+          "읽기 및 쓰기로 마운트한 NTFS 디스크에서 ezNTFS의 ‘복사 및 검증’을 선택해 파일이나 폴더를 복사하세요. 쓰기를 디스크에 반영한 후 각 복사본을 다시 읽고 SHA-256을 원본과 비교합니다. 모든 파일이 검증을 통과한 후에만 복사본이 제공됩니다. 이 작업을 선택할 때 검증이 실행됩니다."
         ],
         [
           "ezNTFS는 무료인가요?",
@@ -1242,7 +1281,8 @@
         "video-locator": "로컬 동영상에서 장면을 찾아 해당 시점으로 이동하세요.",
         "yomigoyomi": "후리가나와 음성으로 일본어 읽기를 연습하세요."
       },
-      "allApps": "모든 앱 보기"
+      "allApps": "모든 앱 보기",
+      "driveHelpLink": "Apple 지원: Mac에서 외장 드라이브에 파일을 저장할 수 없는 경우(영어)"
     }
   }
 }

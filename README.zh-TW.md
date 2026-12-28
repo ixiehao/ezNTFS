@@ -2,11 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hant.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 輕鬆讀寫硬碟 掛載硬碟、複製並驗證、安全退出。"></p>
+**NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法複製進去？** 在 Finder 中選取硬碟，按下 Command-I（⌘I）查看磁碟格式。[Apple 官方磁碟疑難排解指南](https://support.apple.com/en-us/101830)
 
-Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫入？ezNTFS 免費且開放原始碼，讓你直接在 Finder 讀寫，無須重新格式化，原有檔案照常保留。
-
-可為常用磁碟啟用自動掛載。ezNTFS 使用 NTFS-3G 和 macFUSE。
+如果格式是 NTFS，ezNTFS 讓你無須重新格式化，就能直接在 Finder 中複製檔案、編輯與儲存資料，繼續使用同一顆硬碟在 Mac 和 Windows 之間傳輸檔案。ezNTFS 免費且開放原始碼，透過 NTFS-3G 和 macFUSE 提供讀寫功能。
 
 ## 下載 1.0.0 正式版
 
@@ -23,19 +21,13 @@ Windows 用過的 NTFS 外接硬碟接上 Mac，檔案能開啟，卻無法寫�
 
 版本發布頁也提供獨立 PKG 安裝套件與 [SHA-256 校驗檔案](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
 
-[在愛發電支持開發](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王練成記 —— 匯入自己的歌曲與歌詞，在本機對齊，再逐句循環、放慢和換調，一句一句把歌學會。"></a></p>
+<p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hant.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 輕鬆讀寫硬碟 掛載硬碟、複製並驗證、安全退出。"></p>
 
 ## 複製並驗證
 
-要把一批大型影片複製到 NTFS 硬碟時，先掛載為可讀寫，再按一下「複製並驗證」。ezNTFS 將資料寫入磁碟後，會逐一讀回副本，與原始檔案比對 SHA-256。整批驗證通過後，副本才會出現在新的資料夾。
+準備交付一批照片、大型影片或工作檔案，想確認副本內容與原始檔案一致？將 NTFS 硬碟掛載為可讀寫，使用 ezNTFS 的「複製並驗證…」功能。ezNTFS 先將整批寫入的資料同步至磁碟，再逐一讀回副本，比對每個原始檔案的 SHA-256。所有檔案都通過驗證後，副本才會出現在新的資料夾中。
 
 <img src="website/assets/ezntfs-zh-Hant.webp" width="660" alt="ezNTFS 顯示三顆 NTFS 示範硬碟、各自的掛載狀態，以及自動掛載、複製和退出按鈕">
-
-## 介面語言
-
-1.0.0 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
 
 ## 安裝
 
@@ -57,8 +49,8 @@ Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核�
 
 ## 使用方式
 
-- 若磁碟已由其他 NTFS 驅動程式掛載，請先卸載，再選擇 **掛載讀寫**。
-- 在 **設定** 開啟 **插入磁碟後自動掛載** 和 **自動掛載當前硬碟**。沒有穩定識別碼的硬碟可手動掛載。
+- 若要從 Mac 將檔案寫入硬碟，先選擇「掛載讀寫」，再於 Finder 中開啟磁碟。若磁碟已由其他 NTFS 驅動程式掛載，請先卸載。
+- 若經常插拔同一顆硬碟，在 **設定** 開啟 **插入磁碟後自動掛載** 和 **自動掛載當前硬碟**。沒有穩定識別碼的硬碟可手動掛載。
 
   <img src="website/assets/guide/auto-mount-zh-Hant.webp" width="330" alt="ezNTFS 設定中，示範硬碟已開啟「插入磁碟後自動掛載」和「自動掛載當前硬碟」">
 
@@ -80,7 +72,21 @@ Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核�
 
 </details>
 
+## 介面語言
+
+1.0.0 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
+
+## 說明與開發
+
+如果 macOS 阻擋磁碟存取，請在 ezNTFS 選擇「開啟完整磁碟存取權限」。若列表中沒有 Service.app，按一下「＋」、**Command + Shift + G**（⇧⌘G），輸入 `/Library/Application Support/ezNTFS/Service.app`，加入並開啟其權限。返回「環境檢查」，按「重新檢查」，如有掛載失敗則按「重試掛載」。也可以在「環境檢查」中安裝或修復相依元件，或從「幫助 → 檢查更新」取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
+
+[開發文件](docs/README.md) · [參與開發](CONTRIBUTING.md) · [MIT 授權條款](LICENSE) · [第三方元件](docs/THIRD_PARTY.md)
+
 ## 同一位開發者的其他應用
+
+[在愛發電支持開發](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/zh/"><img src="website/assets/apps/singyourwayup-card-zh.webp" width="660" alt="歌王練成記 —— 匯入自己的歌曲與歌詞，在本機對齊，再逐句循環、放慢和換調，一句一句把歌學會。"></a></p>
 
 - [歌王練成記](https://ixiehao.github.io/SingYourWayUp/zh/) — 匯入自己的音訊與歌詞，逐句循環、放慢、換調，一句一句把歌學會。需要 Apple 晶片及 macOS 14 或更高版本。
 - [ShotMap](https://ixiehao.github.io/ShotMap/zh/) — 把影片製作成縮圖拼圖，快速尋找素材。
@@ -89,9 +95,3 @@ Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核�
 - [Any2WebP](https://ixiehao.github.io/Any2WebP/zh/) — 批次將圖片和短片轉換為 WebP 或 GIF。
 - [Video Locator](https://ixiehao.github.io/VideoLocator/zh/) — 在本機影片庫搜尋畫面，直接跳到對應時間點。
 - [Yomigoyomi](https://ixiehao.github.io/Yomigoyomi/zh-hant/) — 搭配假名標註與朗讀練習日文閱讀。
-
-## 說明與開發
-
-如果 macOS 阻擋磁碟存取，請在 ezNTFS 選擇「開啟完整磁碟存取權限」。若列表中沒有 Service.app，按一下「＋」、**Command + Shift + G**（⇧⌘G），輸入 `/Library/Application Support/ezNTFS/Service.app`，加入並開啟其權限。返回「環境檢查」，按「重新檢查」，如有掛載失敗則按「重試掛載」。也可以在「環境檢查」中安裝或修復相依元件，或從「幫助 → 檢查更新」取得正式版。[隱私與權限](docs/PRIVACY.md) · [問題回報](https://github.com/ixiehao/ezNTFS/issues)
-
-[開發文件](docs/README.md) · [參與開發](CONTRIBUTING.md) · [MIT 授權條款](LICENSE) · [第三方元件](docs/THIRD_PARTY.md)

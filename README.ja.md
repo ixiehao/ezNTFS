@@ -2,11 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · 日本語 · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/ezntfs-overview-ja.webp" width="790" alt="ezNTFS — Mac で NTFS に 書き込もう。 ドライブのマウント、コピーの検証、安全な取り外し。"></p>
+**Mac に外付け NTFS ドライブを接続しても、ファイルを開けるのに書き込めない？** Finder でドライブを選択し、Command-I（⌘I）を押してフォーマットを確認してください。[Apple 公式の外付けドライブの確認手順](https://support.apple.com/en-us/101830)も参考になります。
 
-Windows で使っていた NTFS ドライブは、Mac でファイルを開けても書き込めないことがあります。無料のオープンソースアプリ ezNTFS なら、再フォーマットせずに Finder で読み書きできます。
-
-よく使うドライブは個別に自動マウントできます。NTFS の読み書きには NTFS-3G と macFUSE を使っています。
+NTFS 形式なら、ezNTFS を使うと再フォーマットせずに Finder でファイルをコピーし、編集や保存もできます。Mac と Windows の間でファイルを受け渡す際も、引き続き同じドライブを使えます。ezNTFS は無料のオープンソースアプリで、NTFS-3G と macFUSE を利用しています。
 
 ## 正式版 1.0.0 をダウンロード
 
@@ -23,19 +21,13 @@ Windows で使っていた NTFS ドライブは、Mac でファイルを開け�
 
 リリースページでは単体の PKG インストーラと [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt) も入手できます。
 
-[愛発電で開発を支援](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ja/"><img src="website/assets/apps/singyourwayup-card-ja.webp" width="660" alt="Sing Your Way Up —— 一行ずつ、歌えるように。自分の曲と歌詞を読み込み、この Mac で整列。1 行ずつ繰り返し、速度とキーを調整。"></a></p>
+<p align="center"><img src="docs/promotion/ezntfs-overview-ja.webp" width="790" alt="ezNTFS — Mac で NTFS に 書き込もう。 ドライブのマウント、コピーの検証、安全な取り外し。"></p>
 
 ## コピーして検証
 
-大容量の動画をまとめて移すときは、NTFS ドライブを読み書き可能な状態でマウントし、「コピーして検証」を選びます。ezNTFS は書き込みをディスクに反映したあと、コピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。すべてのファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。
+大切な写真や大容量の動画、仕事のファイルをまとめて渡すとき、コピーの内容が元と同じか確かめたいことがあります。NTFS ドライブを読み書き可能な状態でマウントし、ezNTFS の「コピーして検証…」を選びます。すべての書き込みをディスクに同期してからコピーを一つずつ読み戻し、元ファイルと SHA-256 を照合します。全ファイルが検証を通過すると、コピーが新しいフォルダにまとめられます。
 
 <img src="website/assets/ezntfs-ja.webp" width="660" alt="3 台の外付け NTFS ディスクとマウント状態、自動マウント、コピー、取り出しを表示する ezNTFS のウインドウ">
-
-## アプリの対応言語
-
-1.0.0 の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
 
 ## インストール
 
@@ -66,8 +58,8 @@ Apple シリコン Mac で macFUSE を初めて使用する場合は、[サー�
 
 ## 使い方
 
-- **読み書きでマウント**すると、Finder でドライブに書き込めます。別の NTFS ドライバを使用中の場合は、先にアンマウントしてください。
-- 設定の「接続時に自動マウント」と「このディスクを自動マウント」をオンにします。安定した識別子のないドライブは手動でマウントできます。
+- Mac からドライブにファイルを書き込むには、「読み書きでマウント」を選んで Finder で開きます。別の NTFS ドライバを使用中の場合は、先にアンマウントしてください。
+- 同じドライブを頻繁に接続する場合は、設定の「接続時に自動マウント」と「このディスクを自動マウント」をオンにします。安定した識別子のないドライブは手動でマウントできます。
 
   <img src="website/assets/guide/auto-mount-ja.webp" width="330" alt="設定画面で、デモ用ドライブの自動マウントに必要な 2 つのスイッチがオンになっている">
 
@@ -89,12 +81,20 @@ Apple シリコン搭載 Mac で ezNTFS 0.5.6 Build 43 を測定したところ�
 
 </details>
 
+## アプリの対応言語
+
+1.0.0 の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
+
 ## ヘルプ
 
 - macOS にディスクへのアクセスを拒否された場合は、ezNTFS の「フルディスクアクセスを開く」を選びます。一覧に Service.app がない場合は「＋」をクリックし、**Command + Shift + G**（⇧⌘G）を押して `/Library/Application Support/ezNTFS/Service.app` を指定し、追加してオンにします。「動作環境の確認」に戻って「再確認」をクリックします。マウントに失敗していた場合は「マウントを再試行」を選びます。[プライバシーとアクセス権](docs/PRIVACY.md)
 - 「ヘルプ → アップデートを確認」で最新の安定版を確認できます。表示言語は「言語」メニューから変更できます。[問題を報告](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同じ開発者のアプリ
+
+[愛発電で開発を支援](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/ja/"><img src="website/assets/apps/singyourwayup-card-ja.webp" width="660" alt="Sing Your Way Up —— 一行ずつ、歌えるように。自分の曲と歌詞を読み込み、この Mac で整列。1 行ずつ繰り返し、速度とキーを調整。"></a></p>
 
 - [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/ja/) — 手持ちの音源と歌詞を読み込み、一行ずつループ・スロー・キー変更で歌えるまで練習できます。Apple Silicon と macOS 14 以降が必要です。
 - [ShotMap](https://ixiehao.github.io/ShotMap/ja/) — 動画を一覧画像にまとめ、見たい場面をすばやく探せます。
