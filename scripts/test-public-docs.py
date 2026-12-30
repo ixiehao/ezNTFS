@@ -80,12 +80,30 @@ class PublicDocsTests(unittest.TestCase):
             path.write_text(self.links, encoding="utf-8")
             (path.parent / "guide.md").write_text("## 将挂载服务加入完全磁盘访问权限\n", encoding="utf-8")
             content = self.links + "\n[guide](guide.md#将挂载服务加入完全磁盘访问权限)"
-            self.assertEqual(check_document(path, content, self.readme_links, "5.5.0"), [])
+            self.assertEqual(check_document(path, content, self.readme_links, "5.5.0", root=path.parent), [])
             broken = content.replace("v1.0.0/", "v0.5.13/", 1).replace("#将挂载服务加入完全磁盘访问权限", "#missing")
             broken += '\n<img src="missing.webp">'
-            problems = check_document(path, broken, self.readme_links, "5.5.0")
-            for message in ("missing release link", "unexpected release link", "missing Markdown heading", "missing local target"):
+            problems = check_document(path, broken, self.readme_links, "5.5.0", root=path.parent)
+            for message in ("missing release link", "unexpected release link", "missing Markdown heading", "missing or invalid local target"):
                 self.assertTrue(any(problem.startswith(message) for problem in problems), problems)
+
+
+    def test_local_paths_require_exact_case_and_stay_inside_repository(self):
+        with tempfile.TemporaryDirectory() as folder:
+            outside = Path(folder) / "outside.png"
+            outside.touch()
+            root = Path(folder) / "repo"
+            root.mkdir()
+            path = root / "README.md"
+            path.write_text(self.links, encoding="utf-8")
+            (root / "Screenshot.webp").touch()
+            (root / "Escape.png").symlink_to(outside)
+            good = self.links + '\n<img src="Screenshot.webp">'
+            self.assertEqual(check_document(path, good, self.readme_links, "5.5.0", root=root), [])
+            bad = good + '\n<img src="screenshot.webp"><img src="../outside.png"><img src="Escape.png">'
+            problems = check_document(path, bad, self.readme_links, "5.5.0", root=root)
+            self.assertEqual(len(problems), 3)
+            self.assertTrue(all(problem.startswith("missing or invalid local target") for problem in problems))
 
 
 if __name__ == "__main__":

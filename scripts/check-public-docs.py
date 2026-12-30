@@ -53,7 +53,27 @@ def anchors(path):
     return result
 
 
-def check_document(path, content, expected, fuse):
+def local_target(document, url_path, root):
+    if not url_path:
+        return document
+    relative = Path(unquote(url_path))
+    if relative.is_absolute():
+        return None
+    target = document.parent
+    for part in relative.parts:
+        if part == "..":
+            target = target.parent
+        else:
+            # GitHub URLs are case-sensitive even on a case-insensitive local filesystem.
+            if not target.is_dir() or part not in {child.name for child in target.iterdir()}:
+                return None
+            target /= part
+    if not target.exists() or not target.resolve().is_relative_to(root.resolve()):
+        return None
+    return target
+
+
+def check_document(path, content, expected, fuse, root=ROOT):
     links = {markdown or html for markdown, html in LINK.findall(content)}
     releases = {url for url in links if RELEASE_LINK.fullmatch(url)}
     problems = [f"missing release link {url}" for url in sorted(expected - releases)]
@@ -65,9 +85,9 @@ def check_document(path, content, expected, fuse):
         url = urlsplit(link)
         if url.scheme or url.netloc:
             continue
-        target = path.parent / unquote(url.path) if url.path else path
-        if not target.exists():
-            problems.append(f"missing local target {link}")
+        target = local_target(path, url.path, root)
+        if target is None:
+            problems.append(f"missing or invalid local target {link}")
         elif url.fragment and target.suffix == ".md" and unquote(url.fragment) not in anchors(target):
             problems.append(f"missing Markdown heading {link}")
     return problems
