@@ -23,26 +23,13 @@ jobs:
         run: |
           xcodebuild -version
           swift --version
-      - name: Validate localization
-        run: python3 scripts/check-localizations.py
-      - name: Test installer preflight
-        run: node --test scripts/check-installer.mjs
-      - name: Test sector cache and MFT prefetch
-        run: |
-          clang -Wall -Wextra -Werror -pthread -Iscripts/direct-io \
-            Tests/Driver/sector-prefetch.c scripts/direct-io/sector.c -o "$RUNNER_TEMP/ezntfs-sector-prefetch"
-          "$RUNNER_TEMP/ezntfs-sector-prefetch"
-      - name: Test (NTFS image integration requires macFUSE and runs separately)
+      - name: Verify public download and installation docs
+        if: matrix.runner == 'macos-15'
+        run: python3 scripts/check-maintenance.py docs
+      - name: App and installer maintenance checks
         run: |
           if [[ "$RUNNER_ARCH" == X64 ]]; then
-            swift test -Xswiftc -DEZNTFS_MONTEREY
+            python3 scripts/check-maintenance.py app --target monterey
           else
-            swift test
-          fi
-      - name: Build release
-        run: |
-          if [[ "$RUNNER_ARCH" == X64 ]]; then
-            swift build -c release -Xswiftc -DEZNTFS_MONTEREY
-          else
-            swift build -c release
+            python3 scripts/check-maintenance.py app --target standard
           fi

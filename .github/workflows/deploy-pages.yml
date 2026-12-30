@@ -3,9 +3,9 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'scripts/build-website.py', 'Resources/Brand/AppIcon.svg', 'Resources/Tabler/**', 'Resources/Tabler.xcassets/**', '.github/workflows/deploy-pages.yml']
+    paths: ['website/**', 'scripts/build-website.py', 'scripts/check-maintenance.py', 'scripts/check-public-docs.py', 'scripts/test-public-docs.py', 'scripts/test-maintenance.py', 'Resources/Brand/AppIcon.svg', 'Resources/Tabler/**', 'Resources/Tabler.xcassets/**', '.github/workflows/deploy-pages.yml']
   pull_request:
-    paths: ['website/**', 'scripts/build-website.py', 'Resources/Brand/AppIcon.svg', 'Resources/Tabler/**', 'Resources/Tabler.xcassets/**', '.github/workflows/deploy-pages.yml']
+    paths: ['website/**', 'scripts/build-website.py', 'scripts/check-maintenance.py', 'scripts/check-public-docs.py', 'scripts/test-public-docs.py', 'scripts/test-maintenance.py', 'Resources/Brand/AppIcon.svg', 'Resources/Tabler/**', 'Resources/Tabler.xcassets/**', '.github/workflows/deploy-pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -35,19 +35,16 @@ jobs:
             printf 'stars=%s\n' "$stars" >> "$GITHUB_OUTPUT"
             printf 'observed_at=%s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
           fi
-      - name: Generate static website
-        env:
-          EZNTFS_GITHUB_STARS: ${{ steps.repository.outputs.stars }}
-          EZNTFS_GITHUB_STARS_AT: ${{ steps.repository.outputs.observed_at }}
-        run: |
-          python3 scripts/build-website.py
-          python3 scripts/build-website.py --check
-      - name: Test eight languages on desktop and mobile
+      - name: Install browser test dependencies
         working-directory: website
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium webkit
-          npm test
+      - name: Verify public docs and build and test the website
+        env:
+          EZNTFS_GITHUB_STARS: ${{ steps.repository.outputs.stars }}
+          EZNTFS_GITHUB_STARS_AT: ${{ steps.repository.outputs.observed_at }}
+        run: python3 scripts/check-maintenance.py website --website-output dist/website
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

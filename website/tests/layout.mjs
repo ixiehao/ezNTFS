@@ -5,7 +5,9 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
 
-const directory = fileURLToPath(new URL("../../dist/website/", import.meta.url));
+const directory = process.env.EZNTFS_WEBSITE_TEST_DIR
+  ? resolve(process.env.EZNTFS_WEBSITE_TEST_DIR)
+  : fileURLToPath(new URL("../../dist/website/", import.meta.url));
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp" };
 const server = createServer(async (request, response) => {
   try {
