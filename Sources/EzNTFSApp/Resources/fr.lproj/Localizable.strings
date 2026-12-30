@@ -217,7 +217,7 @@
 "recovery.stageVerifying" = "Vérification en lecture seule de l’identité et des enregistrements NTFS…";
 "recovery.stageConfirming" = "Rétablissement de l’écriture et confirmation du montage…";
 "notice.recoveryRestored" = "Écriture rétablie pour « %@ ».";
-"error.recoveryBusy" = "Un pilote d’écriture utilise encore « %@ ». Arrêtez l’opération et réessayez ; l’enregistrement de protection est conservé.";
+"error.recoveryBusy" = "La vérification de « %@ » attend l’arrêt de tous les pilotes d’écriture ezNTFS. Éjectez les autres disques NTFS en lecture-écriture, puis réessayez. L’enregistrement de protection est conservé.";
 "error.recoveryVerify" = "La vérification en lecture seule a échoué pour « %@ ». L’enregistrement de protection et l’accès en lecture seule sont conservés. Vérifiez les sources et les copies avant de réessayer.";
 "error.recoveryRemount" = "Vérification réussie, mais l’écriture n’a pas pu être rétablie pour « %@ ». Vous pouvez réessayer sans risque ; l’accès en lecture seule est conservé.";
 "error.recoveryConfirm" = "Le système et le pilote n’ont pas tous deux confirmé l’écriture pour « %@ ». Actualisez et réessayez.";
@@ -350,3 +350,6 @@
 "disk.waitingMount" = "Montage en attente";
 "copy.defaultDestination" = "Par défaut, les copies vérifiées sont enregistrées dans un nouveau dossier à la racine de « %@ ».";
 "copy.chooseOtherFolder" = "Choisir d’abord un autre dossier sur ce disque";
+"error.retryEject" = "Réessayer l’éjection";
+"error.ejectBusy" = "Le disque est toujours monté normalement. Fermez les fichiers et applications qui l’utilisent, puis réessayez de l’éjecter.";
+"error.disconnectUnconfirmed" = "« %@ » a été déconnecté avant la confirmation des dernières écritures. Conservez les originaux et vérifiez les modifications après reconnexion.";

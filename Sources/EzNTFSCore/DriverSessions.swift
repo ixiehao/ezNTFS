@@ -61,6 +61,29 @@ final class DriverSessions: @unchecked Sendable {
         }
     }
 
+    /// The block-storage object has disappeared. Only a complete clean exit or
+    /// explicit unopened result can retire its records. The client may recheck
+    /// while a still-running driver drains its final status.
+    func statusAfterDisconnect(_ id: UInt64, partitionConnection: UInt64? = nil, uid: uid_t) throws {
+        try lock.withLock {
+            let group = try checked(id, uid: uid)
+            func includes(_ session: Session) -> Bool {
+                partitionConnection == nil || session.target.connection == partitionConnection
+            }
+            for session in group where includes(session) && session.process.hasExited {
+                if !session.process.confirmedUnopened { try verifyExit(session.process) }
+                try retire(session)
+            }
+            let remaining = try checked(id, uid: uid)
+            let state = try recovery.snapshot()
+            let expected = Set(remaining.map(\.recoveryRecord.version))
+            let boot = try bootID()
+            let current = Set(state.records.filter { $0.boot == boot && $0.sessionConnection == id }.map(\.version))
+            guard !state.hasLegacyEntries, expected == current else { throw EZError(Disks.pendingRecoveryMessage) }
+            guard !remaining.contains(where: includes) else { throw EZError(Disks.disconnectPendingMessage) }
+        }
+    }
+
     @discardableResult
     func status(_ target: ExternalVolume, uid: uid_t, confirmingMount: Bool = false) throws -> Int64 {
         try lock.withLock {
@@ -183,10 +206,22 @@ final class DriverSessions: @unchecked Sendable {
     /// supplied closure, then archives the protection records. Identity drift,
     /// a second disconnect, or a vanished record fails closed.
     func completeVerification(_ review: RecoveryGate.Review, boot: UUID,
-                              target: ExternalVolume, observedSerial: UInt64?) throws {
+                              target: ExternalVolume, observedSerial: UInt64?,
+                              confirm: (ExternalVolume) throws -> ExternalVolume = Disks.confirm) throws {
         try lock.withLock {
+            let reviewed = review.recordVersions
+            let prior = active.values.flatMap { $0 }.filter { reviewed.contains($0.recoveryRecord.version) }
+            guard prior.allSatisfy({ $0.process.hasExited }) else {
+                throw EZError(Disks.recoveryWriterBusyMessage)
+            }
             try recovery.completeReview(review, boot: boot, target: target, observedSerial: observedSerial) {
-                try Disks.confirm(target)
+                try confirm(target)
+            }
+            // Those records were durably archived by the review. Do not leave
+            // stale failed sessions in memory or discard any unreviewed sibling.
+            for id in Array(active.keys) {
+                let remaining = (active[id] ?? []).filter { !reviewed.contains($0.recoveryRecord.version) }
+                active[id] = remaining.isEmpty ? nil : remaining
             }
         }
     }
@@ -231,6 +266,19 @@ final class DriverSessions: @unchecked Sendable {
                 catch {
                     // An unmount may have released only some siblings. Keep all records for retry.
                     _ = try checked(id, uid: uid)
+                    let after = try? onDisk()
+                    let unchanged = after.map { mounts in
+                        mounts.count == before.count && before.allSatisfy { partition, mount in
+                            mounts[partition]?.matchesMount(mount) == true
+                        }
+                    } == true
+                    let detail = error.localizedDescription
+                    let lower = detail.lowercased()
+                    if unchanged, group.allSatisfy({ session in
+                        before[session.target.partition].map(session.manages) == true
+                    }), lower.contains("busy") || lower.contains("dissented") || lower.contains("in use") {
+                        throw EZError("\(Disks.ejectBusyMessage)\n\(detail)")
+                    }
                     throw error
                 }
                 for s in group { try verifyExit(s.process) }

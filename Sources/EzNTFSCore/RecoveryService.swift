@@ -99,6 +99,14 @@ public enum RecoveryService {
         let target: ExternalVolume
         do { target = try actions.confirm() }
         catch { throw Failure.gate("核验期间设备发生变化，请重新连接后重试。") }
+        if actions.alreadyVerified(), target.isWritable {
+            try checkCancelled()
+            do {
+                try actions.confirmWritable()
+                actions.clearRemountPending()
+            } catch { throw Failure.confirm(error.localizedDescription) }
+            return Result(report: NTFSIntegrity.Report(checks: [:], details: ["verified previously"]), remounted: true)
+        }
         guard target.hasConfirmedNativeReadOnlyMount else {
             throw Failure.gate("macOS 尚未把该卷重新挂载为只读，请先刷新硬盘状态。")
         }
@@ -171,21 +179,29 @@ public enum RecoveryService {
 }
 
 /// Opens a raw device read-only and serves byte ranges with `pread`.
-/// Used by the mount service for the independent NTFS check. A fresh file
-/// descriptor is opened per call site so a stale handle cannot survive a
-/// re-arm; each `pread` is bounded and short reads fail closed.
+/// Used by the mount service for the independent NTFS check. A verification
+/// pins one read-only descriptor for its lifetime, preventing a path from
+/// silently being reopened on a different device after a disconnect.
 public struct RawDeviceReader: Sendable {
     public let path: String
 
     public init(path: String) { self.path = path }
 
     public func read(offset: Int64, count: Int) throws -> Data {
-        guard offset >= 0, offset <= Int64.max - (1 << 21), count > 0, count <= 1 << 20 else {
-            throw NTFSIntegrity.Failure.unreadable("读取长度无效")
-        }
+        try withReader { read in try read(offset, count) }
+    }
+
+    func withReader<T>(_ body: (NTFSIntegrity.Reader) throws -> T) throws -> T {
         let fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
         guard fd >= 0 else { throw NTFSIntegrity.Failure.unreadable("无法只读打开设备") }
         defer { _ = close(fd) }
+        return try body { offset, count in try Self.read(fd: fd, offset: offset, count: count) }
+    }
+
+    private static func read(fd: Int32, offset: Int64, count: Int) throws -> Data {
+        guard offset >= 0, offset <= Int64.max - (1 << 21), count > 0, count <= 1 << 20 else {
+            throw NTFSIntegrity.Failure.unreadable("读取长度无效")
+        }
         // Darwin raw devices require device-block aligned requests.
         let alignment: Int64 = 4096
         let start = offset / alignment * alignment

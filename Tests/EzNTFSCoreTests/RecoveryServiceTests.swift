@@ -226,6 +226,22 @@ struct RecoveryServiceTests {
         }
     }
 
+    @Test func lateWritableRecoveryOnlyReconfirmsAlreadyVerifiedVolume() throws {
+        let confirmed = Flag()
+        let cleared = Flag()
+        let actions = RecoveryService.Actions(
+            confirm: { volume(2, readOnly: false) },
+            writer: { Issue.record("Unnecessary writer scan"); return .inUse },
+            verify: { _, _ in Issue.record("Repeated verification"); return passingReport() },
+            begin: { throw Self.failure("Unexpected begin") },
+            complete: { _, _ in Issue.record("Repeated archive") },
+            remount: { Issue.record("Repeated remount") },
+            confirmWritable: { confirmed.set() },
+            alreadyVerified: { true }, clearRemountPending: { cleared.set() })
+        #expect(try RecoveryService.verifyAndRestore(actions: actions).remounted)
+        #expect(confirmed.value && cleared.value)
+    }
+
     @Test func missingReviewIsRejected() throws {
         let actions = RecoveryService.Actions(
             confirm: { volume(2) },

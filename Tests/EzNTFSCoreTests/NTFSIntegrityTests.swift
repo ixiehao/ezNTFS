@@ -266,4 +266,20 @@ struct NTFSIntegrityTests {
             _ = try NTFSIntegrity.verify(reader: short)
         }
     }
+
+    @Test func verificationReaderKeepsOriginalDescriptorWhenPathChanges() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let path = directory.appendingPathComponent("device.img")
+        try Data(repeating: 1, count: 4096).write(to: path)
+        let reader = RawDeviceReader(path: path.path)
+        try reader.withReader { read in
+            #expect(try read(0, 4) == Data(repeating: 1, count: 4))
+            try FileManager.default.moveItem(at: path, to: directory.appendingPathComponent("old.img"))
+            try Data(repeating: 2, count: 4096).write(to: path)
+            #expect(try read(0, 4) == Data(repeating: 1, count: 4))
+        }
+        #expect(try reader.read(offset: 0, count: 4) == Data(repeating: 2, count: 4))
+    }
 }

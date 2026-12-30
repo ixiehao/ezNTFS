@@ -217,7 +217,7 @@
 "recovery.stageVerifying" = "正在只读核对磁盘身份与 NTFS 记录…";
 "recovery.stageConfirming" = "正在恢复读写并确认挂载…";
 "notice.recoveryRestored" = "已为「%@」恢复读写。";
-"error.recoveryBusy" = "仍有写入驱动占用「%@」。请停止操作后重试；保护记录已保留。";
+"error.recoveryBusy" = "「%@」的核验需要先确认所有 ezNTFS 写入驱动已停止。请安全弹出其他读写 NTFS 磁盘后重试；保护记录已保留。";
 "error.recoveryVerify" = "「%@」的只读核验未通过。保护记录与只读访问已保留；重试前请核对源文件与副本。";
 "error.recoveryRemount" = "核验通过，但未能为「%@」恢复读写。可安全重试；只读访问已保留。";
 "error.recoveryConfirm" = "系统与驱动尚未同时确认「%@」为读写。请刷新后重试。";
@@ -350,3 +350,6 @@
 "disk.waitingMount" = "等待挂载";
 "copy.defaultDestination" = "默认将校验通过的副本保存到「%@」根目录下的新文件夹。";
 "copy.chooseOtherFolder" = "先选择磁盘上的其他目标文件夹";
+"error.retryEject" = "重试弹出";
+"error.ejectBusy" = "硬盘仍处于正常挂载状态。请关闭正在使用它的文件或应用，再重试弹出。";
+"error.disconnectUnconfirmed" = "「%@」已断开，但尚未确认最终写入状态。请保留源文件，重新连接后核对最近的更改。";

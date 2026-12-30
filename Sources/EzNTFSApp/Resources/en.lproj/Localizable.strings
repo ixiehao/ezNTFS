@@ -217,7 +217,7 @@
 "recovery.stageVerifying" = "Checking disk identity and NTFS records read-only…";
 "recovery.stageConfirming" = "Restoring read-write and confirming the mount…";
 "notice.recoveryRestored" = "Read-write restored for “%@”.";
-"error.recoveryBusy" = "A writer is still using “%@”. Stop the operation and try again; the protection record is kept.";
+"error.recoveryBusy" = "Verification of “%@” is waiting for all ezNTFS writers to stop. Safely eject other read-write NTFS drives, then retry. The protection record is kept.";
 "error.recoveryVerify" = "Read-only verification failed for “%@”. The protection record and read-only access are kept. Check the source files and copies before retrying.";
 "error.recoveryRemount" = "Verification passed but read-write could not be restored for “%@”. It is safe to retry; read-only access is kept.";
 "error.recoveryConfirm" = "The system and driver have not both confirmed read-write for “%@”. Refresh and try again.";
@@ -350,3 +350,6 @@
 "disk.waitingMount" = "Waiting to mount";
 "copy.defaultDestination" = "By default, verified copies are saved in a new folder at the root of “%@”.";
 "copy.chooseOtherFolder" = "Choose another destination folder on this disk first";
+"error.retryEject" = "Retry Eject";
+"error.ejectBusy" = "The disk is still mounted normally. Close the files or apps using it, then retry ejecting.";
+"error.disconnectUnconfirmed" = "“%@” disappeared before its final write status was confirmed. Keep the originals and check recent changes after reconnecting.";

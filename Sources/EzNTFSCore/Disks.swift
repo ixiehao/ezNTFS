@@ -83,8 +83,10 @@ public enum AutomaticMountPolicy: Sendable {
 
 public enum Disks {
     public static let ejectPendingMessage = "这个设备仍连接，macOS 未能完成弹出。"
+    public static let ejectBusyMessage = "卷仍在正常挂载，macOS 因占用无法卸载。"
     public static let ejectWriteFailureMessage = "写入或同步失败，无法确认数据已保存。"
     public static let ejectUnconfirmedMessage = "无法确认驱动正常结束或数据已保存。"
+    public static let disconnectPendingMessage = "设备已断开，尚未收到驱动的最终退出状态。"
     public static let pendingRecoveryMessage = "上次写入结果未确认，需先进行只读核验。"
     public static let recoveryWriterBusyMessage = "仍有写入驱动占用该卷，请停止操作后重试核验。"
     public static let recoveryVerifyFailedMessage = "只读核验未通过，保护记录与只读访问已保留。"
@@ -219,9 +221,12 @@ public enum Disks {
         // A disappeared disk can still have a failed in-memory session. There
         // is no live disk whose identity can be checked in that case.
         let sessionConnection = target.storageConnection ?? target.deviceConnection
-        if !isDeviceConnected(sessionConnection) {
-            try DriverSessions.service.status(sessionConnection, uid: uid)
-            throw EZError("分区已离线。")
+        let storageGone = !isDeviceConnected(sessionConnection)
+        if storageGone || !isMediaConnected(target.connection) {
+            try DriverSessions.service.statusAfterDisconnect(sessionConnection,
+                partitionConnection: storageGone ? nil : target.connection, uid: uid)
+            guard target.confirmingMount != true, target.fileSystemID == nil else { throw EZError("分区已离线。") }
+            return 0
         }
         let actual = try verifiedTarget(target, uid: uid)
         if target.confirmingMount == true {
@@ -229,12 +234,15 @@ public enum Disks {
             guard let expected = target.fileSystemID, actual.mount?.fileSystemID == expected else {
                 throw EZError(Mounting.confirmationPendingMessage)
             }
+            if actual.isWritable { RecoveryCoordinator.clearConfirmedRemount(target) }
             return bytes
         }
         if let expected = target.fileSystemID, actual.mount?.fileSystemID != expected {
             throw EZError(ejectUnconfirmedMessage)
         }
-        return try DriverSessions.service.status(actual, uid: uid)
+        let bytes = try DriverSessions.service.status(actual, uid: uid)
+        if actual.isWritable { RecoveryCoordinator.clearConfirmedRemount(target) }
+        return bytes
     }
 
     public static func privilegedEject(_ target: MountRequest, uid: uid_t) throws {
@@ -290,6 +298,13 @@ public enum Disks {
         defer { IOObjectRelease(service) }
         return IOObjectConformsTo(service, "IOUSBHostDevice") != 0
             || IOObjectConformsTo(service, "IOBlockStorageDevice") != 0
+    }
+
+    public static func isMediaConnected(_ connection: UInt64) -> Bool {
+        let media = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(connection))
+        guard media != IO_OBJECT_NULL else { return false }
+        defer { IOObjectRelease(media) }
+        return IOObjectConformsTo(media, "IOMedia") != 0
     }
 
     private static func describe(_ media: io_service_t, session: DASession?, mounts: [String: VolumeMount],

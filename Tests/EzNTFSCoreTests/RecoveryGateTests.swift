@@ -118,6 +118,39 @@ struct RecoveryGateTests {
         }
     }
 
+    @Test func reviewedFailedSessionIsRetiredWithoutClearingUnreviewedSiblings() throws {
+        try withDirectory { directory in
+            let sessions = DriverSessions(directory: directory, boot: boot)
+            let first = volume(1, uuid: uuid)
+            let sibling = ExternalVolume(connection: 2, deviceConnection: first.deviceConnection,
+                fingerprint: DiskFingerprint(serial: first.fingerprint.serial, vendor: first.fingerprint.vendor,
+                    product: first.fingerprint.product, partitionOffset: 134_217_728, partitionBytes: 268_435_456),
+                partition: "disk99s2", wholeDisk: first.wholeDisk, name: "Sibling", mount: nil,
+                fileSystemConfirmed: true, volumeUUID: UUID())
+            // Launch both before either writer reports failure.
+            let stop = directory.appendingPathComponent("stop")
+            var children: [DriverSupervisor] = []
+            for target in [first, sibling] {
+                children.append(try sessions.launch(target, uid: getuid(), path: "/unused") {
+                    try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
+                        echo 'EZNTFS/1 READY'
+                        while [ ! -f "$1" ]; do sleep 0.02; done
+                        echo 'EZNTFS/1 ERROR'
+                        """, "driver", stop.path])
+                })
+            }
+            defer { try? Data().write(to: stop); for child in children { _ = try? child.waitForCleanExit(timeout: 2) } }
+            try Data().write(to: stop)
+            for child in children { _ = try? child.waitForCleanExit(timeout: 2) }
+            let reconnected = volume(3, uuid: uuid)
+            let review = try sessions.beginVerification(reconnected, boot: boot, observedSerial: nil)
+            try sessions.completeVerification(review, boot: boot, target: reconnected, observedSerial: nil, confirm: { $0 })
+            let records = try RecoveryGate(directory: directory, requireProtectedPath: false).snapshot().records
+            #expect(records.count == 1 && records[0].fingerprint == sibling.fingerprint)
+            #expect(sessions.hasActiveSessions)
+        }
+    }
+
     @Test func legacyAndCorruptJournalCannotBecomeACleanSession() throws {
         try withDirectory { directory in
             let gate = RecoveryGate(directory: directory, requireProtectedPath: false)

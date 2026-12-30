@@ -62,6 +62,72 @@ struct DriverSessionTests {
         }
     }
 
+    @Test(arguments: [true, false])
+    func disconnectWaitsForFinalDriverStatus(clean: Bool) throws {
+        let root = try directory()
+        defer { try? fm.removeItem(at: root) }
+        let stop = root.appendingPathComponent("stop")
+        let sessions = DriverSessions(directory: root, boot: boot)
+        let volume = target(1)
+        let process = try sessions.launch(volume, uid: getuid(), path: "mock", ntfsSerial: 1) {
+            try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
+                echo 'EZNTFS/1 READY'
+                while [ ! -f "$1" ]; do sleep 0.02; done
+                printf 'EZNTFS/1 %s\\n' "$2"
+                """, "driver", stop.path, clean ? "DONE" : "ERROR"])
+        }
+        defer { try? Data().write(to: stop); _ = try? process.waitForCleanExit(timeout: 2) }
+        #expect(throws: EZError.self) {
+            do { try sessions.statusAfterDisconnect(volume.deviceConnection, uid: getuid()) }
+            catch { #expect(error.localizedDescription == Disks.disconnectPendingMessage); throw error }
+        }
+        try Data().write(to: stop)
+        _ = try? process.waitForCleanExit(timeout: 2)
+        let gate = RecoveryGate(directory: root, requireProtectedPath: false)
+        if clean {
+            try sessions.statusAfterDisconnect(volume.deviceConnection, uid: getuid())
+            #expect(try gate.snapshot().records.isEmpty)
+            #expect(!sessions.hasActiveSessions)
+        } else {
+            #expect(throws: EZError.self) { try sessions.statusAfterDisconnect(volume.deviceConnection, uid: getuid()) }
+            #expect(try gate.snapshot().records.count == 1)
+        }
+    }
+
+    @Test func busyEjectIsRetryableOnlyWhenEveryManagedMountRemainsLive() throws {
+        let root = try directory()
+        defer { try? fm.removeItem(at: root) }
+        let stop = root.appendingPathComponent("stop")
+        let sessions = DriverSessions(directory: root, boot: boot)
+        var mount = VolumeMount(path: "mock", kind: "macfuse", readOnly: false)
+        mount.fileSystemID = Data([1, 2, 3])
+        let volume = target(1, mount: mount)
+        let ready = DispatchSemaphore(value: 0)
+        let process = try sessions.launch(volume, uid: getuid(), path: mount.path, ntfsSerial: 1) {
+            try DriverSupervisor(executable: "/bin/sh", arguments: ["-c", """
+                echo 'EZNTFS/1 READY'
+                while [ ! -f "$1" ]; do sleep 0.02; done
+                echo 'EZNTFS/1 DONE'
+                """, "driver", stop.path], onReady: { ready.signal() })
+        }
+        defer { try? Data().write(to: stop); _ = try? process.waitForCleanExit(timeout: 2) }
+        try #require(ready.wait(timeout: .now() + .seconds(2)) == .success)
+        try sessions.bind(volume, process: process, mount: mount)
+        var mounts = [volume.partition: mount]
+        for partial in [false, true] {
+            do {
+                try sessions.eject(volume, uid: getuid(), mounts: { mounts }, unmount: {
+                    if partial { mounts.removeAll() }
+                    throw EZError("Resource busy")
+                }, ejectDisk: { Issue.record("Unexpected physical eject") })
+                Issue.record("Unexpected successful eject")
+            } catch {
+                #expect(error.localizedDescription.hasPrefix(Disks.ejectBusyMessage) == !partial)
+            }
+        }
+        #expect(try RecoveryGate(directory: root, requireProtectedPath: false).snapshot().records.count == 1)
+    }
+
     @Test(arguments: [false, true])
     func lateConfirmationRequiresLiveDriverAndSameMount(reportIOFailure: Bool) throws {
         let root = try directory()

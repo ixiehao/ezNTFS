@@ -217,7 +217,7 @@
 "recovery.stageVerifying" = "Comprobando solo lectura la identidad y los registros NTFS…";
 "recovery.stageConfirming" = "Restaurando la escritura y confirmando el montaje…";
 "notice.recoveryRestored" = "Escritura restaurada para «%@».";
-"error.recoveryBusy" = "Un controlador de escritura sigue usando «%@». Detén la operación y vuelve a intentarlo; se conserva el registro de protección.";
+"error.recoveryBusy" = "La verificación de «%@» espera a que se detengan todos los controladores de escritura ezNTFS. Expulsa los demás discos NTFS de lectura y escritura y vuelve a intentarlo. Se conserva el registro de protección.";
 "error.recoveryVerify" = "La verificación de solo lectura falló para «%@». Se conservan el registro de protección y el acceso de solo lectura. Comprueba los archivos de origen y las copias antes de reintentar.";
 "error.recoveryRemount" = "La verificación pasó, pero no se pudo restaurar la escritura para «%@». Puedes reintentar sin riesgo; se conserva el acceso de solo lectura.";
 "error.recoveryConfirm" = "El sistema y el controlador aún no han confirmado la escritura para «%@». Actualiza y vuelve a intentarlo.";
@@ -350,3 +350,6 @@
 "disk.waitingMount" = "Montaje pendiente";
 "copy.defaultDestination" = "De forma predeterminada, las copias verificadas se guardan en una carpeta nueva en la raíz de «%@».";
 "copy.chooseOtherFolder" = "Elegir primero otra carpeta de destino en este disco";
+"error.retryEject" = "Reintentar expulsión";
+"error.ejectBusy" = "El disco sigue montado normalmente. Cierra los archivos o aplicaciones que lo usan y vuelve a intentar la expulsión.";
+"error.disconnectUnconfirmed" = "«%@» se desconectó antes de confirmar las escrituras finales. Conserva los originales y comprueba los cambios recientes al volver a conectarlo.";

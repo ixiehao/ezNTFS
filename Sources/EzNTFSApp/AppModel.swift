@@ -54,6 +54,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var needsExtensionApproval = false
     @Published private(set) var mountRecovery: Mounting.RecoveryStatus?
     @Published private(set) var failedMountID: UInt64?
+    @Published private(set) var failedEjectID: UInt64?
     @Published private(set) var verificationStage: String?
     @Published private(set) var autoMount = true
     @Published private(set) var loginStatus = LoginStatus.notRegistered
@@ -120,6 +121,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var driverWarnings: [DriverWarning] = []
     @Published private var pausedTargets: [DriverWarning.Scope: DriverWarning] = [:]
     @Published private var pendingMountConfirmations: [UInt64: TransferSize] = [:]
+    @Published private var pendingRecoveryConfirmations: [UInt64: TransferSize] = [:]
+    private var verifiedAutoMounts: Set<UInt64> = []
+    private struct DisconnectedCheck {
+        let volume: ExternalVolume
+        let deadline: DispatchTime
+        var warned = false
+    }
+    private var disconnectedChecks: [UInt64: DisconnectedCheck] = [:]
+    private var disconnectedPoll: Task<Void, Never>?
     private var driverObserver: AnyCancellable?
     private var checkingDriver = false
     private var pendingChecks: [UInt64: ExternalVolume] = [:]
@@ -503,7 +513,7 @@ final class AppModel: ObservableObject {
                     guard let self else { return }
                     self.checkDriverStatus(self.disks.filter {
                         $0.mount?.kind == "macfuse" || self.isMountConfirmationPending($0)
-                    })
+                    } + self.disconnectedChecks.values.map(\.volume))
                 }
             }
         diskEvents = DiskEvents(onChange: { [weak self] in self?.scheduleRefresh() },
@@ -583,11 +593,21 @@ final class AppModel: ObservableObject {
             // Probe once on arrival and on driver events. Previous macFUSE
             // volumes also need a status check when their device disappears.
             let knownConnections = Set(disks.map(\.connection))
-            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" || isMountConfirmationPending($0) }
+            let previouslyManaged = Set(disks.filter { $0.mount?.kind == "macfuse" || isMountConfirmationPending($0) }.map(\.id))
+            let connected = Set(inventory.map(\.connection))
+            verifiedAutoMounts.formIntersection(connected)
+            for id in connected { disconnectedChecks.removeValue(forKey: id) }
+            trackMissingManagedVolumes(connected: connected)
+            let autoCandidates = autoMount ? Disks.automaticCandidates(inventory, policy: automaticMountPolicy,
+                attempted: sessionAttempts.union(pendingMounts.keys)).filter { !isPaused($0) } : []
+            let waitingAutomatic = inventory.filter {
+                pendingMounts[$0.id]?.userInitiated == false && !isPaused($0)
+            }
+            checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume)
                 + inventory.filter {
                     !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse"
-                        || isMountConfirmationPending($0)
-                })
+                        || previouslyManaged.contains($0.id) || isMountConfirmationPending($0)
+                } + (autoCandidates + waitingAutomatic).filter { !verifiedAutoMounts.contains($0.id) })
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
@@ -615,6 +635,7 @@ final class AppModel: ObservableObject {
                     continue
                 }
                 if !preparingDependency, awaitingDependency == nil,
+                   (pending.userInitiated || verifiedAutoMounts.contains(target.id)),
                    pending.reason.canResume(dependencies: dependencyReport, environment: systemReport,
                                             competingAppRunning: competingAppRunning) {
                     pendingMounts.removeValue(forKey: target.id)
@@ -624,12 +645,17 @@ final class AppModel: ObservableObject {
             }
             // Do not bypass a known blocker by attempting other automatic mounts.
             if pendingMounts.values.contains(where: { $0.reason.isConfirmed }) { return }
-            if autoMount, let target = Disks.automaticCandidates(disks.filter { !isPaused($0) }, policy: automaticMountPolicy,
-                                                                attempted: sessionAttempts.union(pendingMounts.keys)).first {
+            if let target = autoCandidates.first(where: {
+                verifiedAutoMounts.contains($0.id) || dependencyReport?.canMountReadWrite == false
+            }) {
                 startMount(target)
             }
         case let .failure(error):
-            checkDriverStatus(disks.filter { $0.mount?.kind == "macfuse" })
+            // A failed scan must not discard the only identity available for
+            // checking a late driver exit or write error.
+            trackMissingManagedVolumes(connected: [])
+            verifiedAutoMounts.removeAll()
+            checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume))
             disks = []
             selection = nil
             if !displayingScanError || diagnostic != error.localizedDescription {
@@ -637,6 +663,15 @@ final class AppModel: ObservableObject {
             }
             setMessage("error.refresh", error: true, diagnostic: error.localizedDescription)
             displayingScanError = true
+        }
+    }
+
+    private func trackMissingManagedVolumes(connected: Set<UInt64>) {
+        for disk in disks where !connected.contains(disk.id) &&
+            (disk.mount?.kind == "macfuse" || isMountConfirmationPending(disk) || pendingRecoveryConfirmations[disk.id] != nil) {
+            if disconnectedChecks[disk.id] == nil, !ejectedDevices.contains(disk.deviceConnection) {
+                disconnectedChecks[disk.id] = DisconnectedCheck(volume: disk, deadline: .now() + .seconds(15))
+            }
         }
     }
 
@@ -1261,12 +1296,14 @@ final class AppModel: ObservableObject {
         verificationStage = "recovery.stageConnecting"
         let name = diskLabel(disk)
         let size = transferSize
+        pendingRecoveryConfirmations[disk.id] = size
         Task {
             defer {
                 if activity == .verifying { activity = nil }
                 if activityVolume == diskID { activityVolume = nil }
                 verificationStage = nil
                 recoveryCancelRequested = false
+                scheduleRefresh()
             }
             do {
                 verificationStage = "recovery.stageVerifying"
@@ -1278,29 +1315,32 @@ final class AppModel: ObservableObject {
                 // Only clear the warning after the system mount table and the
                 // current driver session both confirm read-write.
                 let current = try await Task.detached(priority: .utility) {
-                    try Disks.confirm(disk)
+                    try MountServiceClient.confirmReadWrite(disk, transferSize: size)
                 }.value
-                guard current.isWritable else {
-                    setMessage(InterfaceMessage("error.recoveryConfirm", arguments: [name]), error: true,
-                               diagnostic: Disks.recoveryConfirmFailedMessage)
-                    return
-                }
-                pausedTargets.removeValue(forKey: .volume(disk.connection))
-                driverWarnings.removeAll { $0.scope == .volume(disk.connection) }
-                setMessage(InterfaceMessage("notice.recoveryRestored", arguments: [name]))
-                await refresh()
+                recoveryConfirmed(current, showNotice: true)
             } catch {
                 guard !sleeping else { return }
                 let detail = error.localizedDescription
                 if detail.hasPrefix(Disks.recoveryCancelledMessage) {
+                    pendingRecoveryConfirmations.removeValue(forKey: disk.id)
                     setMessage(InterfaceMessage("notice.recoveryCancelled", arguments: [name]))
-                    await refresh()
                     return
                 }
-                let key = recoveryErrorKey(detail)
+                let key = detail == Mounting.confirmationPendingMessage ? "error.recoveryConfirm" : recoveryErrorKey(detail)
+                if key != "error.recoveryConfirm" && key != "error.recoveryGeneric" &&
+                    !(key == "error.recoveryRemount" && detail.contains(Mounting.confirmationPendingMessage)) {
+                    pendingRecoveryConfirmations.removeValue(forKey: disk.id)
+                }
                 setMessage(InterfaceMessage(key, arguments: [name]), error: true, diagnostic: detail)
             }
         }
+    }
+
+    private func recoveryConfirmed(_ volume: ExternalVolume, showNotice: Bool) {
+        pendingRecoveryConfirmations.removeValue(forKey: volume.id)
+        pausedTargets.removeValue(forKey: .volume(volume.connection))
+        driverWarnings.removeAll { $0.scope == .volume(volume.connection) }
+        if showNotice { setMessage(InterfaceMessage("notice.recoveryRestored", arguments: [diskLabel(volume)])) }
     }
 
     /// Asks the service to stop an in-flight verification. Cancelling before
@@ -1389,12 +1429,31 @@ final class AppModel: ObservableObject {
         guard !checkingDriver, !pendingChecks.isEmpty, !sleeping else { return }
         checkingDriver = true
         Task {
-            defer { checkingDriver = false }
+            defer {
+                checkingDriver = false
+                scheduleDisconnectedPoll()
+            }
             while !sleeping, let (_, disk) = pendingChecks.popFirst() {
+                if disconnectedChecks[disk.id] != nil {
+                    await checkDisconnectedDriver(disk)
+                    continue
+                }
                 let awaitingConfirmation = pendingMountConfirmations[disk.id]
                 if awaitingConfirmation != nil, activityVolume == disk.id, activity == .mounting { continue }
+                if activityVolume == disk.id, activity == .verifying { continue }
                 do {
-                    if let size = awaitingConfirmation {
+                    if let size = pendingRecoveryConfirmations[disk.id], disk.isWritable {
+                        let confirmed = try await Task.detached(priority: .utility) {
+                            try MountServiceClient.confirmReadWrite(disk, transferSize: size)
+                        }.value
+                        guard !sleeping, activity == nil, pendingRecoveryConfirmations[disk.id] != nil,
+                              let current = disks.first(where: { $0.id == disk.id }), let mount = confirmed.mount,
+                              current.mount?.matchesMount(mount) == true else {
+                            scheduleRefresh()
+                            continue
+                        }
+                        recoveryConfirmed(current, showNotice: selection == disk.id)
+                    } else if let size = awaitingConfirmation {
                         let confirmed = try await Task.detached(priority: .utility) {
                             try MountServiceClient.confirmReadWrite(disk, transferSize: size)
                         }.value
@@ -1408,6 +1467,12 @@ final class AppModel: ObservableObject {
                         mountConfirmed(current, showNotice: selection == disk.id || failedMountID == disk.id)
                     } else {
                         try await Task.detached(priority: .utility) { try MountServiceClient.status(disk) }.value
+                        if !sleeping, let current = disks.first(where: { $0.id == disk.id }),
+                           current.canMountReadWrite, current.fileSystemConfirmed, Disks.isMediaConnected(current.id),
+                           verifiedAutoMounts.insert(current.id).inserted, autoMount,
+                           automaticMountPolicy.includes(current.fingerprint) {
+                            scheduleRefresh()
+                        }
                     }
                     if awaitingConfirmation == nil, !sleeping, activity == nil, disk.isWritable, failedMountID == disk.id,
                        let current = disks.first(where: { $0.id == disk.id }),
@@ -1417,8 +1482,10 @@ final class AppModel: ObservableObject {
                 } catch {
                     let detail = error.localizedDescription
                     guard !ejectedDevices.contains(disk.deviceConnection) else { continue }
+                    verifiedAutoMounts.remove(disk.id)
                     if driverIssueKey(detail) != nil {
                         pendingMountConfirmations.removeValue(forKey: disk.id)
+                        pendingRecoveryConfirmations.removeValue(forKey: disk.id)
                         warnDriver(disk, detail: detail)
                     } else if awaitingConfirmation != nil, isMountConfirmationPending(disk),
                               detail == Mounting.confirmationEndedMessage || detail.hasPrefix(Mounting.driverReadOnlyMessage) {
@@ -1430,9 +1497,69 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func checkDisconnectedDriver(_ disk: ExternalVolume) async {
+        let result = await Task.detached(priority: .utility) {
+            Result { try MountServiceClient.status(disk) }
+        }.value
+        guard let check = disconnectedChecks[disk.id], !ejectedDevices.contains(disk.deviceConnection) else { return }
+        switch result {
+        case .success:
+            if !Disks.isMediaConnected(disk.id) {
+                disconnectedChecks.removeValue(forKey: disk.id)
+                pendingMountConfirmations.removeValue(forKey: disk.id)
+                pendingRecoveryConfirmations.removeValue(forKey: disk.id)
+                if !disconnectedChecks.values.contains(where: { $0.volume.deviceConnection == disk.deviceConnection }),
+                   let warning = pausedTargets[.device(disk.deviceConnection)],
+                   warning.detail.hasPrefix(Disks.disconnectPendingMessage) {
+                    pausedTargets.removeValue(forKey: warning.scope)
+                    driverWarnings.removeAll { $0.scope == warning.scope }
+                }
+                return
+            }
+            if DispatchTime.now() >= check.deadline {
+                // The inventory temporarily omitted a still-live medium. Keep
+                // its identity for future driver notifications without warning
+                // about a disconnect that has not actually happened.
+                disconnectedChecks[disk.id]?.warned = true
+                return
+            }
+        case .failure(let error):
+            let detail = error.localizedDescription
+            if let issue = driverIssueKey(detail), issue != "error.ejectUnconfirmed" {
+                disconnectedChecks.removeValue(forKey: disk.id)
+                pendingMountConfirmations.removeValue(forKey: disk.id)
+                pendingRecoveryConfirmations.removeValue(forKey: disk.id)
+                warnDriver(disk, detail: detail)
+                return
+            } else if detail.hasPrefix(Disks.ejectUnconfirmedMessage) {
+                // The process exit can precede the final status pipe record.
+                // Keep looking for an explicit write failure even after warning.
+                warnDriver(disk, detail: detail)
+            }
+        }
+        if !check.warned, DispatchTime.now() >= check.deadline {
+            disconnectedChecks[disk.id]?.warned = true
+            if pausedTargets[.device(disk.deviceConnection)] == nil {
+                warnDriver(disk, detail: Disks.disconnectPendingMessage)
+            }
+        }
+    }
+
+    private func scheduleDisconnectedPoll() {
+        guard disconnectedPoll == nil, !sleeping,
+              disconnectedChecks.values.contains(where: { !$0.warned }) else { return }
+        disconnectedPoll = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard let self else { return }
+            disconnectedPoll = nil
+            checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume))
+        }
+    }
+
     private func warnDriver(_ disk: ExternalVolume, detail: String, repeated: Bool = false) {
         let device = disk.deviceConnection
-        let key = driverIssueKey(detail) ?? "error.ejectUnconfirmed"
+        let key = detail.hasPrefix(Disks.disconnectPendingMessage) ? "error.disconnectUnconfirmed"
+            : driverIssueKey(detail) ?? "error.ejectUnconfirmed"
         let scope: DriverWarning.Scope = key == "error.pendingRecovery" ? .volume(disk.connection) : .device(device)
         let warning = DriverWarning(device: device, scope: scope,
                                     message: InterfaceMessage(key, arguments: [diskLabel(disk)]), detail: detail)
@@ -1455,7 +1582,11 @@ final class AppModel: ObservableObject {
     }
 
     func acknowledgeDriverWarning() {
-        if !driverWarnings.isEmpty { driverWarnings.removeFirst() }
+        guard !driverWarnings.isEmpty else { return }
+        let warning = driverWarnings.removeFirst()
+        // An old offline UI scope may be dismissed, while the service's durable
+        // protection record continues to govern any future reconnection.
+        if !Disks.isDeviceConnected(warning.device) { pausedTargets.removeValue(forKey: warning.scope) }
     }
 
     func eject() {
@@ -1484,13 +1615,18 @@ final class AppModel: ObservableObject {
                 try confirmEjection(target)
             } catch {
                 let detail = error.localizedDescription
-                if detail.hasPrefix(Disks.ejectPendingMessage) {
+                if detail.hasPrefix(Disks.ejectBusyMessage) {
+                    setMessage("error.ejectBusy", error: true, diagnostic: detail)
+                } else if detail.hasPrefix(Disks.ejectPendingMessage) {
                     setMessage("error.ejectPending", error: true, diagnostic: detail)
                 } else if detail.hasPrefix(Disks.pendingRecoveryMessage) {
                     setMessage("error.pendingRecoveryEject", error: true, diagnostic: detail)
                     checkDriverStatus(disks.filter { $0.deviceConnection == target.deviceConnection })
                 } else {
                     warnDriver(target, detail: detail, repeated: true)
+                }
+                if !detail.hasPrefix(Disks.ejectWriteFailureMessage) && !detail.hasPrefix(Disks.pendingRecoveryMessage) {
+                    failedEjectID = target.id
                 }
             }
             activityVolume = nil
@@ -1503,6 +1639,7 @@ final class AppModel: ObservableObject {
         if let warning = blockingEjectWarning(target) { throw EZError(warning.detail) }
         pausedTargets.removeValue(forKey: .device(target.deviceConnection))
         driverWarnings.removeAll { $0.device == target.deviceConnection }
+        disconnectedChecks = disconnectedChecks.filter { $0.value.volume.deviceConnection != target.deviceConnection }
         saveEjections(ejectedDevices.union([target.deviceConnection]))
         if let receiptVolume, disks.contains(where: {
             $0.id == receiptVolume && $0.deviceConnection == target.deviceConnection
@@ -1519,6 +1656,20 @@ final class AppModel: ObservableObject {
     private func blockingEjectWarning(_ target: ExternalVolume) -> DriverWarning? {
         if let fault = pausedTargets[.device(target.deviceConnection)], fault.writeFailed { return fault }
         return pausedTargets.values.first { $0.device == target.deviceConnection && $0.needsVerification }
+    }
+
+    var canRetryEject: Bool {
+        guard let failedEjectID, let target = disks.first(where: { $0.id == failedEjectID }) else { return false }
+        return activity == nil && !isConfirmingMountOnDevice(target) && blockingEjectWarning(target) == nil
+    }
+
+    func canRetryEjectWarning(_ warning: DriverWarning) -> Bool {
+        guard let failedEjectID, let target = disks.first(where: { $0.id == failedEjectID }) else { return false }
+        return canRetryEject && target.deviceConnection == warning.device && !warning.writeFailed && !warning.needsVerification
+    }
+
+    func retryFailedEject() {
+        if canRetryEject, let failedEjectID { eject(diskID: failedEjectID) }
     }
 
     func openDiskPermission() {
@@ -1806,5 +1957,6 @@ final class AppModel: ObservableObject {
         if self.needsExtensionApproval != needsExtensionApproval { self.needsExtensionApproval = needsExtensionApproval }
         if mountRecovery != nil { mountRecovery = nil }
         if failedMountID != nil { failedMountID = nil }
+        if failedEjectID != nil { failedEjectID = nil }
     }
 }

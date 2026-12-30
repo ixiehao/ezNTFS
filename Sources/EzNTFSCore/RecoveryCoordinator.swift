@@ -39,6 +39,10 @@ public enum RecoveryCoordinator {
         return "\(request.connection)|\(request.storageConnection ?? request.deviceConnection)|\(request.partition)|\(fp.serial)|\(fp.partitionOffset)|\(fp.partitionBytes)"
     }
 
+    static func clearConfirmedRemount(_ request: MountRequest) {
+        state.lock.withLock { _ = state.remountPending.removeValue(forKey: key(request)) }
+    }
+
     /// Runs the read-only verification and read-write restoration for a volume
     /// with an armed recovery record. Throws a localized message on any failure;
     /// the protection record and native read-only mount are never cleared unless
@@ -64,10 +68,19 @@ public enum RecoveryCoordinator {
             },
             verify: { volume, review in
                 let reader = RawDeviceReader(path: "/dev/r\(volume.partition)")
-                return try NTFSIntegrity.verify(reader: { offset, count in
-                    guard !isCancelled() else { throw RecoveryService.Failure.cancelled }
-                    return try reader.read(offset: offset, count: count)
-                }, expectedSerial: review.observedSerial, expectedBytes: volume.fingerprint.partitionBytes)
+                return try reader.withReader { read in
+                    let current = try Disks.confirm(volume)
+                    guard current.hasConfirmedNativeReadOnlyMount, let mount = current.mount,
+                          volume.mount?.matchesMount(mount) == true else {
+                        throw EZError(Disks.recoveryIdentityMismatchMessage)
+                    }
+                    return try withoutActuallyEscaping(read) { read in
+                        try NTFSIntegrity.verify(reader: { offset, count in
+                            guard !isCancelled() else { throw RecoveryService.Failure.cancelled }
+                            return try read(offset, count)
+                        }, expectedSerial: review.observedSerial, expectedBytes: volume.fingerprint.partitionBytes)
+                    }
+                }
             },
             begin: {
                 guard let boot else { throw EZError(Disks.pendingRecoveryMessage) }

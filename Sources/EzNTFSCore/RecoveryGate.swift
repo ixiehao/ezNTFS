@@ -81,6 +81,7 @@ public struct RecoveryGate: Sendable {
         fileprivate let storageConnection: UInt64
         fileprivate let fileSystemID: Data?
         let observedSerial: UInt64?
+        var recordVersions: Set<UUID> { Set(records.map(\.version)) }
     }
 
     struct Snapshot {

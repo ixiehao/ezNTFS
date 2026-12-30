@@ -339,6 +339,10 @@ struct WorkspaceView: View {
                 }
                 if let warning {
                     HStack(spacing: 8) {
+                        if model.canRetryEjectWarning(warning) {
+                            Button(language.text("error.retryEject"), action: model.retryFailedEject)
+                                .buttonStyle(.borderedProminent)
+                        }
                         Button(language.text(warning.needsVerification ? "button.dismissNotice" : "button.ok"),
                                action: model.acknowledgeDriverWarning)
                         technicalDetails(warning.detail, summary: message)
@@ -357,6 +361,10 @@ struct WorkspaceView: View {
                             .accessibilityIdentifier("error-open-environment")
                     }
                     HStack(spacing: 12) {
+                        if model.canRetryEject {
+                            Button(language.text("error.retryEject"), action: model.retryFailedEject)
+                                .buttonStyle(.borderedProminent)
+                        }
                         if canRetryMount {
                             Button(language.text(retryMountLabel), action: model.retryFailedMount)
                                 .buttonStyle(.bordered)

@@ -32,6 +32,7 @@ struct IdentityTests {
         let observed = [volume(paired, connection: 10, disk: "disk4"),
                         volume(paired, connection: 11, disk: "disk6")]
         #expect(Disks.automaticCandidates(observed, remembered: [paired], attempted: []).isEmpty)
+        #expect(Disks.automaticCandidates(observed, remembered: [paired], attempted: [10]).isEmpty)
     }
 
     @Test func permissionRetryRevalidatesAttachmentAndAutomaticPolicy() {
