@@ -221,8 +221,15 @@ struct EzNTFSApp: App {
             }
             ForEach(model.disks) { disk in
                 Menu(model.diskLabel(disk)) {
-                    Button(model.language.text("disk.mount")) { model.startMount(diskID: disk.id) }
+                    if !disk.isWritable {
+                        Button(model.language.text("disk.mount")) {
+                            model.startMount(diskID: disk.id)
+                            if model.activity == nil { showWorkspace() }
+                        }
                         .disabled(!disk.canMountReadWrite || model.isPaused(disk) || model.activity != nil)
+                    }
+                    Button(model.language.text("disk.finder")) { model.showVolume(diskID: disk.id) }
+                        .disabled(!model.canOpenInFinder(disk) || model.activity != nil)
                     Button(model.language.text("disk.eject")) { model.eject(diskID: disk.id) }
                         .disabled(model.activity != nil || model.isConfirmingMountOnDevice(disk))
                 }

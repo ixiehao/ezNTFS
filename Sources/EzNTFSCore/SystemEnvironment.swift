@@ -74,6 +74,52 @@ public struct SystemEnvironmentReport: Equatable, Sendable {
     }
 }
 
+/// A mount request that can be resumed after a known prerequisite changes.
+public enum MountWaitReason: Equatable, Sendable {
+    case components
+    case diskAccess
+    case unconfirmedDiskAccess
+    case extensionApproval
+    case unconfirmedExtensionApproval
+    case competingApp
+
+    public var isConfirmed: Bool {
+        self != .unconfirmedDiskAccess && self != .unconfirmedExtensionApproval
+    }
+
+    public func afterAccessCheck(_ access: FullDiskAccessStatus) -> Self? {
+        guard self == .unconfirmedDiskAccess else { return self }
+        switch access {
+        case .denied: return .diskAccess
+        case .granted: return nil
+        case .unavailable: return self
+        }
+    }
+
+    public func afterExtensionCheck(_ status: MacFUSEExtensionStatus) -> Self? {
+        guard self == .unconfirmedExtensionApproval else { return self }
+        switch status {
+        case .awaitingApproval, .notLoaded: return .extensionApproval
+        case .loaded: return nil
+        case .unavailable: return self
+        }
+    }
+
+    public func canResume(dependencies: DependencyReport?, environment: SystemEnvironmentReport?,
+                          competingAppRunning: Bool) -> Bool {
+        guard dependencies?.canMountReadWrite == true, environment?.operatingSystem.isSupported != false else { return false }
+        switch self {
+        case .components: return true
+        case .diskAccess: return environment?.fullDiskAccess == .granted
+        case .unconfirmedDiskAccess, .unconfirmedExtensionApproval: return false
+        case .extensionApproval:
+            if case .loaded = environment?.extensionApproval { return true }
+            return false
+        case .competingApp: return !competingAppRunning
+        }
+    }
+}
+
 public enum SystemEnvironment {
     public static func operatingSystemStatus(current: OperatingSystemVersion,
                                              required: SystemVersion) -> OperatingSystemStatus {

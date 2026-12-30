@@ -119,6 +119,31 @@ struct SystemEnvironmentTests {
         #expect(before != after)
     }
 
+    @Test func pendingMountsResumeOnlyAfterTheirPrerequisiteChanges() {
+        let ready = DependencyStatus.ready(path: "/fixture", version: "1")
+        let installed = DependencyReport(macFUSE: ready, ntfs3g: ready, service: ready)
+        let incomplete = DependencyReport(macFUSE: ready, ntfs3g: ready, service: .missing)
+        func environment(_ extensionStatus: MacFUSEExtensionStatus, _ access: FullDiskAccessStatus) -> SystemEnvironmentReport {
+            SystemEnvironmentReport(operatingSystem: .supported(current: "15.0", required: "14.0"), macFUSE: ready,
+                                    extensionApproval: extensionStatus, fullDiskAccess: access)
+        }
+        let before = environment(.awaitingApproval, .denied)
+        let after = environment(.loaded(version: "1"), .granted)
+        #expect(!MountWaitReason.components.canResume(dependencies: incomplete, environment: after, competingAppRunning: false))
+        #expect(MountWaitReason.components.canResume(dependencies: installed, environment: before, competingAppRunning: false))
+        #expect(!MountWaitReason.diskAccess.canResume(dependencies: installed, environment: before, competingAppRunning: false))
+        #expect(MountWaitReason.diskAccess.canResume(dependencies: installed, environment: after, competingAppRunning: false))
+        #expect(!MountWaitReason.extensionApproval.canResume(dependencies: installed, environment: before, competingAppRunning: false))
+        #expect(MountWaitReason.extensionApproval.canResume(dependencies: installed, environment: after, competingAppRunning: false))
+        #expect(!MountWaitReason.competingApp.canResume(dependencies: installed, environment: after, competingAppRunning: true))
+        #expect(MountWaitReason.competingApp.canResume(dependencies: installed, environment: after, competingAppRunning: false))
+        #expect(MountWaitReason.unconfirmedDiskAccess.afterAccessCheck(.granted) == nil)
+        #expect(MountWaitReason.unconfirmedDiskAccess.afterAccessCheck(.denied) == .diskAccess)
+        #expect(MountWaitReason.unconfirmedExtensionApproval.afterExtensionCheck(.loaded(version: nil)) == nil)
+        #expect(MountWaitReason.unconfirmedExtensionApproval.afterExtensionCheck(.notLoaded) == .extensionApproval)
+        #expect(!MountWaitReason.unconfirmedExtensionApproval.canResume(dependencies: installed, environment: after, competingAppRunning: false))
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_LIVE_ENVIRONMENT"] == "1"))
     func liveEnvironmentProbeReportsLocalState() {
         let extensionStatus = MacFUSEExtension.inspect()

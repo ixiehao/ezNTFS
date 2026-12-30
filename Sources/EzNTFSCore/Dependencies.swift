@@ -28,6 +28,23 @@ public enum DependencyInstallStep: Equatable, Sendable {
     case serviceSettings
 }
 
+/// A coalesced recheck while an earlier inspection or installer launch is running.
+public struct DependencyCheckRequest: Sendable {
+    public private(set) var startInstall = false
+    private var closedInstallerStep: DependencyInstallStep?
+
+    public init() {}
+
+    public mutating func merge(startInstall: Bool, closedInstallerStep: DependencyInstallStep?) {
+        self.startInstall = self.startInstall || startInstall
+        if let closedInstallerStep { self.closedInstallerStep = closedInstallerStep }
+    }
+
+    public func installerClosed(for step: DependencyInstallStep?) -> Bool {
+        closedInstallerStep != nil && closedInstallerStep == step
+    }
+}
+
 public struct DependencyReport: Equatable, Sendable {
     public let macFUSE: DependencyStatus
     public let ntfs3g: DependencyStatus
@@ -87,7 +104,7 @@ public enum Dependencies {
         return DependencyReport(macFUSE: fuse, ntfs3g: driver, service: service)
     }
 
-    private static func inspectService(fromSetup: Bool) -> DependencyStatus {
+    public static func inspectService(fromSetup: Bool = false) -> DependencyStatus {
         let executable = SystemDriver.serviceExecutable
         guard FileManager.default.fileExists(atPath: executable.path) else { return .missing }
         do {

@@ -82,15 +82,19 @@ final class AppModel: ObservableObject {
     private var diskPermissionWatch: Task<Void, Never>?
     private var presentedInitialDiskPermission = false
     private var autoPresentedDiskPermission = false
-    private struct PermissionMount {
+    private struct PendingMount {
         let volume: ExternalVolume
         let transferSize: TransferSize
         let userInitiated: Bool
-        // An unattempted mount can resume immediately after a successful check.
-        // A real mount failure must first be confirmed as a permission denial.
-        var resumeOnGrant: Bool
+        var reason: MountWaitReason
     }
-    private var pendingPermissionMount: PermissionMount?
+    @Published private var pendingMounts: [UInt64: PendingMount] = [:]
+    private var approvalWatch: Task<Void, Never>?
+    private enum ApprovalWatchKind: Equatable, Sendable { case extensionApproval, backgroundService }
+    @Published private var approvalWatchKind: ApprovalWatchKind?
+    var waitingForExtensionApproval: Bool { approvalWatchKind == .extensionApproval }
+    var waitingForBackgroundService: Bool { approvalWatchKind == .backgroundService }
+    private var queuedDependencyCheck: DependencyCheckRequest?
     private var downloadedFUSEInstaller: URL?
     private let resumeFUSEKey = "resumeAfterMacFUSE"
 
@@ -364,7 +368,7 @@ final class AppModel: ObservableObject {
             installedApp = false
         case .installComponents:
             report = DependencyReport(macFUSE: fuse, ntfs3g: .missing, service: .missing)
-            environment = state(access: .denied)
+            environment = state(extensionStatus: .notLoaded, access: .denied)
             installedApp = false
         case .upgrade:
             needsMain = true
@@ -599,24 +603,29 @@ final class AppModel: ObservableObject {
                     setMessage(nil)
                 }
             }
-            if let pending = pendingPermissionMount {
+            let waitingMounts = pendingMounts.values.sorted {
+                if $0.userInitiated != $1.userInitiated { return $0.userInitiated }
+                return $0.volume.id < $1.volume.id
+            }
+            for pending in waitingMounts {
                 let target = Disks.permissionRetryTarget(pending.volume, in: inventory,
                     automaticPolicy: pending.userInitiated ? nil : automaticMountPolicy)
-                if let target, !isPaused(target), pending.userInitiated || autoMount {
-                    if pending.resumeOnGrant, systemReport?.fullDiskAccess == .granted,
-                       dependencyReport?.canMountReadWrite == true, !preparingDependency, awaitingDependency == nil {
-                        pendingPermissionMount = nil
-                        startMount(target, userInitiated: pending.userInitiated, requestedSize: pending.transferSize)
-                        return
-                    }
-                    // Preserve an explicit request while the user is granting access.
-                    if pending.resumeOnGrant || checkingDependencies { return }
-                } else {
-                    pendingPermissionMount = nil
+                guard let target, !isPaused(target), pending.userInitiated || autoMount else {
+                    pendingMounts.removeValue(forKey: pending.volume.id)
+                    continue
+                }
+                if !preparingDependency, awaitingDependency == nil,
+                   pending.reason.canResume(dependencies: dependencyReport, environment: systemReport,
+                                            competingAppRunning: competingAppRunning) {
+                    pendingMounts.removeValue(forKey: target.id)
+                    startMount(target, userInitiated: pending.userInitiated, requestedSize: pending.transferSize)
+                    return
                 }
             }
+            // Do not bypass a known blocker by attempting other automatic mounts.
+            if pendingMounts.values.contains(where: { $0.reason.isConfirmed }) { return }
             if autoMount, let target = Disks.automaticCandidates(disks.filter { !isPaused($0) }, policy: automaticMountPolicy,
-                                                                attempted: sessionAttempts).first {
+                                                                attempted: sessionAttempts.union(pendingMounts.keys)).first {
                 startMount(target)
             }
         case let .failure(error):
@@ -703,6 +712,8 @@ final class AppModel: ObservableObject {
             if enabled {
                 sessionAttempts.remove(disk.connection)
                 scheduleRefresh()
+            } else if pendingMounts[disk.id]?.userInitiated == false {
+                pendingMounts.removeValue(forKey: disk.id)
             }
         } catch {
             setMessage("error.saveAutoMount", error: true, diagnostic: error.localizedDescription)
@@ -727,6 +738,8 @@ final class AppModel: ObservableObject {
         if enabled {
             sessionAttempts = []
             scheduleRefresh()
+        } else {
+            pendingMounts = pendingMounts.filter { $0.value.userInitiated }
         }
     }
 
@@ -738,6 +751,7 @@ final class AppModel: ObservableObject {
             loginStatus = Self.readLoginStatus()
             if loginStatus == .requiresApproval {
                 setMessage("settings.loginHint")
+                if enabled { SMAppService.openSystemSettingsLoginItems() }
             }
         } catch {
             setMessage("error.login", error: true, diagnostic: error.localizedDescription)
@@ -759,6 +773,11 @@ final class AppModel: ObservableObject {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preferences.users") {
             NSWorkspace.shared.open(url)
         }
+    }
+
+    func openLoginItems() {
+        if #available(macOS 13.0, *) { SMAppService.openSystemSettingsLoginItems() }
+        else { openLegacyLoginItems() }
     }
 
     func openDependencyHealth() {
@@ -788,9 +807,12 @@ final class AppModel: ObservableObject {
         activationObserver = NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             .sink { [weak self] _ in
                 Task { @MainActor in
-                    guard let self, self.setup || self.dependencySheetPresented || self.awaitingDependency != nil
+                    guard let self else { return }
+                    if !self.setup { self.loginStatus = Self.readLoginStatus() }
+                    guard self.setup || self.dependencySheetPresented || self.awaitingDependency != nil
                             || self.dependencyReport?.canMountReadWrite != true || self.needsDiskPermission
-                            || self.systemReport?.fullDiskAccess == .denied || self.pendingPermissionMount != nil else { return }
+                            || self.needsExtensionApproval || self.systemReport?.fullDiskAccess == .denied
+                            || !self.pendingMounts.isEmpty || self.approvalWatchKind != nil else { return }
                     await self.checkDependencies()
                 }
             }
@@ -801,17 +823,34 @@ final class AppModel: ObservableObject {
             .sink { [weak self] _ in
                 Task { @MainActor in
                     guard let self else { return }
-                    self.removeDownloadedInstaller()
-                    guard self.setup || self.awaitingDependency != nil else { return }
-                    await self.checkDependencies(installerClosed: true)
+                    guard NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.installer")
+                        .allSatisfy(\.isTerminated) else { return }
+                    if self.awaitingDependency == .macFUSE { self.removeDownloadedInstaller() }
+                    let packageClosed = self.awaitingDependency != nil && self.awaitingDependency != .serviceSettings
+                    guard self.setup || packageClosed else { return }
+                    await self.checkDependencies(installerClosed: packageClosed)
                 }
             }
     }
 
     func checkDependencies(startInstall: Bool = false, installerClosed: Bool = false) async {
-        guard !preview, !checkingDependencies, !preparingDependency, !setup || setupArchitectureMatches,
+        guard !preview, !setup || setupArchitectureMatches,
               !startInstall || activity == nil else { return }
+        if checkingDependencies || preparingDependency {
+            var queued = queuedDependencyCheck ?? DependencyCheckRequest()
+            queued.merge(startInstall: startInstall, closedInstallerStep: installerClosed ? awaitingDependency : nil)
+            queuedDependencyCheck = queued
+            return
+        }
         checkingDependencies = true
+        defer {
+            checkingDependencies = false
+            if let queued = queuedDependencyCheck {
+                queuedDependencyCheck = nil
+                let closed = queued.installerClosed(for: awaitingDependency)
+                Task { await checkDependencies(startInstall: queued.startInstall, installerClosed: closed) }
+            }
+        }
         if startInstall { dependencyNotice = nil }
         let fromSetup = setup
         let targetBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
@@ -828,12 +867,10 @@ final class AppModel: ObservableObject {
         }.value
         dependencyReport = report
         systemReport = environment
-        if environment.fullDiskAccess == .denied {
-            pendingPermissionMount?.resumeOnGrant = true
-        }
+        updatePendingMountReasons(access: environment.fullDiskAccess, extensionStatus: environment.extensionApproval)
         needsMainInstall = requiresMain
-        checkingDependencies = false
-        if installerClosed, awaitingDependency != nil, dependencyStep != nil,
+        if installerClosed, NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.installer")
+                .allSatisfy(\.isTerminated), awaitingDependency != nil, dependencyStep != nil,
            !completedDependencyStep(report) {
             awaitingDependency = nil
             dependencyNotice = "health.installIncomplete"
@@ -848,6 +885,11 @@ final class AppModel: ObservableObject {
                 dependencyNotice = nil
             }
         }
+        if approvalWatchKind == .backgroundService, report.service.path != nil {
+            stopApprovalWatch()
+        } else if approvalWatchKind == .extensionApproval, case .loaded = environment.extensionApproval {
+            stopApprovalWatch()
+        }
         if setup {
             if dependencyStep == nil, environment.operatingSystem.isSupported, hasInstalledApp,
                !FileManager.default.fileExists(atPath: SystemDriver.support.appendingPathComponent(".installing").path) {
@@ -857,14 +899,13 @@ final class AppModel: ObservableObject {
         }
         if environment.fullDiskAccess == .denied, report.canMountReadWrite, !presentedInitialDiskPermission {
             presentedInitialDiskPermission = true
-            if !dependencySheetPresented, case .loaded = environment.extensionApproval {
+            if !dependencySheetPresented, environment.extensionApproval != .awaitingApproval, !needsExtensionApproval {
                 diskPermissionGuidePresented = true
             } else {
                 autoPresentedDiskPermission = !dependencySheetPresented
                 dependencySheetPresented = true
             }
         } else if environment.fullDiskAccess == .granted, report.service.path != nil {
-            if pendingPermissionMount?.resumeOnGrant == false { pendingPermissionMount = nil }
             waitingForDiskPermission = false
             diskPermissionWatch?.cancel()
             diskPermissionWatch = nil
@@ -903,6 +944,7 @@ final class AppModel: ObservableObject {
             awaitingDependency = step
             dependencyNotice = "health.awaitingService"
             SMAppService.openSystemSettingsLoginItems()
+            watchApproval(.backgroundService)
             return
         }
         preparingDependency = true
@@ -1025,34 +1067,69 @@ final class AppModel: ObservableObject {
         startMount(target, userInitiated: true)
     }
 
+    private var competingAppRunning: Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: "io.hoochanlon.github").isEmpty
+    }
+
+    private func deferMount(_ target: ExternalVolume, transferSize: TransferSize,
+                            userInitiated: Bool, reason: MountWaitReason) {
+        pendingMounts[target.id] = PendingMount(volume: target, transferSize: transferSize,
+                                               userInitiated: userInitiated, reason: reason)
+    }
+
+    func isWaitingForMount(_ volume: ExternalVolume) -> Bool {
+        guard let pending = pendingMounts[volume.id] else { return false }
+        return pending.reason.isConfirmed
+    }
+
+    private func updatePendingMountReasons(access: FullDiskAccessStatus, extensionStatus: MacFUSEExtensionStatus? = nil) {
+        for (id, pending) in pendingMounts where !pending.reason.isConfirmed {
+            let reason = pending.reason.afterAccessCheck(access).flatMap { reason in
+                if let extensionStatus { return reason.afterExtensionCheck(extensionStatus) }
+                return reason
+            }
+            if let reason {
+                pendingMounts[id]?.reason = reason
+            } else {
+                pendingMounts.removeValue(forKey: id)
+            }
+        }
+    }
+
     private func startMount(_ target: ExternalVolume, userInitiated: Bool = false, requestedSize: TransferSize? = nil) {
-        guard !preview, activity == nil, !preparingDependency, awaitingDependency == nil, target.canMountReadWrite else { return }
+        guard !preview, activity == nil, !sleeping, target.canMountReadWrite else { return }
         guard !isPaused(target) else { return }
         let transferSize = requestedSize ?? self.transferSize
-        guard let report = dependencyReport else {
-            if userInitiated {
-                pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
-                                                          userInitiated: true, resumeOnGrant: true)
-                setMessage(Self.checkingMountMessage)
-            }
+        guard let report = dependencyReport, !preparingDependency, awaitingDependency == nil else {
+            deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .components)
+            if userInitiated { setMessage(Self.checkingMountMessage) }
             return
         }
         guard report.canMountReadWrite else {
+            deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .components)
             setMessage(Self.mountNotReadyMessage, error: true)
+            if userInitiated { openDependencyHealth() }
             return
         }
         if systemReport?.fullDiskAccess == .denied {
-            pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
-                                                      userInitiated: userInitiated, resumeOnGrant: true)
+            deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .diskAccess)
             setMessage("error.permission", error: true, needsDiskPermission: true)
+            failedMountID = target.id
+            if userInitiated && !dependencySheetPresented { diskPermissionGuidePresented = true }
+            return
+        }
+        if systemReport?.extensionApproval == .awaitingApproval {
+            deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .extensionApproval)
+            setMessage("error.extensionApproval", error: true, needsExtensionApproval: true)
             failedMountID = target.id
             return
         }
-        if !NSRunningApplication.runningApplications(withBundleIdentifier: "io.hoochanlon.github").isEmpty {
+        if competingAppRunning {
+            deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .competingApp)
             setMessage("error.nigate", error: true)
             return
         }
-        if pendingPermissionMount?.volume.id == target.id { pendingPermissionMount = nil }
+        pendingMounts.removeValue(forKey: target.id)
         sessionAttempts.insert(target.connection)
         runMount(target, transferSize: transferSize, userInitiated: userInitiated)
     }
@@ -1082,13 +1159,14 @@ final class AppModel: ObservableObject {
             } catch {
                 mountFailed(target, detail: error.localizedDescription)
                 if needsDiskPermission, !confirmOnly {
-                    pendingPermissionMount = PermissionMount(volume: target, transferSize: transferSize,
-                                                              userInitiated: userInitiated, resumeOnGrant: false)
+                    deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .unconfirmedDiskAccess)
+                } else if needsExtensionApproval, !confirmOnly {
+                    deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .unconfirmedExtensionApproval)
                 }
             }
             activityVolume = nil
             activity = nil
-            if needsDiskPermission { await checkDependencies() }
+            if needsDiskPermission || needsExtensionApproval { await checkDependencies() }
             await refresh()
         }
     }
@@ -1393,6 +1471,8 @@ final class AppModel: ObservableObject {
             presentDriverWarning(warning, first: true)
             return
         }
+        // An eject request cancels deferred read-write requests for this device.
+        pendingMounts = pendingMounts.filter { $0.value.volume.deviceConnection != target.deviceConnection }
         // If eject leaves another partition on this disk unmounted, keep it eligible for a manual retry.
         sessionAttempts.formUnion(disks.lazy.filter { $0.deviceConnection == target.deviceConnection }.map(\.connection))
         activityVolume = target.id
@@ -1468,7 +1548,7 @@ final class AppModel: ObservableObject {
                 }.value
                 guard !Task.isCancelled else { return }
                 if access == .denied {
-                    self.pendingPermissionMount?.resumeOnGrant = true
+                    self.updatePendingMountReasons(access: access)
                 } else if access == .granted {
                     await self.checkDependencies()
                 }
@@ -1495,8 +1575,41 @@ final class AppModel: ObservableObject {
         } else {
             "x-apple.systempreferences:com.apple.preference.security?General"
         }
-        if let url = URL(string: link) {
-            NSWorkspace.shared.open(url)
+        if let url = URL(string: link), NSWorkspace.shared.open(url), !preview {
+            watchApproval(.extensionApproval)
+        }
+    }
+
+    private func stopApprovalWatch() {
+        approvalWatch?.cancel()
+        approvalWatch = nil
+        approvalWatchKind = nil
+    }
+
+    private func watchApproval(_ kind: ApprovalWatchKind) {
+        guard approvalWatchKind != kind else { return }
+        stopApprovalWatch()
+        approvalWatchKind = kind
+        let fromSetup = setup
+        approvalWatch = Task { [weak self] in
+            let deadline = DispatchTime.now() + .seconds(300)
+            while !Task.isCancelled, DispatchTime.now() < deadline {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                guard !self.sleeping, !self.preparingDependency, !self.checkingDependencies else { continue }
+                let ready = await Task.detached(priority: .utility) {
+                    switch kind {
+                    case .backgroundService: return Dependencies.inspectService(fromSetup: fromSetup).path != nil
+                    case .extensionApproval:
+                        if case .loaded = MacFUSEExtension.inspect() { return true }
+                        return false
+                    }
+                }.value
+                guard !Task.isCancelled else { return }
+                if ready { await self.checkDependencies() }
+            }
+            guard !Task.isCancelled else { return }
+            self?.stopApprovalWatch()
         }
     }
 
@@ -1583,28 +1696,45 @@ final class AppModel: ObservableObject {
             defer { if activity == .choosingCopy { activity = nil } }
             let picker = NSOpenPanel()
             picker.title = language.text("copy.chooseSource")
+            picker.message = language.text("copy.defaultDestination", selected.name)
             picker.prompt = language.text("button.choose")
             picker.canChooseFiles = true
             picker.canChooseDirectories = true
             picker.allowsMultipleSelection = true
+            let chooseOtherFolder = NSButton(checkboxWithTitle: language.text("copy.chooseOtherFolder"),
+                                             target: nil, action: nil)
+            chooseOtherFolder.sizeToFit()
+            picker.accessoryView = chooseOtherFolder
+            picker.isAccessoryViewDisclosed = true
             guard await picker.begin() == .OK, !picker.urls.isEmpty else { return }
             let sources = picker.urls
 
-            let destination = NSOpenPanel()
-            destination.title = language.text("copy.chooseDestination", selected.name)
-            destination.prompt = language.text("copy.start")
-            destination.directoryURL = URL(fileURLWithPath: mount.path, isDirectory: true)
-            destination.canChooseFiles = false
-            destination.canChooseDirectories = true
-            destination.canCreateDirectories = false
-            guard await destination.begin() == .OK, let directory = destination.url else { return }
+            let root = URL(fileURLWithPath: mount.path, isDirectory: true)
+            var directory = root
+            if chooseOtherFolder.state == .on {
+                let destination = NSOpenPanel()
+                destination.title = language.text("copy.chooseDestination", selected.name)
+                destination.prompt = language.text("copy.start")
+                destination.directoryURL = root
+                destination.canChooseFiles = false
+                destination.canChooseDirectories = true
+                destination.canCreateDirectories = false
+                guard await destination.begin() == .OK, let selectedDirectory = destination.url else { return }
+                directory = selectedDirectory
+            }
             guard !isPaused(selected) else { return }
             copy(sources, to: directory, on: selected)
         }
     }
 
     func showVolume() {
-        guard !preview, let selected, let mount = selected.mount, canOpenInFinder(selected) else { return }
+        guard let selected else { return }
+        showVolume(diskID: selected.id)
+    }
+
+    func showVolume(diskID: UInt64) {
+        guard !preview, let target = disks.first(where: { $0.id == diskID }),
+              let mount = target.mount, canOpenInFinder(target) else { return }
         NSWorkspace.shared.open(URL(fileURLWithPath: mount.path, isDirectory: true))
     }
 

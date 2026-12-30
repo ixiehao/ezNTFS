@@ -137,10 +137,16 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             let diskItem = NSMenuItem(title: model.diskLabel(disk), action: nil, keyEquivalent: "")
             let actions = NSMenu()
             actions.autoenablesItems = false
-            let mount = item(language.text("disk.mount"), #selector(mountDisk(_:)))
-            mount.representedObject = NSNumber(value: disk.id)
-            mount.isEnabled = disk.canMountReadWrite && !model.isPaused(disk) && model.activity == nil
-            actions.addItem(mount)
+            if !disk.isWritable {
+                let mount = item(language.text("disk.mount"), #selector(mountDisk(_:)))
+                mount.representedObject = NSNumber(value: disk.id)
+                mount.isEnabled = disk.canMountReadWrite && !model.isPaused(disk) && model.activity == nil
+                actions.addItem(mount)
+            }
+            let finder = item(language.text("disk.finder"), #selector(openDiskInFinder(_:)))
+            finder.representedObject = NSNumber(value: disk.id)
+            finder.isEnabled = model.activity == nil && model.canOpenInFinder(disk)
+            actions.addItem(finder)
             let eject = item(language.text("disk.eject"), #selector(ejectDisk(_:)))
             eject.representedObject = NSNumber(value: disk.id)
             eject.isEnabled = model.activity == nil && !model.isConfirmingMountOnDevice(disk)
@@ -242,7 +248,14 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
     }
 
     @objc private func mountDisk(_ sender: NSMenuItem) {
-        if let id = sender.representedObject as? NSNumber { model.startMount(diskID: id.uint64Value) }
+        if let id = sender.representedObject as? NSNumber {
+            model.startMount(diskID: id.uint64Value)
+            if model.activity == nil { showWorkspace() }
+        }
+    }
+
+    @objc private func openDiskInFinder(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? NSNumber { model.showVolume(diskID: id.uint64Value) }
     }
 
     @objc private func ejectDisk(_ sender: NSMenuItem) {

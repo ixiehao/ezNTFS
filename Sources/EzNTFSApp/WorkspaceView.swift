@@ -306,6 +306,7 @@ struct WorkspaceView: View {
         if model.needsRecoveryVerification(disk) { return (language.text("disk.recoveryPending"), .orange) }
         if model.isMountConfirmationPending(disk) { return (language.text("disk.mountConfirmationPending"), .orange) }
         if model.isPaused(disk) { return (language.text("disk.attention"), .red) }
+        if model.isWaitingForMount(disk) { return (language.text("disk.waitingMount"), .secondary) }
         if disk.isWritable { return (language.text("disk.writable"), readyColor) }
         guard let mount = disk.mount else { return (language.text("disk.unmounted"), .secondary) }
         let caution = scheme == .dark ? Color.yellow : Color(red: 0.56, green: 0.32, blue: 0.04)
@@ -653,6 +654,9 @@ struct WorkspaceSettingsView: View {
                                     get: { model.loginStatus == .enabled || model.loginStatus == .requiresApproval },
                                     set: { model.setLogin($0) }
                                   ))
+                    if model.loginStatus == .requiresApproval {
+                        Button(language.text("health.action.reopenService"), action: model.openLoginItems)
+                    }
                 } else {
                     Button(language.text("settings.legacyLoginItems"), action: model.openLegacyLoginItems)
                         .help(language.text("settings.legacyLoginHint"))

@@ -4,6 +4,15 @@ import Foundation
 import Testing
 
 struct DependencyTests {
+    @Test func queuedInstallerExitBelongsToTheOriginalInstallerStep() {
+        var request = DependencyCheckRequest()
+        request.merge(startInstall: false, closedInstallerStep: .macFUSE)
+        request.merge(startInstall: true, closedInstallerStep: nil)
+        #expect(request.startInstall)
+        #expect(request.installerClosed(for: .macFUSE))
+        #expect(!request.installerClosed(for: .mainInstaller))
+        #expect(!request.installerClosed(for: nil))
+    }
     #if EZNTFS_MONTEREY_PREVIEW
     @Test(.enabled(if: ProcessInfo.processInfo.environment["EZNTFS_TEST_IMAGE_TEMPLATE"] != nil))
     func reconnectsTheBundledTestDiskWithTheSameAutoMountIdentity() throws {

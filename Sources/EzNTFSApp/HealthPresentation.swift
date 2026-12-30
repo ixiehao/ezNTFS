@@ -178,14 +178,15 @@ struct HealthPresentation {
             stage = .awaitingService
         } else if preparing {
             stage = .preparing
-        } else if extensionNeedsPermission {
-            stage = .extensionBlocked
         } else if let step {
             stage = .step(step)
-        } else if isExtensionUnavailable(environment) {
-            stage = .extensionUnknown
+        } else if extensionNeedsPermission && (environment?.extensionApproval == .awaitingApproval
+                    || model.needsExtensionApproval || environment?.fullDiskAccess != .denied) {
+            stage = .extensionBlocked
         } else if !setup && report?.service.path != nil && environment?.fullDiskAccess == .denied {
             stage = .fullDiskAccessDenied
+        } else if isExtensionUnavailable(environment) {
+            stage = .extensionUnknown
         } else if !setup && report?.service.path != nil && isFullDiskAccessUnavailable(environment) {
             stage = .fullDiskAccessUnknown
         } else if setup {
@@ -244,7 +245,7 @@ struct HealthPresentation {
                                                     ? "health.hero.awaitingFuseDetail"
                                                     : "health.hero.awaitingInstallerDetail"))
         case .awaitingService:
-            hero = HealthHero(tone: .accent, icon: .pending, spinner: false,
+            hero = HealthHero(tone: .accent, icon: .pending, spinner: model.waitingForBackgroundService,
                               title: language.text("health.hero.awaitingServiceTitle"),
                               detail: language.text("health.hero.awaitingServiceDetail"))
         case .preparing:
@@ -252,7 +253,7 @@ struct HealthPresentation {
                               title: language.text("health.hero.preparingTitle"),
                               detail: language.text("health.hero.preparingDetail"))
         case .extensionBlocked:
-            hero = HealthHero(tone: .attention, icon: .error, spinner: false,
+            hero = HealthHero(tone: .attention, icon: .error, spinner: model.waitingForExtensionApproval,
                               title: language.text("health.hero.allowExtensionTitle"),
                               detail: language.text(Self.extensionPermissionDetailKey))
         case .step(.macFUSE):
@@ -454,7 +455,7 @@ struct HealthPresentation {
             rows.append(operatingSystemRow(environment.operatingSystem, language: language, checking: checking))
         }
         rows.append(macFUSERow(report: report.macFUSE, environment: environment, language: language,
-                               checking: checking, showPath: setupDetails))
+                               checking: checking, showPath: setupDetails, showExtensionSteps: model.dependencyStep == nil))
         rows.append(ntfs3gRow(report.ntfs3g, language: language, checking: checking, showPath: setupDetails))
         rows.append(serviceRow(report.service, language: language, checking: checking, showPath: setupDetails))
         if let environment, !setup {
@@ -482,7 +483,8 @@ struct HealthPresentation {
     }
 
     private static func macFUSERow(report: DependencyStatus, environment: SystemEnvironmentReport?,
-                                   language: AppLanguage, checking: Bool, showPath: Bool) -> HealthRow {
+                                   language: AppLanguage, checking: Bool, showPath: Bool,
+                                   showExtensionSteps: Bool) -> HealthRow {
         let title = language.text("health.item.fuse")
         let purpose = language.text("health.item.fuse.what")
         switch report {
@@ -522,13 +524,15 @@ struct HealthPresentation {
                 detail.insert(language.text("health.extensionDetail", language.text("health.awaitingApproval")), at: 0)
                 return HealthRow(identifier: "health-row-fuse", title: title, purpose: purpose,
                                  pill: language.text("health.awaitingPill"), tone: .attention, icon: .error,
-                                 step: language.text(Self.awaitingStepKey), link: .macFUSEWebsite,
+                                 step: showExtensionSteps ? language.text(Self.awaitingStepKey) : nil,
+                                 link: showExtensionSteps ? .macFUSEWebsite : nil,
                                  detail: detail.joined(separator: "\n"), isChecking: checking)
             case .notLoaded:
                 detail.insert(language.text("health.extensionDetail", language.text("health.notLoaded")), at: 0)
                 return HealthRow(identifier: "health-row-fuse", title: title, purpose: purpose,
                                  pill: language.text("health.notLoadedPill"), tone: .attention, icon: .error,
-                                 step: language.text("health.fuse.notLoadedStep"), link: .macFUSEWebsite,
+                                 step: showExtensionSteps ? language.text("health.fuse.notLoadedStep") : nil,
+                                 link: showExtensionSteps ? .macFUSEWebsite : nil,
                                  detail: detail.joined(separator: "\n"), isChecking: checking)
             case .unavailable(let cause):
                 detail.insert(language.text("health.extensionDetail", language.text("health.unavailable")), at: 0)
