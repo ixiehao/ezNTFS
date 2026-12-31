@@ -56,6 +56,18 @@ Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内�
 
 修复依赖时，可从「环境检查 → 安装或修复依赖」进入。硬盘正在使用时，先安全弹出再重试。
 
+### 使用 Homebrew 安装
+
+项目提供用于官方安装引导的 Homebrew Cask。运行以下命令即可获取安装引导。
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+Homebrew 会选择该 Mac 对应的签名 Setup ZIP 并校验 SHA-256。在安装引导中完成 macFUSE、管理员授权和所需的 macOS 权限步骤。运行 `brew upgrade --cask ixiehao/ezntfs/ezntfs-setup` 后重新打开引导，即可升级应用和挂载服务。Homebrew 管理的是安装引导，卸载 Cask 只移除该引导。
+
 ## 使用
 
 - 想从 Mac 往硬盘里存文件，先选择「挂载读写」，再点「在访达中打开」。如果硬盘由其他 NTFS 驱动接管，先正常卸载。
@@ -88,6 +100,7 @@ Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内�
 ## 帮助
 
 - 如果 macOS 拒绝访问硬盘，在 ezNTFS 中点「打开完全磁盘访问权限」。列表里没有 Service.app 时，点击「＋」后按 **Command + Shift + G**（⇧⌘G），输入 `/Library/Application Support/ezNTFS/Service.app`，添加并开启 Service.app 的权限。返回环境检查，点「重新检查」。若此前挂载失败，再点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
+- 开发版可通过「帮助 → 复制诊断报告」复制环境与磁盘状态摘要，报告不会包含磁盘名称、序列号、文件路径或原始错误。安装后的命令行工具也支持 `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`。
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同一位开发者的其他应用

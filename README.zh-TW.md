@@ -47,6 +47,18 @@ Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核�
 
 從 0.5.x 更新時，請執行完整的 1.0.0 安裝套件以更新所有元件。掛載服務的簽署身分已變更，macOS 可能要求重新授予 Service.app 完整磁碟存取權限。請依照[權限設定說明（簡體中文）](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
 
+### 使用 Homebrew 安裝
+
+可以透過 Homebrew 取得官方安裝引導。
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+Homebrew 會選擇對應晶片架構的簽名套件並驗證 SHA-256。請依引導完成安裝、macFUSE 與 macOS 授權。升級 Cask 後請重新開啟引導，解除安裝 Cask 只會移除安裝引導。
+
 ## 使用方式
 
 - 若要從 Mac 將檔案寫入硬碟，先選擇「掛載讀寫」，再於 Finder 中開啟磁碟。若磁碟已由其他 NTFS 驅動程式掛載，請先卸載。

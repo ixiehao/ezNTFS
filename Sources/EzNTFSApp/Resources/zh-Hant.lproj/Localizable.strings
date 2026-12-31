@@ -353,3 +353,6 @@
 "error.retryEject" = "重試退出";
 "error.ejectBusy" = "磁碟仍處於正常掛載狀態。請關閉正在使用它的檔案或 App，再重試退出。";
 "error.disconnectUnconfirmed" = "「%@」已斷開，但尚未確認最終寫入狀態。請保留原始檔案，重新連接後核對最近的變更。";
+
+"menu.copyReport" = "複製診斷報告";
+"menu.volumeStatus" = "%@ 個讀寫 / %@ 個已連接";

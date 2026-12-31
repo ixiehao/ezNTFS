@@ -353,3 +353,6 @@
 "error.retryEject" = "Réessayer l’éjection";
 "error.ejectBusy" = "Le disque est toujours monté normalement. Fermez les fichiers et applications qui l’utilisent, puis réessayez de l’éjecter.";
 "error.disconnectUnconfirmed" = "« %@ » a été déconnecté avant la confirmation des dernières écritures. Conservez les originaux et vérifiez les modifications après reconnexion.";
+
+"menu.copyReport" = "Copier le rapport de diagnostic";
+"menu.volumeStatus" = "%@ en lecture-écriture / %@ connectés";

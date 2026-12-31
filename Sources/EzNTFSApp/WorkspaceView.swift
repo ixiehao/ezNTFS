@@ -301,16 +301,17 @@ struct WorkspaceView: View {
     }
 
     private func diskState(_ disk: ExternalVolume) -> (label: String, color: Color) {
-        if model.activityVolume == disk.id, model.activity == .mounting { return (language.text("disk.mounting"), .secondary) }
-        if model.activityVolume == disk.id, model.activity == .ejecting { return (language.text("disk.ejecting"), .secondary) }
-        if model.needsRecoveryVerification(disk) { return (language.text("disk.recoveryPending"), .orange) }
-        if model.isMountConfirmationPending(disk) { return (language.text("disk.mountConfirmationPending"), .orange) }
-        if model.isPaused(disk) { return (language.text("disk.attention"), .red) }
-        if model.isWaitingForMount(disk) { return (language.text("disk.waitingMount"), .secondary) }
-        if disk.isWritable { return (language.text("disk.writable"), readyColor) }
-        guard let mount = disk.mount else { return (language.text("disk.unmounted"), .secondary) }
-        let caution = scheme == .dark ? Color.yellow : Color(red: 0.56, green: 0.32, blue: 0.04)
-        return (mount.readOnly ? language.text("disk.readOnly") : language.text("disk.otherDriver"), caution)
+        let key = model.diskStateKey(disk)
+        let color: Color
+        switch key {
+        case "disk.writable": color = readyColor
+        case "disk.recoveryPending", "disk.mountConfirmationPending": color = .orange
+        case "disk.attention": color = .red
+        case "disk.readOnly", "disk.otherDriver":
+            color = scheme == .dark ? .yellow : Color(red: 0.56, green: 0.32, blue: 0.04)
+        default: color = .secondary
+        }
+        return (language.text(key), color)
     }
 
     private func errorBanner(_ message: String, warning: AppModel.DriverWarning? = nil) -> some View {

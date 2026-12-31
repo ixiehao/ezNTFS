@@ -353,3 +353,6 @@
 "error.retryEject" = "重试弹出";
 "error.ejectBusy" = "硬盘仍处于正常挂载状态。请关闭正在使用它的文件或应用，再重试弹出。";
 "error.disconnectUnconfirmed" = "「%@」已断开，但尚未确认最终写入状态。请保留源文件，重新连接后核对最近的更改。";
+
+"menu.copyReport" = "复制诊断报告";
+"menu.volumeStatus" = "%@ 个读写 / %@ 个已连接";

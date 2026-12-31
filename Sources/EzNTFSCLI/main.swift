@@ -21,6 +21,16 @@ enum CLI {
             print("macFUSE\t\(report.macFUSE.summary)")
             print("NTFS-3G\t\(report.ntfs3g.summary)")
             print("挂载服务\t\(report.service.summary)")
+        case "diagnose" where args.count == 1:
+            let dependencies = Dependencies.inspect()
+            let environment = SystemEnvironment.inspect(macFUSE: dependencies.macFUSE)
+            let app = Bundle(url: Dependencies.installedApp)
+            // The CLI may be invoked directly, so its own main bundle may not contain app metadata.
+            print(DiagnosticReport.render(
+                version: app?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                build: app?.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+                dependencies: dependencies, environment: environment,
+                disks: try? Disks.scan(known: RememberedDisks.load(preferences))), terminator: "")
         case "scan" where args.count == 1:
             for volume in try Disks.scan(known: RememberedDisks.load(preferences)) {
                 print("\(volume.partition)\t\(volume.name)\t\(volume.mount?.kind ?? "unmounted")\t\(volume.isWritable ? "rw" : "ro")")
@@ -70,7 +80,7 @@ enum CLI {
     }
 
     static func usage() -> EZError {
-        EZError("ezntfs-tool dependencies | scan | bind <设备编号> | mount <设备编号> | eject <设备编号> | copy <设备编号> <目标文件夹> <源...> | verify-image <临时镜像> [--driver <测试驱动>]")
+        EZError("ezntfs-tool dependencies | diagnose | scan | bind <设备编号> | mount <设备编号> | eject <设备编号> | copy <设备编号> <目标文件夹> <源...> | verify-image <临时镜像> [--driver <测试驱动>]")
     }
 
     static func report(_ receipt: CopyReceipt) {

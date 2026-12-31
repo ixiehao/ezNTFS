@@ -353,3 +353,6 @@
 "error.retryEject" = "Reintentar expulsión";
 "error.ejectBusy" = "El disco sigue montado normalmente. Cierra los archivos o aplicaciones que lo usan y vuelve a intentar la expulsión.";
 "error.disconnectUnconfirmed" = "«%@» se desconectó antes de confirmar las escrituras finales. Conserva los originales y comprueba los cambios recientes al volver a conectarlo.";
+
+"menu.copyReport" = "Copiar informe de diagnóstico";
+"menu.volumeStatus" = "%@ con escritura / %@ conectados";

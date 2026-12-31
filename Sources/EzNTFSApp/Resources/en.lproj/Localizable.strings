@@ -353,3 +353,6 @@
 "error.retryEject" = "Retry Eject";
 "error.ejectBusy" = "The disk is still mounted normally. Close the files or apps using it, then retry ejecting.";
 "error.disconnectUnconfirmed" = "“%@” disappeared before its final write status was confirmed. Keep the originals and check recent changes after reconnecting.";
+
+"menu.copyReport" = "Copy Diagnostic Report";
+"menu.volumeStatus" = "%@ read-write / %@ connected";

@@ -47,6 +47,18 @@ Apple Silicon Mac에서 macFUSE를 처음 사용한다면 [타사 커널 확장 
 
 0.5.x에서 업그레이드하는 경우 전체 1.0.0 설치 프로그램을 실행해 모든 구성 요소를 업데이트하세요. 마운트 서비스의 서명 ID가 변경되었으므로 macOS에서 Service.app에 전체 디스크 접근 권한을 다시 부여해야 할 수 있습니다. [권한 설정 안내(영어)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)를 따르세요.
 
+### Homebrew로 설치
+
+다음 명령으로 공식 설치 도우미를 받을 수 있습니다.
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+Homebrew는 Mac에 맞는 서명된 ZIP을 선택하고 SHA-256을 검증합니다. 설치 도우미에서 macFUSE와 ezNTFS 설치 및 macOS 권한 설정을 완료하세요. Cask 업데이트 후에는 설치 도우미를 다시 열어 주세요. Cask를 제거하면 설치 도우미만 삭제됩니다.
+
 ## 사용 방법
 
 - Mac의 파일을 디스크에 복사하거나 저장하려면 **읽기 및 쓰기로 마운트**를 선택하고 Finder에서 디스크를 여세요. 디스크가 다른 NTFS 드라이버로 마운트되어 있다면 먼저 마운트를 해제하세요.

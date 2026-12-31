@@ -99,6 +99,9 @@ struct DependencyHealthView: View {
             if let footnote = presentation.footnote {
                 footnoteView(footnote)
             }
+            Button(language.text("menu.copyReport"), action: model.copyDiagnosticReport)
+                .buttonStyle(ConsoleButtonStyle(prominent: false))
+                .accessibilityIdentifier("health-copy-report")
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 16)

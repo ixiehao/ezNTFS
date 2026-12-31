@@ -11,7 +11,8 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
     private var window: NSWindow!
     private var statusItem: NSStatusItem?
     private var languageObserver: AnyCancellable?
-    private var warningObserver: AnyCancellable?
+    private var statusObserver: AnyCancellable?
+    private var lastStatusPresentation: [String] = []
     private let settingsItem = NSToolbarItem.Identifier("ezNTFS.settings")
     private let settingsPopover = NSPopover()
     private let updates = AppUpdates()
@@ -50,23 +51,14 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             window.toolbar = toolbar
             window.toolbarStyle = .unifiedCompact
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            warningObserver = model.$driverWarnings.map { !$0.isEmpty }.removeDuplicates().sink { [weak self] warning in
-                let name = warning ? TablerIcon.error.rawValue : "menu-drive-mark"
-                if let image = IconTemplate.image(named: name)?.copy() as? NSImage {
-                    image.size = NSSize(width: warning ? 15 : 19, height: 15)
-                    image.isTemplate = true
-                    item.button?.image = image
-                    item.button?.title = ""
-                } else {
-                    item.button?.image = nil
-                    item.button?.title = warning ? "NTFS !" : "NTFS"
-                }
-                item.button?.setAccessibilityLabel(warning ? self?.language.text("disk.attention") : "ezNTFS")
-            }
             let menu = NSMenu()
             menu.delegate = self
             item.menu = menu
             statusItem = item
+            updateStatusItem()
+            statusObserver = model.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] in
+                self?.updateStatusItem()
+            }
         }
         updateMainMenu(language)
         languageObserver = model.$language.dropFirst().sink { [weak self] language in
@@ -123,21 +115,50 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
         return true
     }
 
+    private func updateStatusItem() {
+        guard let button = statusItem?.button else { return }
+        let name = model.menuStatusIcon
+        let count = model.disks.isEmpty ? "" : String(model.disks.count)
+        let accessibilityTitle = model.menuAccessibilityTitle
+        let presentation = [name, count, accessibilityTitle]
+        guard presentation != lastStatusPresentation else { return }
+        lastStatusPresentation = presentation
+        if let image = IconTemplate.image(named: name)?.copy() as? NSImage {
+            image.size = NSSize(width: name == "menu-drive-mark" ? 19 : 15, height: 15)
+            image.isTemplate = true
+            button.image = image
+            button.imagePosition = count.isEmpty ? .imageOnly : .imageLeading
+            button.title = count
+        } else {
+            button.image = nil
+            let fallback = name == TablerIcon.error.rawValue ? "NTFS !" : "NTFS"
+            button.title = [fallback, count].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        button.toolTip = accessibilityTitle
+        button.setAccessibilityLabel(accessibilityTitle)
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         menu.addItem(item(language.text("menu.open"), #selector(showWorkspace)))
-        if let warning = model.driverWarnings.first {
-            menu.addItem(item(language.text(warning.titleKey), #selector(showWorkspace)))
+        menu.addItem(item(model.menuStatusTitle, #selector(showWorkspace)))
+        if let activity = model.menuActivityTitle {
+            menu.addItem(NSMenuItem(title: activity, action: nil, keyEquivalent: ""))
         }
         menu.addItem(.separator())
-        if model.disks.isEmpty {
+        if model.menuInventoryAvailable && model.disks.isEmpty && !model.waitingToDisconnect {
             menu.addItem(NSMenuItem(title: language.text("menu.noVolumes"), action: nil, keyEquivalent: ""))
         }
         for disk in model.disks {
-            let diskItem = NSMenuItem(title: model.diskLabel(disk), action: nil, keyEquivalent: "")
+            let diskItem = NSMenuItem(title: model.menuDiskLabel(disk), action: nil, keyEquivalent: "")
             let actions = NSMenu()
             actions.autoenablesItems = false
-            if !disk.isWritable {
+            if model.needsRecoveryVerification(disk) {
+                let verify = item(language.text("disk.verifyRecover"), #selector(verifyDisk(_:)))
+                verify.representedObject = NSNumber(value: disk.id)
+                verify.isEnabled = model.canVerifyAndRecover(disk)
+                actions.addItem(verify)
+            } else if !disk.isWritable {
                 let mount = item(language.text("disk.mount"), #selector(mountDisk(_:)))
                 mount.representedObject = NSNumber(value: disk.id)
                 mount.isEnabled = disk.canMountReadWrite && !model.isPaused(disk) && model.activity == nil
@@ -155,6 +176,8 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             menu.addItem(diskItem)
         }
         menu.addItem(.separator())
+        menu.addItem(item(language.text("menu.dependencies"), #selector(showDependencies)))
+        menu.addItem(item(language.text("menu.copyReport"), #selector(copyDiagnosticReport)))
         menu.addItem(item(language.text("update.check"), #selector(checkForUpdates)))
         if updates.availableRelease != nil { menu.addItem(item(language.text("update.releasePage"), #selector(openRelease))) }
         menu.addItem(item(language.text("menu.about"), #selector(showAbout)))
@@ -197,6 +220,7 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
             let help = NSMenu(title: language.text("menu.help"))
             help.addItem(item(language.text("update.check"), #selector(checkForUpdates)))
             help.addItem(item(language.text("menu.dependencies"), #selector(showDependencies)))
+            help.addItem(item(language.text("menu.copyReport"), #selector(copyDiagnosticReport)))
             if updates.availableRelease != nil { help.addItem(item(language.text("update.releasePage"), #selector(openRelease))) }
             let helpItem = NSMenuItem()
             helpItem.submenu = help
@@ -227,6 +251,14 @@ final class LegacyApplication: Lifecycle, NSMenuDelegate, NSToolbarDelegate {
     @objc private func showDependencies() {
         showWorkspace()
         model.openDependencyHealth()
+    }
+
+    @objc private func copyDiagnosticReport() { model.copyDiagnosticReport() }
+
+    @objc private func verifyDisk(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? NSNumber else { return }
+        showWorkspace()
+        model.verifyAndRecover(diskID: id.uint64Value)
     }
 
     @objc private func showAbout() { showAboutPanel(model: model) }

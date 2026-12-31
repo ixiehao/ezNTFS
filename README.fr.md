@@ -47,6 +47,18 @@ Une fois l’installation terminée, ouvrez ezNTFS et suivez les indications de 
 
 Si vous passez d’une version 0.5.x à cette version, utilisez l’installateur complet de la version 1.0.0 pour mettre à jour tous les composants. macOS peut vous demander d’accorder de nouveau l’accès complet au disque à Service.app en raison de la nouvelle identité de signature du service de montage. Suivez [les étapes d’autorisation (en anglais)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
 
+### Installer avec Homebrew
+
+Utilisez ces commandes pour obtenir l’assistant officiel.
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+Homebrew choisit le ZIP signé correspondant à votre Mac et vérifie son empreinte SHA-256. Suivez l’assistant pour installer macFUSE et ezNTFS et accorder les autorisations de macOS. Après une mise à jour du cask, rouvrez l’assistant. La désinstallation du cask supprime uniquement l’assistant.
+
 ## Utiliser ezNTFS
 
 - Pour copier ou enregistrer des fichiers du Mac sur le disque, choisissez **Monter en lecture et écriture**, puis ouvrez-le dans le Finder. Si un autre pilote NTFS utilise le disque, démontez-le au préalable.

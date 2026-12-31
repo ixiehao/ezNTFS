@@ -56,6 +56,18 @@ Upgrading from 0.5.x? Run the full 1.0.0 installer to update all components. The
 
 For repairs, use **Environment Check → Install or Repair Dependencies** from the installed app. If an external disk is busy, safely eject it and retry.
 
+### Install with Homebrew
+
+The ezNTFS repository provides a Homebrew tap for its official setup assistant. Run the following commands.
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+The cask selects the signed setup ZIP for your Mac and verifies its SHA-256. Complete installation in the setup assistant, including any macFUSE, administrator or macOS permission prompts. After `brew upgrade --cask ixiehao/ezntfs/ezntfs-setup`, reopen the assistant to upgrade the installed app and service. Homebrew manages only the setup assistant; uninstalling the cask removes that assistant.
+
 ## Use
 
 - To copy or save files from Mac onto the drive, choose **Mount Read-Write**, then **Open in Finder**. Unmount it first if another NTFS driver is using it.
@@ -88,6 +100,7 @@ The v1.0.0 download includes English, Simplified Chinese, Traditional Chinese, F
 ## Help
 
 - If macOS blocks disk access, click **Open Full Disk Access** in ezNTFS. If Service.app is missing from the list, click **+**, press **Command + Shift + G** (⇧⌘G), and enter `/Library/Application Support/ezNTFS/Service.app`. Add and enable Service.app, return to Environment Check and click **Check Again**. If mounting previously failed, click **Retry Mount**. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
+- In development builds, use **Help → Copy Diagnostic Report** to copy an environment and disk-state summary suitable for sharing. The report omits disk names, serial numbers, file paths and raw errors. The installed CLI also supports `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`.
 - Use **Help → Check for Updates** for the latest stable release. Choose your preferred language from the **Language** menu. [Report an issue](https://github.com/ixiehao/ezNTFS/issues)
 
 ## More apps from the same developer

@@ -56,6 +56,18 @@ Apple シリコン Mac で macFUSE を初めて使用する場合は、[サー�
 
 インストール後は、アプリの環境チェックから修復できます。外付けディスクを使用中の場合は、安全に取り出してから再試行してください。
 
+### Homebrew でインストール
+
+次のコマンドで公式セットアップアプリを入手できます。
+
+```sh
+brew tap ixiehao/ezntfs https://github.com/ixiehao/ezNTFS.git
+brew install --cask ixiehao/ezntfs/ezntfs-setup
+open -a "Install ezNTFS"
+```
+
+Homebrew は Mac に対応する署名済み ZIP を選択し、SHA-256 を検証します。セットアップで macFUSE と ezNTFS をインストールし、macOS の許可操作を行ってください。Cask の更新後はセットアップを再度開きます。Cask の削除ではセットアップアプリのみが削除されます。
+
 ## 使い方
 
 - Mac からドライブにファイルを書き込むには、「読み書きでマウント」を選んで Finder で開きます。別の NTFS ドライバを使用中の場合は、先にアンマウントしてください。

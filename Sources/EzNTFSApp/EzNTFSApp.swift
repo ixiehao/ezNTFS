@@ -204,6 +204,7 @@ struct EzNTFSApp: App {
                     model.openDependencyHealth()
                 }
                 .disabled(model.setup)
+                Button(model.language.text("menu.copyReport"), action: model.copyDiagnosticReport)
                 viewReleaseButton
             }
         }
@@ -212,16 +213,23 @@ struct EzNTFSApp: App {
     private var statusMenu: some Scene {
         MenuBarExtra(isInserted: .constant(!model.setup)) {
             Button(model.language.text("menu.open"), action: showWorkspace)
-            if let warning = model.driverWarnings.first {
-                Button(model.language.text(warning.titleKey), action: showWorkspace)
+            Button(model.menuStatusTitle, action: showWorkspace)
+            if let activity = model.menuActivityTitle {
+                Text(activity)
             }
             Divider()
-            if model.disks.isEmpty {
+            if model.menuInventoryAvailable && model.disks.isEmpty && !model.waitingToDisconnect {
                 Text(model.language.text("menu.noVolumes"))
             }
             ForEach(model.disks) { disk in
-                Menu(model.diskLabel(disk)) {
-                    if !disk.isWritable {
+                Menu(model.menuDiskLabel(disk)) {
+                    if model.needsRecoveryVerification(disk) {
+                        Button(model.language.text("disk.verifyRecover")) {
+                            showWorkspace()
+                            model.verifyAndRecover(diskID: disk.id)
+                        }
+                        .disabled(!model.canVerifyAndRecover(disk))
+                    } else if !disk.isWritable {
                         Button(model.language.text("disk.mount")) {
                             model.startMount(diskID: disk.id)
                             if model.activity == nil { showWorkspace() }
@@ -235,15 +243,22 @@ struct EzNTFSApp: App {
                 }
             }
             Divider()
+            Button(model.language.text("menu.dependencies")) {
+                showWorkspace()
+                model.openDependencyHealth()
+            }
+            Button(model.language.text("menu.copyReport"), action: model.copyDiagnosticReport)
             checkUpdatesButton
             viewReleaseButton
             Button(model.language.text("menu.about")) { lifecycle.showAboutPanel(model: model) }
             Button(model.language.text("menu.quit")) { NSApp.terminate(nil) }
                 .disabled(model.activity != nil)
         } label: {
-            IconTemplate.view(named: model.driverWarnings.isEmpty ? "menu-drive-mark" : TablerIcon.error.rawValue,
-                              width: 19, height: 15)
-                .accessibilityLabel(model.driverWarnings.first.map { model.language.text($0.titleKey) } ?? "ezNTFS")
+            HStack(spacing: 3) {
+                IconTemplate.view(named: model.menuStatusIcon, width: 19, height: 15)
+                if !model.disks.isEmpty { Text(String(model.disks.count)).monospacedDigit() }
+            }
+            .accessibilityLabel(model.menuAccessibilityTitle)
         }
         .menuBarExtraStyle(.menu)
     }

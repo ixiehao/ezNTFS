@@ -17,5 +17,6 @@ let package = Package(
         .executableTarget(name: "EzNTFSCLI", dependencies: ["EzNTFSCore"]),
         .executableTarget(name: "EzNTFSService", dependencies: ["EzNTFSCore"]),
         .testTarget(name: "EzNTFSCoreTests", dependencies: ["EzNTFSCore"]),
+        .testTarget(name: "EzNTFSAppTests", dependencies: ["EzNTFSApp"]),
     ]
 )

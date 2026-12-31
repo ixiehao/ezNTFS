@@ -102,6 +102,7 @@ final class AppModel: ObservableObject {
     private var operationRevision: UInt64 = 0
     private var refreshInProgress = false
     private var displayingScanError = false
+    @Published private var hasDiskInventory = false
     private var ejectNoticeDevice: UInt64?
     struct DriverWarning: Equatable {
         enum Scope: Hashable {
@@ -475,6 +476,95 @@ final class AppModel: ObservableObject {
         return receipt
     }
 
+    var menuActivityTitle: String? {
+        let key: String
+        switch activity {
+        case .mounting: key = "disk.mounting"
+        case .ejecting: key = "disk.ejecting"
+        case .choosingCopy: key = "copy.chooseSource"
+        case .copying: key = progress?.stage == .checking ? "copy.checking" : "copy.copying"
+        case .testingImage: key = "testImage.title"
+        case .verifying: key = "recovery.title"
+        case .checkingCopy: key = "copy.checking"
+        case nil: return preparingDependency ? language.text("health.hero.preparingTitle") : nil
+        }
+        return language.text(key)
+    }
+
+    var menuInventoryAvailable: Bool { preview || hasDiskInventory }
+
+    private var menuStatusIssue: (title: String, icon: TablerIcon)? {
+        if let warning = driverWarnings.first { return (language.text(warning.titleKey), .error) }
+        if isError, let message { return (language.resolve(message), .error) }
+        if systemReport?.operatingSystem.isSupported == false {
+            return (language.text("health.osUnsupportedTitle"), .error)
+        }
+        if dependencyReport?.canMountReadWrite == false {
+            return (language.text("health.mountNotReady"), .error)
+        }
+        if let systemReport {
+            if systemReport.fullDiskAccess == .denied { return (language.text("health.fullDiskAccessTitle"), .error) }
+            switch systemReport.extensionApproval {
+            case .awaitingApproval, .notLoaded: return (language.text("health.hero.allowExtensionTitle"), .error)
+            case .unavailable: return (language.text("health.hero.extensionUnknownTitle"), .pending)
+            case .loaded: break
+            }
+            if case .unavailable = systemReport.fullDiskAccess {
+                return (language.text("health.hero.fdaUnknownTitle"), .pending)
+            }
+        }
+        return nil
+    }
+
+    var menuStatusTitle: String {
+        if let issue = menuStatusIssue { return issue.title }
+        if checkingDependencies || !menuInventoryAvailable { return language.text("health.pill.checking") }
+        if waitingToDisconnect { return language.text("disk.ejected") }
+        return language.text("menu.volumeStatus", String(disks.filter { $0.isWritable && !isPaused($0) }.count),
+                             String(disks.count))
+    }
+
+    var menuStatusIcon: String {
+        if let issue = menuStatusIssue { return issue.icon.rawValue }
+        if activity != nil || preparingDependency || checkingDependencies || !menuInventoryAvailable { return TablerIcon.pending.rawValue }
+        if waitingToDisconnect || (!disks.isEmpty && disks.allSatisfy({ $0.isWritable && !isPaused($0) })) {
+            return TablerIcon.checked.rawValue
+        }
+        return "menu-drive-mark"
+    }
+
+    var menuAccessibilityTitle: String {
+        (["ezNTFS", menuStatusTitle] + [menuActivityTitle].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    func copyDiagnosticReport() {
+        let report = DiagnosticReport.render(
+            version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+            build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+            dependencies: dependencyReport, environment: systemReport,
+            disks: setup || !menuInventoryAvailable ? nil : disks,
+            warningCount: driverWarnings.count, pausedCount: disks.filter { isPaused($0) }.count,
+            checking: checkingDependencies)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(report, forType: .string)
+    }
+
+    func diskStateKey(_ disk: ExternalVolume) -> String {
+        if activityVolume == disk.id, activity == .mounting { return "disk.mounting" }
+        if activityVolume == disk.id, activity == .ejecting { return "disk.ejecting" }
+        if needsRecoveryVerification(disk) { return "disk.recoveryPending" }
+        if isMountConfirmationPending(disk) { return "disk.mountConfirmationPending" }
+        if isPaused(disk) { return "disk.attention" }
+        if isWaitingForMount(disk) { return "disk.waitingMount" }
+        if disk.isWritable { return "disk.writable" }
+        guard let mount = disk.mount else { return "disk.unmounted" }
+        return mount.readOnly ? "disk.readOnly" : "disk.otherDriver"
+    }
+
+    func menuDiskLabel(_ disk: ExternalVolume) -> String {
+        "\(diskLabel(disk)) · \(language.text(diskStateKey(disk)))"
+    }
+
     func diskLabel(_ disk: ExternalVolume) -> String {
         disks.lazy.filter { $0.name == disk.name }.dropFirst().isEmpty
             ? disk.name : "\(disk.name) · \(disk.partition)"
@@ -608,6 +698,7 @@ final class AppModel: ObservableObject {
                     !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse"
                         || previouslyManaged.contains($0.id) || isMountConfirmationPending($0)
                 } + (autoCandidates + waitingAutomatic).filter { !verifiedAutoMounts.contains($0.id) })
+            if !hasDiskInventory { hasDiskInventory = true }
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
@@ -655,6 +746,7 @@ final class AppModel: ObservableObject {
             // checking a late driver exit or write error.
             trackMissingManagedVolumes(connected: [])
             verifiedAutoMounts.removeAll()
+            if hasDiskInventory { hasDiskInventory = false }
             checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume))
             disks = []
             selection = nil
