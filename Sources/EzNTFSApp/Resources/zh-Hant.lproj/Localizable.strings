@@ -60,6 +60,7 @@
 "error.hibernated" = "這個 NTFS 磁碟區保留了 Windows 休眠狀態。請在 Windows 中完全關機後重試。";
 "error.login" = "無法更改登入設定。請檢查系統設定中的「登入項目與延伸功能」。";
 "error.mount" = "無法掛載為讀寫。請開啟「技術詳細資料」查看驅動程式返回的資訊。";
+"error.autoMountStatus" = "無法確認「%@」的驅動程式狀態，已停止自動掛載。請重試掛載或開啟環境檢查。";
 "error.mountPointOccupied" = "硬碟原來的位置仍被佔用，暫時無法切換為讀寫。";
 "error.mountPointOtherVolume" = "另一個磁碟區佔用了這塊硬碟原來的位置。";
 "error.mountPointDirectory" = "硬碟原來的位置仍有同名資料夾，暫時無法切換為讀寫。";

@@ -60,6 +60,7 @@
 "error.hibernated" = "这个 NTFS 卷保留了 Windows 休眠状态。请在 Windows 中完全关机后重试。";
 "error.login" = "无法更改登录设置。请检查系统设置中的「登录项与扩展」。";
 "error.mount" = "无法挂载为读写。请打开「技术详情」查看驱动返回的信息。";
+"error.autoMountStatus" = "无法确认「%@」的驱动状态，已停止自动挂载。请重试挂载或打开环境检查。";
 "error.mountPointOccupied" = "硬盘原来的位置仍被占用，暂时无法切换为读写。";
 "error.mountPointOtherVolume" = "另一个卷占用了这块硬盘原来的位置。";
 "error.mountPointDirectory" = "硬盘原来的位置仍有同名文件夹，暂时无法切换为读写。";

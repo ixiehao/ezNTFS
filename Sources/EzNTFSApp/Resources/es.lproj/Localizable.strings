@@ -60,6 +60,7 @@
 "error.hibernated" = "Windows dejó este volumen NTFS en hibernación. Apaga Windows por completo e inténtalo de nuevo.";
 "error.login" = "No se pudo cambiar el inicio de sesión. Revisa «Ítems de inicio y extensiones» en Ajustes del Sistema.";
 "error.mount" = "No se pudo montar el disco en lectura y escritura. Consulta la respuesta del controlador en los detalles técnicos.";
+"error.autoMountStatus" = "No se pudo comprobar el estado del controlador de «%@». Se ha detenido el montaje automático. Vuelve a intentar el montaje o abre la comprobación del entorno.";
 "error.mountPointOccupied" = "La ubicación habitual del disco sigue en uso. Se ha pausado el montaje en lectura y escritura.";
 "error.mountPointOtherVolume" = "Otro volumen está usando la ubicación habitual de este disco.";
 "error.mountPointDirectory" = "Una carpeta sigue ocupando la ubicación del disco. Se ha pausado el montaje en lectura y escritura.";

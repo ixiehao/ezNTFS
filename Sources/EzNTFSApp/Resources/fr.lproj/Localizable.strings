@@ -60,6 +60,7 @@
 "error.hibernated" = "Windows a laissé ce volume NTFS en veille prolongée. Arrêtez complètement Windows, puis réessayez.";
 "error.login" = "Impossible de modifier le lancement à l’ouverture de session. Vérifiez « Ouverture et extensions » dans Réglages Système.";
 "error.mount" = "Impossible de monter le disque en lecture et écriture. La réponse du pilote figure dans les détails techniques.";
+"error.autoMountStatus" = "Impossible de vérifier l’état du pilote pour « %@ ». Le montage automatique est arrêté. Réessayez le montage ou ouvrez la vérification de l’environnement.";
 "error.mountPointOccupied" = "L’emplacement habituel du disque est occupé. Le montage en lecture et écriture est suspendu.";
 "error.mountPointOtherVolume" = "Un autre volume utilise l’emplacement habituel de ce disque.";
 "error.mountPointDirectory" = "Un dossier occupe encore l’emplacement du disque. Le montage en lecture et écriture est suspendu.";

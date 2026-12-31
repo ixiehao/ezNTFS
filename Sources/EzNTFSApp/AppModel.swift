@@ -122,7 +122,8 @@ final class AppModel: ObservableObject {
     @Published private var pausedTargets: [DriverWarning.Scope: DriverWarning] = [:]
     @Published private var pendingMountConfirmations: [UInt64: TransferSize] = [:]
     @Published private var pendingRecoveryConfirmations: [UInt64: TransferSize] = [:]
-    private var verifiedAutoMounts: Set<UInt64> = []
+    private var automaticMountPreflight = AutomaticMountPreflight()
+    private var automaticMountRetry: Task<Void, Never>?
     private struct DisconnectedCheck {
         let volume: ExternalVolume
         let deadline: DispatchTime
@@ -485,6 +486,9 @@ final class AppModel: ObservableObject {
         selection = id
         if pendingMountConfirmations[id] != nil {
             showMountConfirmationTimeout(for: id)
+        } else if !needsDiskPermission, !needsExtensionApproval, let disk = selected,
+                  let detail = automaticMountPreflight.failureDetail(for: disk), !isPaused(disk) {
+            showAutomaticMountFailure(disk, detail: detail)
         } else if !needsDiskPermission {
             setMessage(nil)
         }
@@ -540,6 +544,7 @@ final class AppModel: ObservableObject {
     private func prepareForSleep() {
         guard !sleeping else { return }
         sleeping = true
+        resetAutomaticMountPreflight()
         disksBeforeSleep = disks
         operationRevision &+= 1
     }
@@ -595,19 +600,17 @@ final class AppModel: ObservableObject {
             let knownConnections = Set(disks.map(\.connection))
             let previouslyManaged = Set(disks.filter { $0.mount?.kind == "macfuse" || isMountConfirmationPending($0) }.map(\.id))
             let connected = Set(inventory.map(\.connection))
-            verifiedAutoMounts.formIntersection(connected)
             for id in connected { disconnectedChecks.removeValue(forKey: id) }
             trackMissingManagedVolumes(connected: connected)
-            let autoCandidates = autoMount ? Disks.automaticCandidates(inventory, policy: automaticMountPolicy,
-                attempted: sessionAttempts.union(pendingMounts.keys)).filter { !isPaused($0) } : []
-            let waitingAutomatic = inventory.filter {
-                pendingMounts[$0.id]?.userInitiated == false && !isPaused($0)
-            }
+            let (autoCandidates, waitingAutomatic) = automaticMountTargets(in: inventory)
+            let preflightTargets = canCheckAutomaticMount ? autoCandidates + waitingAutomatic : []
+            automaticMountPreflight.updateCandidates(preflightTargets)
+            let now = DispatchTime.now()
             checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume)
                 + inventory.filter {
                     !knownConnections.contains($0.connection) || $0.mount?.kind == "macfuse"
                         || previouslyManaged.contains($0.id) || isMountConfirmationPending($0)
-                } + (autoCandidates + waitingAutomatic).filter { !verifiedAutoMounts.contains($0.id) })
+                } + preflightTargets.filter { automaticMountPreflight.shouldCheck($0, now: now) })
             if disks != inventory { disks = inventory }
             if selected == nil { selection = disks.first?.id }
             if displayingScanError { setMessage(nil) }
@@ -635,7 +638,7 @@ final class AppModel: ObservableObject {
                     continue
                 }
                 if !preparingDependency, awaitingDependency == nil,
-                   (pending.userInitiated || verifiedAutoMounts.contains(target.id)),
+                   (pending.userInitiated || automaticMountPreflight.isVerified(target)),
                    pending.reason.canResume(dependencies: dependencyReport, environment: systemReport,
                                             competingAppRunning: competingAppRunning) {
                     pendingMounts.removeValue(forKey: target.id)
@@ -644,17 +647,28 @@ final class AppModel: ObservableObject {
                 }
             }
             // Do not bypass a known blocker by attempting other automatic mounts.
-            if pendingMounts.values.contains(where: { $0.reason.isConfirmed }) { return }
-            if let target = autoCandidates.first(where: {
-                verifiedAutoMounts.contains($0.id) || dependencyReport?.canMountReadWrite == false
+            // An exhausted preflight with a resolved prerequisite is no longer a waiting mount.
+            let blocked = pendingMounts.values.contains { pending in
+                let target = inventory.first { $0.id == pending.volume.id } ?? pending.volume
+                return pending.reason.isConfirmed && (pending.userInitiated
+                    || automaticMountPreflight.failureDetail(for: target) == nil
+                    || !pending.reason.canResume(dependencies: dependencyReport, environment: systemReport,
+                                                 competingAppRunning: competingAppRunning))
+            }
+            if !blocked, let target = autoCandidates.first(where: {
+                automaticMountPreflight.isVerified($0) || dependencyReport?.canMountReadWrite == false
             }) {
                 startMount(target)
+                return
+            }
+            if !needsDiskPermission, !needsExtensionApproval, let failure = automaticMountPreflight.takeFailure() {
+                showAutomaticMountFailure(failure.volume, detail: failure.detail)
             }
         case let .failure(error):
             // A failed scan must not discard the only identity available for
             // checking a late driver exit or write error.
             trackMissingManagedVolumes(connected: [])
-            verifiedAutoMounts.removeAll()
+            resetAutomaticMountPreflight()
             checkDriverStatus(disconnectedChecks.values.filter { !$0.warned }.map(\.volume))
             disks = []
             selection = nil
@@ -721,6 +735,47 @@ final class AppModel: ObservableObject {
         Self.automaticallyMountsNewDisks ? .connectedExcept(automaticMountExclusions) : .remembered(remembered)
     }
 
+    private var canCheckAutomaticMount: Bool {
+        !sleeping && dependencyReport?.canMountReadWrite == true && !preparingDependency && awaitingDependency == nil
+    }
+
+    private func automaticMountTargets(in inventory: [ExternalVolume]) -> (new: [ExternalVolume], waiting: [ExternalVolume]) {
+        guard autoMount else { return ([], []) }
+        let candidates = Disks.automaticCandidates(inventory, policy: automaticMountPolicy,
+            attempted: sessionAttempts.union(pendingMounts.keys)).filter { !isPaused($0) }
+        let waiting = pendingMounts.values.filter { !$0.userInitiated }.compactMap {
+            Disks.permissionRetryTarget($0.volume, in: inventory, automaticPolicy: automaticMountPolicy)
+        }.filter { !isPaused($0) }
+        return (candidates, waiting)
+    }
+
+    private func currentAutomaticMountTarget(_ requested: ExternalVolume) -> ExternalVolume? {
+        guard canCheckAutomaticMount, !ejectedDevices.contains(requested.deviceConnection),
+              Disks.isMediaConnected(requested.id) else { return nil }
+        let targets = automaticMountTargets(in: disks)
+        return Disks.permissionRetryTarget(requested, in: targets.new + targets.waiting)
+    }
+
+    private func resetAutomaticMountPreflight() {
+        automaticMountPreflight.removeAll()
+        automaticMountRetry?.cancel()
+        automaticMountRetry = nil
+    }
+
+    private func scheduleAutomaticMountRetry() {
+        automaticMountRetry?.cancel()
+        automaticMountRetry = nil
+        guard canCheckAutomaticMount, let deadline = automaticMountPreflight.nextRetry else { return }
+        let now = DispatchTime.now().uptimeNanoseconds
+        let delay = deadline.uptimeNanoseconds > now ? deadline.uptimeNanoseconds - now : 0
+        automaticMountRetry = Task { [weak self] in
+            do { try await Task.sleep(nanoseconds: delay) } catch { return }
+            guard let self, !Task.isCancelled else { return }
+            automaticMountRetry = nil
+            scheduleRefresh()
+        }
+    }
+
     func automaticMountEnabled(for disk: ExternalVolume) -> Bool {
         automaticMountPolicy.includes(disk.fingerprint)
     }
@@ -744,6 +799,7 @@ final class AppModel: ObservableObject {
             }
             setMessage(InterfaceMessage(enabled ? "notice.autoMountOn" : "notice.autoMountOff",
                                arguments: [disk.name]))
+            automaticMountPreflight.remove(disk.id)
             if enabled {
                 sessionAttempts.remove(disk.connection)
                 scheduleRefresh()
@@ -769,6 +825,7 @@ final class AppModel: ObservableObject {
     func setAutomatic(_ enabled: Bool) {
         guard !preview else { return }
         autoMount = enabled
+        resetAutomaticMountPreflight()
         defaults.set(enabled, forKey: "autoMount")
         if enabled {
             sessionAttempts = []
@@ -900,6 +957,15 @@ final class AppModel: ObservableObject {
             })
             return (report, requiresMain, environment)
         }.value
+        // A newly available service or grant is a fresh opportunity, even if
+        // the previous connection exhausted its status checks.
+        if !report.canMountReadWrite || dependencyReport?.canMountReadWrite != true
+            || (systemReport?.fullDiskAccess != .granted && environment.fullDiskAccess == .granted) {
+            resetAutomaticMountPreflight()
+        }
+        if case .loaded = environment.extensionApproval, systemReport?.extensionApproval != environment.extensionApproval {
+            resetAutomaticMountPreflight()
+        }
         dependencyReport = report
         systemReport = environment
         updatePendingMountReasons(access: environment.fullDiskAccess, extensionStatus: environment.extensionApproval)
@@ -1114,7 +1180,7 @@ final class AppModel: ObservableObject {
 
     func isWaitingForMount(_ volume: ExternalVolume) -> Bool {
         guard let pending = pendingMounts[volume.id] else { return false }
-        return pending.reason.isConfirmed
+        return pending.reason.isConfirmed && (pending.userInitiated || automaticMountPreflight.failureDetail(for: volume) == nil)
     }
 
     private func updatePendingMountReasons(access: FullDiskAccessStatus, extensionStatus: MacFUSEExtensionStatus? = nil) {
@@ -1134,6 +1200,7 @@ final class AppModel: ObservableObject {
     private func startMount(_ target: ExternalVolume, userInitiated: Bool = false, requestedSize: TransferSize? = nil) {
         guard !preview, activity == nil, !sleeping, target.canMountReadWrite else { return }
         guard !isPaused(target) else { return }
+        if userInitiated { automaticMountPreflight.remove(target.id) }
         let transferSize = requestedSize ?? self.transferSize
         guard let report = dependencyReport, !preparingDependency, awaitingDependency == nil else {
             deferMount(target, transferSize: transferSize, userInitiated: userInitiated, reason: .components)
@@ -1165,6 +1232,7 @@ final class AppModel: ObservableObject {
             return
         }
         pendingMounts.removeValue(forKey: target.id)
+        automaticMountPreflight.remove(target.id)
         sessionAttempts.insert(target.connection)
         runMount(target, transferSize: transferSize, userInitiated: userInitiated)
     }
@@ -1246,6 +1314,11 @@ final class AppModel: ObservableObject {
             showMountFailure(detail)
             failedMountID = target.id
         }
+    }
+
+    private func showAutomaticMountFailure(_ disk: ExternalVolume, detail: String) {
+        setMessage(InterfaceMessage("error.autoMountStatus", arguments: [disk.name]), error: true, diagnostic: detail)
+        failedMountID = disk.id
     }
 
     private func showMountConfirmationTimeout(for id: UInt64) {
@@ -1432,6 +1505,7 @@ final class AppModel: ObservableObject {
             defer {
                 checkingDriver = false
                 scheduleDisconnectedPoll()
+                scheduleAutomaticMountRetry()
             }
             while !sleeping, let (_, disk) = pendingChecks.popFirst() {
                 if disconnectedChecks[disk.id] != nil {
@@ -1441,6 +1515,7 @@ final class AppModel: ObservableObject {
                 let awaitingConfirmation = pendingMountConfirmations[disk.id]
                 if awaitingConfirmation != nil, activityVolume == disk.id, activity == .mounting { continue }
                 if activityVolume == disk.id, activity == .verifying { continue }
+                var automaticAttempt: AutomaticMountPreflight.Attempt?
                 do {
                     if let size = pendingRecoveryConfirmations[disk.id], disk.isWritable {
                         let confirmed = try await Task.detached(priority: .utility) {
@@ -1466,12 +1541,19 @@ final class AppModel: ObservableObject {
                         }
                         mountConfirmed(current, showNotice: selection == disk.id || failedMountID == disk.id)
                     } else {
+                        if automaticMountPreflight.tracks(disk) {
+                            guard currentAutomaticMountTarget(disk) != nil,
+                                  let attempt = automaticMountPreflight.begin(disk, now: .now()) else { continue }
+                            automaticAttempt = attempt
+                        }
                         try await Task.detached(priority: .utility) { try MountServiceClient.status(disk) }.value
-                        if !sleeping, let current = disks.first(where: { $0.id == disk.id }),
-                           current.canMountReadWrite, current.fileSystemConfirmed, Disks.isMediaConnected(current.id),
-                           verifiedAutoMounts.insert(current.id).inserted, autoMount,
-                           automaticMountPolicy.includes(current.fingerprint) {
-                            scheduleRefresh()
+                        if let attempt = automaticAttempt {
+                            if let current = currentAutomaticMountTarget(disk),
+                               automaticMountPreflight.succeeded(attempt, matching: current) {
+                                scheduleRefresh()
+                            } else {
+                                automaticMountPreflight.discard(attempt)
+                            }
                         }
                     }
                     if awaitingConfirmation == nil, !sleeping, activity == nil, disk.isWritable, failedMountID == disk.id,
@@ -1481,9 +1563,13 @@ final class AppModel: ObservableObject {
                     }
                 } catch {
                     let detail = error.localizedDescription
-                    guard !ejectedDevices.contains(disk.deviceConnection) else { continue }
-                    verifiedAutoMounts.remove(disk.id)
+                    guard !ejectedDevices.contains(disk.deviceConnection) else {
+                        if let attempt = automaticAttempt { automaticMountPreflight.discard(attempt) }
+                        continue
+                    }
                     if driverIssueKey(detail) != nil {
+                        if let attempt = automaticAttempt { automaticMountPreflight.discard(attempt) }
+                        else if automaticMountPreflight.tracks(disk) { automaticMountPreflight.remove(disk.id) }
                         pendingMountConfirmations.removeValue(forKey: disk.id)
                         pendingRecoveryConfirmations.removeValue(forKey: disk.id)
                         warnDriver(disk, detail: detail)
@@ -1491,6 +1577,14 @@ final class AppModel: ObservableObject {
                               detail == Mounting.confirmationEndedMessage || detail.hasPrefix(Mounting.driverReadOnlyMessage) {
                         pendingMountConfirmations.removeValue(forKey: disk.id)
                         if activity == nil, selection == disk.id { mountFailed(disk, detail: detail) }
+                    } else if let attempt = automaticAttempt {
+                        if let current = currentAutomaticMountTarget(disk),
+                           automaticMountPreflight.failed(attempt, matching: current, detail: detail, now: .now()) {
+                            if automaticMountPreflight.failureDetail(for: current) != nil { scheduleRefresh() }
+                            else { scheduleAutomaticMountRetry() }
+                        } else {
+                            automaticMountPreflight.discard(attempt)
+                        }
                     }
                 }
             }
@@ -1604,6 +1698,7 @@ final class AppModel: ObservableObject {
         }
         // An eject request cancels deferred read-write requests for this device.
         pendingMounts = pendingMounts.filter { $0.value.volume.deviceConnection != target.deviceConnection }
+        for disk in disks where disk.deviceConnection == target.deviceConnection { automaticMountPreflight.remove(disk.id) }
         // If eject leaves another partition on this disk unmounted, keep it eligible for a manual retry.
         sessionAttempts.formUnion(disks.lazy.filter { $0.deviceConnection == target.deviceConnection }.map(\.connection))
         activityVolume = target.id

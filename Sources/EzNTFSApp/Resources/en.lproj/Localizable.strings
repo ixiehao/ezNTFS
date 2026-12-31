@@ -60,6 +60,7 @@
 "error.hibernated" = "Windows left this NTFS volume in hibernation. Fully shut down Windows and try again.";
 "error.login" = "Could not change the login setting. Check Login Items & Extensions in System Settings.";
 "error.mount" = "Could not mount the disk as read-write. See Technical Details for the driver response.";
+"error.autoMountStatus" = "Could not check the driver status for “%@”. Automatic mounting has stopped. Try mounting again or open Environment Check.";
 "error.mountPointOccupied" = "The drive’s usual location is still in use. Read-write mounting is paused.";
 "error.mountPointOtherVolume" = "Another volume is using this drive’s usual location.";
 "error.mountPointDirectory" = "A folder is still using this drive’s usual location. Read-write mounting is paused.";
