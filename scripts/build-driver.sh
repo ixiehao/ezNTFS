@@ -37,7 +37,7 @@ export MACOSX_DEPLOYMENT_TARGET="$deployment_target"
 # Autoconf may find Homebrew's libintl.h even with NLS disabled.
 CC=/usr/bin/clang \
 ac_cv_header_libintl_h=no \
-CFLAGS="-arch $cpu -g -O2 -UEZNTFS_IMAGE_FAULTS" \
+CFLAGS="-arch $cpu -g -O2 -UEZNTFS_IMAGE_FAULTS -ffile-prefix-map=${work:A}=/usr/src/ezntfs" \
 LDFLAGS="-arch $cpu -Wl,-headerpad_max_install_names -framework IOKit -framework CoreFoundation" \
 FUSE_CFLAGS="-I/usr/local/include/fuse -D_FILE_OFFSET_BITS=64" \
 FUSE_LIBS="$fuse_lib" \
@@ -59,6 +59,8 @@ fi
 mkdir -- "$output"
 mkdir -p -- "$output/bin" "$output/lib" "$output/source"
 /usr/bin/install -m 755 src/ntfs-3g "$output/bin/ntfs-3g"
+# Remove linker debug map entries containing the build machine's temporary paths.
+/usr/bin/strip -S "$output/bin/ntfs-3g"
 /usr/bin/install -m 644 "$fuse_lib" "$output/lib/libfuse.2.dylib"
 /usr/bin/codesign --verify --strict --arch "$cpu" -R="$fuse_signer" "$output/lib/libfuse.2.dylib"
 /usr/bin/install_name_tool -change /usr/local/lib/libfuse.2.dylib '@loader_path/../lib/libfuse.2.dylib' "$output/bin/ntfs-3g"
@@ -73,17 +75,20 @@ fi
 /usr/bin/install -m 644 "$archive" "$output/source/ntfs-3g-$version.tgz"
 /usr/bin/install -m 644 COPYING COPYING.LIB "$original_script" "${original_script:h}/"{NTFS3G.entitlements,build-target.zsh,ntfs-3g-status.patch,ntfs-3g-batch-allocation.patch,ntfs-3g-direct-io.patch,ntfs-3g-sequential-reservation.patch} "$output/source"
 /bin/cp -R -- "${original_script:h}/direct-io" "$output/source/direct-io"
-/usr/bin/python3 - "$output" "$version" "$fuse_version" "$cpu" <<'PY'
+/usr/bin/python3 - "$output" "$version" "$fuse_version" "$cpu" "$work" <<'PY'
 import hashlib
+import os
 import plistlib
 import subprocess
 import sys
 from pathlib import Path
 
-output, version, fuse, architecture = sys.argv[1:]
+output, version, fuse, architecture, work = sys.argv[1:]
 root = Path(output)
 driver = root / "bin/ntfs-3g"
 image = driver.read_bytes()
+if any(path in image for path in (os.fsencode(work), os.fsencode(os.path.realpath(work)))):
+    raise SystemExit("Driver contains a local build directory")
 if (b"EZNTFS/1 READY" not in image or b"ezNTFS direct I/O active" not in image
         or any(name in image for name in (b"fail-write", b"fail-sync", b"fail-close"))):
     raise SystemExit("Expected the NTFS-3G direct I/O and status build without fault injection")
