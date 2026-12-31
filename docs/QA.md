@@ -5,16 +5,65 @@
 
 ## 1.0.1 Build 53 安全弹出修复正式发布
 
-- 双架构本地 Swift 测试各运行 137 项（125 项通过，12 项按条件跳过），GitHub Apple 芯片和 Intel CI 均通过。两种架构的正式驱动修复包、缓存修复包、独立 PKG 和 Setup ZIP 全部通过 Apple 公证。签名、票据、架构、最低系统版本、嵌套安装包、驱动摘要及公开附件 SHA-256 检查通过。
-- Apple 芯片 Mac（macOS 27.3）从本地 Build 52 使用正式签名公证 PKG 升级至 Build 53，重新授权挂载服务后成功自动挂载 360.8 GB USB NTFS SSD。GUI 自动挂载开启且正在运行时，CLI 写入 3 个测试文件（67,108,898 字节）并 SHA-256 校验，然后成功安全弹出。应用同步显示已安全弹出，延迟复查及重新启动 GUI 后保持未挂载；同一设备连接的重新挂载请求被服务拒绝。物理断开再插入后自动读写挂载成功，三个文件独立逐字节回读和 SHA-256 核对一致，再次 CLI 弹出成功。
-- 本机 Gatekeeper 评估处于关闭状态，正式包的签名、公证票据及内部一致性已独立核验；1.0.1 尚未在 Intel 实机上重新安装。上一正式版的 Intel Monterey 实机验证见下文。
-- GitHub 正式发行的五个二进制与源码附件均从公开下载地址重新取得并通过 SHA-256 校验，公开校验文件与发布前清单一致。本机 `brew upgrade --cask ixiehao/ezntfs/ezntfs-setup` 实测从 1.0.0 升至 1.0.1（Build 53）；新版 Setup App 的签名和公证票据有效，其内嵌 PKG 与实盘验收包逐字节一致。启动引导后正常打开已安装的新版主应用，测试盘仍未挂载。
+2026 年 12 月 31 日正式发布。此版本收录诊断报告、菜单栏磁盘与操作状态、Homebrew 安装入口，并修复 CLI 安全弹出后应用自动重新挂载的问题。
+
+### 发布与 CI 定位
+
+| 项目 | 已核验结果 |
+| --- | --- |
+| 正式版本 | `v1.0.1`，Build 53，源码提交 [`36da8e6`](https://github.com/ixiehao/ezNTFS/commit/36da8e615548c8fa387121e698506663936d3a58) |
+| 系统支持 | Apple 芯片 macOS 14+；Intel macOS 12.7 Monterey+ |
+| 依赖 | macFUSE 5.5.0、NTFS-3G 2026.9.28 |
+| 本地自动化验证 | 标准版和 Monterey 配置各运行 137 项 Swift 测试（125 项通过、12 项按条件跳过） |
+| 正式发布源码 CI | [Apple 芯片和 Intel 双架构通过](https://github.com/ixiehao/ezNTFS/actions/runs/52892536544) |
+| 发布后文档与 Cask | [双架构 CI](https://github.com/ixiehao/ezNTFS/actions/runs/52894361054) 与 [官网部署](https://github.com/ixiehao/ezNTFS/actions/runs/52894361037) 通过 |
+| 最终收尾 CI | 验收记录更新后的[收尾 CI](https://github.com/ixiehao/ezNTFS/actions/runs/52894737439) 双架构成功。首次 Apple 芯片任务在排队期间被取消且未开始测试，对同一提交重跑该任务后通过 |
+| 签名与公证 | Apple 芯片、Intel 各自的驱动修复包、缓存修复包、独立 PKG 和 Setup ZIP 共 8 次公证均为 Accepted。签名、票据、最低系统版本、架构、嵌套包和驱动摘要核验通过 |
+| 公开发行附件 | 两架构 PKG、两架构 Setup ZIP 与 NTFS-3G 源码归档均从无认证公开地址重新下载，其 SHA-256 与发布清单一致 |
+
+[正式发布页](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [SHA-256 校验清单](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)
+
+### 实体磁盘验收
+
+在 Apple 芯片 Mac（macOS 27.3）和外置 USB NTFS SSD 的测试环境中，使用签名公证的正式 PKG 从 Build 52 升级到 Build 53。验证覆盖升级后的权限检查、macFUSE 自动读写挂载，以及 `ezntfs-tool diagnose` 的环境状态报告。
+
+| 复现及验收场景 | 实测结果 |
+| --- | --- |
+| GUI 正在运行、自动挂载开启，CLI 执行复制并校验 | 64 MiB 普通文件、中文文件名文本和空文件共 3 个文件、67,108,898 字节，整批 SHA-256 及独立逐字节比对均通过 |
+| 同一连接上通过 CLI 执行 `eject` | 系统报告安全弹出，GUI 同步显示已安全弹出，可拔线。15 秒后磁盘仍未挂载 |
+| 弹出后尝试再次读写挂载 | 服务拒绝同一设备连接，返回「磁盘已安全弹出，请断开连接后重新插入。」系统挂载表保持未挂载 |
+| 退出并重新启动 GUI | 自动挂载仍开启，磁盘继续保持未挂载，界面显示可以拔下 |
+| 物理拔下后重新插入 | 新设备连接自动读写挂载成功，原测试文件独立逐字节回读、SHA-256 核对一致 |
+| 新连接的第二次 CLI 安全弹出 | 成功，最终复查无活动 macFUSE 挂载 |
+
+修复入口为公开源码中的 [`SafeEjection.swift`](../Sources/EzNTFSCore/SafeEjection.swift)、[`Disks.swift`](../Sources/EzNTFSCore/Disks.swift) 和 [`DiskEvents.swift`](../Sources/EzNTFSApp/DiskEvents.swift)。服务完成整盘弹出及驱动会话结算后写入当前系统启动会话的共享记录；后续挂载受同一服务状态约束，GUI 通过通知重新读取记录。回归测试位于 [`SafeEjectionTests.swift`](../Tests/EzNTFSCoreTests/SafeEjectionTests.swift)，覆盖同盘分区、USB 节点变化且块设备仍是原连接、客户端重启、重新插入、系统启动会话变化及失败弹出不误记成功。
+
+### Homebrew 实测升级
+
+在测试环境中从已发布的正式 tap 执行以下升级命令，已验证 Cask 从 1.0.0 升级到 `1.0.1`（Build 53）。新版 Setup App 的签名和公证票据有效，内嵌 PKG 与实盘验收包逐字节一致。启动安装引导后正常打开已安装的 1.0.1 主应用，测试盘仍未挂载。
+
+```sh
+brew upgrade --cask ixiehao/ezntfs/ezntfs-setup
+```
+
+1.0.1 Cask 对应的两份官方 Setup ZIP 如下，可通过发布页的完整清单或仓库 Cask 自身复核。
+
+| 架构 | Setup ZIP SHA-256 |
+| --- | --- |
+| Apple 芯片 | `72b0740bdcf5d2636568d53dc165cf18ca4eaca87c3ee9c3940a9a151aa33b71` |
+| Intel Monterey | `9e360d7770923fa86d0be0eefcb8b7d1fbd84b4ab1688bba68bb822b29d40b6d` |
+
+### 验证范围
+
+- Apple 芯片实体磁盘验收覆盖已安装 macFUSE 环境下的版本升级、权限检查与重新授权、安全弹出、重新插入和副本完整性。
+- Intel 版 1.0.1 的原生构建、自动化 CI 和 Apple 公证通过，Intel Monterey 的实体磁盘验收证据来自 1.0.0。1.0.1 的 Intel 实机重新安装、默认系统安全策略下的干净安装和首次 macFUSE 扩展授权仍待覆盖。
+- 正式安装包的签名、公证票据和内部一致性已独立核验。详细的开发环境故障经过与原始验收日志保存在仓库外的本地维护记录中。
 
 ## 2026-12-31 诊断报告、菜单栏与 Homebrew 开发构建验证
 
-- Apple 芯片 Mac（macOS 27.3）通过本地 Build 52 PKG 从 Build 51 升级，安装器返回成功，安装后的应用及命令行程序与本轮候选一致。诊断报告确认 macFUSE 5.5.0、NTFS-3G 2026.9.28 和挂载服务就绪。macFUSE 官方修复包恢复缺失动态库，其摘要及现有组件签名通过检查；安装器替换已经存在的文件系统包时仍报告系统权限错误。新服务重新授予完全磁盘访问权限后通过检查。
-- 一块 360.8 GB 的 USB NTFS SSD 在重启后触发待只读核验保护；原生只读挂载及独立核验通过，应用恢复 macFUSE 读写挂载。使用安装后的复制校验入口写入 64 MiB 文件、中文文件和空文件（3 个文件，67,108,898 字节），读回及 SHA-256 核对通过，重新挂载后独立逐字节比对同样通过。在应用主界面执行安全弹出，显示可以拔线，延迟复查仍未挂载。开发命令行 `eject` 与图形应用同时运行且开启自动挂载时，仍插着的设备可能被图形应用再次挂载；可在图形应用内执行最终安全弹出。
-- 标准版及 Monterey 配置各运行 135 项 Swift 测试（123 项通过，12 项按条件跳过），两种 Release 构建及 Intel 原生目标交叉构建通过；52 项安装器测试、512 B / 4096 B 扇区回归、八语本地化检查及公开文档校验通过。开发构建采用本地测试签名，Homebrew Cask 引用已签名公证的正式 1.0.0 Setup ZIP，两架构公开附件 SHA-256 及签名均已实测核对。
+- 在 Apple 芯片 macOS 测试环境完成 Build 51 至 Build 52 的开发包升级，安装程序成功返回，应用及 CLI 与候选构建一致。诊断报告覆盖依赖、权限及磁盘状态检查；受保护卷的只读核验与恢复读写流程通过实盘验证。
+- 经外置 NTFS SSD 实测，64 MiB 文件、中文文件名文本和空文件（3 个文件，67,108,898 字节）复制、SHA-256 校验、重挂载后的逐字节回读和 GUI 安全弹出通过。开发版曾发现 CLI 弹出与 GUI 自动挂载之间的状态同步问题，已在 1.0.1 修复并通过独立实体磁盘回归。
+- 标准版及 Monterey 配置各运行 135 项 Swift 测试（123 项通过、12 项按条件跳过），两种 Release 构建及 Intel 原生目标交叉构建通过；52 项安装器测试、512 B / 4096 B 扇区回归、八语本地化检查及公开文档校验通过。开发构建采用测试签名；Homebrew Cask 引用已签名公证的正式 1.0.0 Setup ZIP，两架构公开附件 SHA-256 及签名均通过核验。
 
 ## 1.0.0 Build 52 正式发布
 
