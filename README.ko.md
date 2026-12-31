@@ -6,20 +6,20 @@
 
 디스크가 NTFS 형식이라면 ezNTFS를 사용해 다시 포맷하지 않고 Finder에서 파일을 복사하고 편집하거나 저장할 수 있습니다. Mac과 Windows 사이에서 파일을 옮길 때도 같은 외장 디스크를 계속 사용할 수 있습니다. ezNTFS는 NTFS-3G와 macFUSE를 사용하는 무료 오픈 소스 앱입니다.
 
-## 안정 버전 1.0.0 다운로드
+## 안정 버전 1.0.1 다운로드
 
-**Developer ID 서명과 Apple 공증을 받은 ezNTFS의 첫 정식 버전입니다.** 설치 도우미, 앱 본체, 마운트 서비스 및 설치 패키지가 서명되어 있습니다.
+**Developer ID 서명과 Apple 공증을 받았습니다. 앱과 명령줄 간 안전한 추출 상태가 동기화됩니다.** 설치 도우미, 앱 본체, 마운트 서비스 및 설치 패키지가 서명되어 있습니다.
 
 **Apple 메뉴 → 이 Mac에 관하여**에서 칩 또는 프로세서를 확인하고 해당 Mac용 Setup ZIP을 다운로드하세요.
 
 | Mac | 최소 시스템 | 설치 프로그램 |
 | --- | --- | --- |
-| Apple Silicon | macOS 14 이상 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 이상 | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Apple Silicon | macOS 14 이상 | [Apple Silicon용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 이상 | [Intel용 ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 공식 웹사이트](https://ixiehao.github.io/ezNTFS/ko/)
+[릴리스 노트 및 체크섬](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [ezNTFS 공식 웹사이트](https://ixiehao.github.io/ezNTFS/ko/)
 
-릴리스 페이지에서는 독립 실행형 PKG 설치 프로그램과 [SHA-256 체크섬](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)도 제공합니다.
+릴리스 페이지에서는 독립 실행형 PKG 설치 프로그램과 [SHA-256 체크섬](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)도 제공합니다.
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-ko.webp" width="790" alt="ezNTFS — Mac에서 NTFS 디스크에 쓰세요. 디스크 마운트, 복사 검증, 안전하게 추출."></p>
 
@@ -45,7 +45,7 @@ Apple Silicon Mac에서 macFUSE를 처음 사용한다면 [타사 커널 확장 
 
 설치를 마친 뒤 ezNTFS를 열고 환경 확인에서 필요한 권한과 구성 요소를 설정하세요. NTFS 디스크를 연결하고 **읽기 및 쓰기로 마운트**한 뒤 읽기 및 쓰기 상태가 되면 Finder에서 열 수 있습니다.
 
-0.5.x에서 업그레이드하는 경우 전체 1.0.0 설치 프로그램을 실행해 모든 구성 요소를 업데이트하세요. 마운트 서비스의 서명 ID가 변경되었으므로 macOS에서 Service.app에 전체 디스크 접근 권한을 다시 부여해야 할 수 있습니다. [권한 설정 안내(영어)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)를 따르세요.
+0.5.x에서 업그레이드하는 경우 전체 1.0.1 설치 프로그램을 실행해 모든 구성 요소를 업데이트하세요. 마운트 서비스의 서명 ID가 변경되었으므로 macOS에서 Service.app에 전체 디스크 접근 권한을 다시 부여해야 할 수 있습니다. [권한 설정 안내(영어)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)를 따르세요.
 
 ### Homebrew로 설치
 
@@ -86,7 +86,7 @@ Apple 칩이 탑재된 Mac에서 ezNTFS 0.5.6 Build 43을 테스트한 결과 Se
 
 ## 앱 언어
 
-1.0.0 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
+1.0.1 Apple Silicon 및 Intel 버전은 영어, 중국어 간체, 중국어 번체, 프랑스어, 러시아어, 스페인어, 일본어, 한국어를 지원합니다. 앱은 기본적으로 시스템 언어를 따르며 **언어** 메뉴에서 직접 바꿀 수 있습니다.
 
 ## 도움말 및 개발
 

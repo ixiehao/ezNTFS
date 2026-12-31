@@ -2,13 +2,13 @@
 
 English · [简体中文](INSTALL-INTEL.zh-CN.md) · [日本語](INSTALL-INTEL.ja.md)
 
-This guide covers ezNTFS 1.0.0 (Build 52). The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. Automatic mounting, safe eject and Copy & Verify have been tested on an Intel Mac running macOS 12.7.6 Monterey.
+This guide covers ezNTFS 1.0.1 (Build 53). The Intel edition requires macOS 12.7 Monterey or later. In **Apple menu → About This Mac**, check that the processor is Intel. In 1.0.0, automatic mounting, safe eject and Copy & Verify were tested on an Intel Mac running macOS 12.7.6 Monterey.
 
-[Download the Intel Setup ZIP (recommended)](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) · [Release notes](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [SHA-256 checksums](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)
+[Download the Intel Setup ZIP (recommended)](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) · [Release notes](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [SHA-256 checksums](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)
 
 ## 1. Open the setup app
 
-Close any files on external drives, safely eject the drives and quit any previous version of ezNTFS. Unzip the download and open **Install ezNTFS** in Finder. Version 1.0.0 is signed with Developer ID and notarized by Apple. Keep your normal macOS app security settings. Administrator approval, macFUSE extension approval and Full Disk Access may still be required.
+Close any files on external drives, safely eject the drives and quit any previous version of ezNTFS. Unzip the download and open **Install ezNTFS** in Finder. Version 1.0.1 is signed with Developer ID and notarized by Apple. Keep your normal macOS app security settings. Administrator approval, macFUSE extension approval and Full Disk Access may still be required.
 
 If macOS reports an invalid signature or refuses to open the installer, check the release link and compare the download's SHA-256 with the published checksums. Use the verified official installer.
 
@@ -20,7 +20,7 @@ Complete the macFUSE installation and close its installer. If macOS asks you to 
 
 <img src="../website/assets/guide/setup-en.webp" width="510" alt="Example setup window with the Install or Repair Dependencies button">
 
-If you already have a compatible macFUSE installation, you can also use the [standalone Intel PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey.pkg). To upgrade from an older release, install the complete new setup (ZIP or standalone PKG) after safely ejecting your drives and quitting the old app. The mount service's new signing identity may require granting Full Disk Access again.
+If you already have a compatible macFUSE installation, you can also use the [standalone Intel PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey.pkg). To upgrade from an older release, install the complete new setup (ZIP or standalone PKG) after safely ejecting your drives and quitting the old app. The mount service's new signing identity may require granting Full Disk Access again.
 
 ## 3. Approve the macFUSE extension if prompted
 

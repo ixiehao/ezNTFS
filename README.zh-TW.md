@@ -6,20 +6,20 @@
 
 如果格式是 NTFS，ezNTFS 讓你無須重新格式化，就能直接在 Finder 中複製檔案、編輯與儲存資料，繼續使用同一顆硬碟在 Mac 和 Windows 之間傳輸檔案。ezNTFS 免費且開放原始碼，透過 NTFS-3G 和 macFUSE 提供讀寫功能。
 
-## 下載 1.0.0 正式版
+## 下載 1.0.1 正式版
 
-**ezNTFS 首個採用 Developer ID 簽署並通過 Apple 公證的正式版本。** 安裝引導程式、應用程式、掛載服務及安裝套件均已簽署。
+**採用 Developer ID 簽署並通過 Apple 公證。安全退出狀態會在應用程式及命令列之間同步。** 安裝引導程式、應用程式、掛載服務及安裝套件均已簽署。
 
 在「蘋果選單 → 關於這台 Mac」確認晶片或處理器，再下載對應的 Setup ZIP 安裝套件。
 
 | 機型 | 最低系統版本 | 安裝套件 |
 | --- | --- | --- |
-| Apple 晶片 | macOS 14 或更新版本 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 或更新版本 | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Apple 晶片 | macOS 14 或更新版本 | [下載 Apple 晶片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 或更新版本 | [下載 Intel 版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
+[版本說明與校驗碼](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [ezNTFS 繁體中文官網](https://ixiehao.github.io/ezNTFS/zh-tw/)
 
-版本發布頁也提供獨立 PKG 安裝套件與 [SHA-256 校驗檔案](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
+版本發布頁也提供獨立 PKG 安裝套件與 [SHA-256 校驗檔案](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)。
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hant.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 輕鬆讀寫硬碟 掛載硬碟、複製並驗證、安全退出。"></p>
 
@@ -45,7 +45,7 @@ Apple 晶片 Mac 首次使用 macFUSE 時，請依 [macFUSE 官方第三方核�
 
 完成安裝後開啟 ezNTFS，依環境檢查提示處理缺少的權限或元件。連接 NTFS 硬碟，選擇「掛載讀寫」，顯示可讀寫後即可在 Finder 中開啟。
 
-從 0.5.x 更新時，請執行完整的 1.0.0 安裝套件以更新所有元件。掛載服務的簽署身分已變更，macOS 可能要求重新授予 Service.app 完整磁碟存取權限。請依照[權限設定說明（簡體中文）](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
+從 0.5.x 更新時，請執行完整的 1.0.1 安裝套件以更新所有元件。掛載服務的簽署身分已變更，macOS 可能要求重新授予 Service.app 完整磁碟存取權限。請依照[權限設定說明（簡體中文）](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
 
 ### 使用 Homebrew 安裝
 
@@ -86,7 +86,7 @@ Homebrew 會選擇對應晶片架構的簽名套件並驗證 SHA-256。請依引
 
 ## 介面語言
 
-1.0.0 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
+1.0.1 的 Apple 晶片版與 Intel 版均提供英文、簡體中文、繁體中文、法文、俄文、西班牙文、日文與韓文。應用程式預設依照系統設定，也可以在 **語言** 選單手動切換。
 
 ## 說明與開發
 

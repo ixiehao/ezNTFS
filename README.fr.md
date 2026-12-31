@@ -6,20 +6,20 @@
 
 Si le disque est au format NTFS, ezNTFS permet de copier, modifier et enregistrer des fichiers depuis le Finder sans reformater le disque. Vous pouvez continuer à utiliser le même disque pour transférer vos fichiers entre Mac et Windows. ezNTFS est gratuit et open source, et s’appuie sur NTFS-3G et macFUSE.
 
-## Télécharger la version stable 1.0.0
+## Télécharger la version stable 1.0.1
 
-**La première version d’ezNTFS signée avec Developer ID et notarisée par Apple.** L’assistant d’installation, l’application, le service de montage et les paquets d’installation sont signés.
+**Signée avec Developer ID et notariée par Apple. L’éjection sûre est synchronisée entre l’application et la ligne de commande.** L’assistant d’installation, l’application, le service de montage et les paquets d’installation sont signés.
 
 Vérifiez la puce ou le processeur dans **menu Apple → À propos de ce Mac**, puis téléchargez le Setup ZIP correspondant.
 
 | Mac | Système minimum | Installation |
 | --- | --- | --- |
-| Mac avec puce Apple | macOS 14 ou version ultérieure | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Mac Intel | macOS 12.7 Monterey ou version ultérieure | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Mac avec puce Apple | macOS 14 ou version ultérieure | [ZIP pour Mac avec puce Apple](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Mac Intel | macOS 12.7 Monterey ou version ultérieure | [ZIP pour Mac Intel](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [Site officiel d’ezNTFS](https://ixiehao.github.io/ezNTFS/fr/)
+[Notes de version et sommes de contrôle](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [Site officiel d’ezNTFS](https://ixiehao.github.io/ezNTFS/fr/)
 
-La page de la version propose aussi les installateurs PKG autonomes et les [sommes de contrôle SHA-256](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt).
+La page de la version propose aussi les installateurs PKG autonomes et les [sommes de contrôle SHA-256](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt).
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-fr.webp" width="790" alt="ezNTFS — Écrivez sur NTFS avec votre Mac. Montez vos disques, vérifiez les copies, puis éjectez-les."></p>
 
@@ -45,7 +45,7 @@ Si vous utilisez le PKG seul, installez macFUSE 5.5.0 si nécessaire, puis ouvre
 
 Une fois l’installation terminée, ouvrez ezNTFS et suivez les indications de Vérification de l’environnement pour les autorisations ou composants manquants. Connectez le disque NTFS, choisissez **Monter en lecture et écriture**, puis ouvrez-le dans le Finder quand il est accessible en lecture et écriture.
 
-Si vous passez d’une version 0.5.x à cette version, utilisez l’installateur complet de la version 1.0.0 pour mettre à jour tous les composants. macOS peut vous demander d’accorder de nouveau l’accès complet au disque à Service.app en raison de la nouvelle identité de signature du service de montage. Suivez [les étapes d’autorisation (en anglais)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
+Si vous passez d’une version 0.5.x à cette version, utilisez l’installateur complet de la version 1.0.1 pour mettre à jour tous les composants. macOS peut vous demander d’accorder de nouveau l’accès complet au disque à Service.app en raison de la nouvelle identité de signature du service de montage. Suivez [les étapes d’autorisation (en anglais)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
 
 ### Installer avec Homebrew
 
@@ -86,7 +86,7 @@ Lors de tests d’ezNTFS 0.5.6 Build 43 sur un Mac à puce Apple, un disque dur 
 
 ## Langues de l’application
 
-La version 1.0.0 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
+La version 1.0.1 pour Mac avec puce Apple et Mac Intel est disponible en anglais, chinois simplifié, chinois traditionnel, français, russe, espagnol, japonais et coréen. L’application suit la langue du système par défaut. Le menu **Langue** permet de la changer.
 
 ## Aide et développement
 

@@ -6,20 +6,20 @@ English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) ·
 
 If the drive is NTFS, ezNTFS lets you copy, edit and save files in Finder without reformatting. Keep using the same external drive to move files between Mac and Windows. ezNTFS is free and open source, powered by NTFS-3G and macFUSE.
 
-## Download 1.0.0 (stable)
+## Download 1.0.1 (stable)
 
-**The first Developer ID-signed and Apple-notarized ezNTFS release.** The setup app, installed app, mount service, and installer packages are signed.
+**Developer ID-signed and Apple-notarized. Safe ejection now stays in effect across the app and command-line tool.** The setup app, installed app, mount service, and installer packages are signed.
 
 Check **Apple menu → About This Mac** for the chip or processor, then download the Setup ZIP for your Mac.
 
 | Mac | Minimum system | Installer |
 | --- | --- | --- |
-| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Apple silicon | macOS 14 or later | [Apple silicon Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey or later | [Intel Setup ZIP](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
+[Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
-The release page also offers standalone PKG installers and [SHA-256 checksums](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt).
+The release page also offers standalone PKG installers and [SHA-256 checksums](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt).
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-en.webp" width="790" alt="ezNTFS — Write to NTFS on Mac, verify copies and safely eject external drives."></p>
 
@@ -52,7 +52,7 @@ If the automatic download fails, use the official macFUSE link above and then re
 
 Open ezNTFS after installation and follow Environment Check if it reports any missing permissions or components. Connect the NTFS drive, choose **Mount Read-Write**, and open it in Finder when the drive shows **Read-Write**.
 
-Upgrading from 0.5.x? Run the full 1.0.0 installer to update all components. The mount service has a new signing identity. macOS may ask you to grant Full Disk Access to Service.app again. Follow the [permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
+Upgrading from 0.5.x? Run the full 1.0.1 installer to update all components. The mount service has a new signing identity. macOS may ask you to grant Full Disk Access to Service.app again. Follow the [permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
 
 For repairs, use **Environment Check → Install or Repair Dependencies** from the installed app. If an external disk is busy, safely eject it and retry.
 
@@ -95,12 +95,12 @@ In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard driv
 
 ## Languages
 
-The v1.0.0 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
+The v1.0.1 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
 
 ## Help
 
 - If macOS blocks disk access, click **Open Full Disk Access** in ezNTFS. If Service.app is missing from the list, click **+**, press **Command + Shift + G** (⇧⌘G), and enter `/Library/Application Support/ezNTFS/Service.app`. Add and enable Service.app, return to Environment Check and click **Check Again**. If mounting previously failed, click **Retry Mount**. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
-- In development builds, use **Help → Copy Diagnostic Report** to copy an environment and disk-state summary suitable for sharing. The report omits disk names, serial numbers, file paths and raw errors. The installed CLI also supports `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`.
+- Use **Help → Copy Diagnostic Report** to copy an environment and disk-state summary suitable for sharing. The report omits disk names, serial numbers, file paths and raw errors. The installed CLI also supports `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`.
 - Use **Help → Check for Updates** for the latest stable release. Choose your preferred language from the **Language** menu. [Report an issue](https://github.com/ixiehao/ezNTFS/issues)
 
 ## More apps from the same developer

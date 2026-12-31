@@ -1,9 +1,9 @@
 cask "ezntfs-setup" do
   arch arm: "AppleSilicon", intel: "Intel-Monterey"
 
-  version "1.0.0"
-  sha256 arm: "0ef4549a899c1e6fe291f8c5407df08fd7b595b5db1121b4553265b391aa06e9",
-         intel: "08087dd9abe3f83461eeb4dba360d9e5c71ac8fba8c3220236241032f54b646e"
+  version "1.0.1"
+  sha256 arm: "72b0740bdcf5d2636568d53dc165cf18ca4eaca87c3ee9c3940a9a151aa33b71",
+         intel: "9e360d7770923fa86d0be0eefcb8b7d1fbd84b4ab1688bba68bb822b29d40b6d"
 
   url "https://github.com/ixiehao/ezNTFS/releases/download/v#{version}/ezNTFS-#{version}-Mac-#{arch}-Setup.zip"
   name "ezNTFS Setup"

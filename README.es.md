@@ -6,20 +6,20 @@
 
 Si el disco utiliza NTFS, con ezNTFS puedes copiar, editar y guardar archivos desde Finder sin volver a formatearlo. Así puedes seguir usando el mismo disco para transferir archivos entre Mac y Windows. ezNTFS es gratis y de código abierto, y utiliza NTFS-3G y macFUSE.
 
-## Descargar la versión estable 1.0.0
+## Descargar la versión estable 1.0.1
 
-**La primera versión de ezNTFS firmada con Developer ID y notarizada por Apple.** El asistente de instalación, la aplicación, el servicio de montaje y los paquetes de instalación están firmados.
+**Firmada con Developer ID y notarizada por Apple. La expulsión segura se sincroniza entre la aplicación y la línea de comandos.** El asistente de instalación, la aplicación, el servicio de montaje y los paquetes de instalación están firmados.
 
 Comprueba el chip o procesador en **menú Apple → Acerca de este Mac** y descarga el Setup ZIP correspondiente.
 
 | Mac | Sistema mínimo | Instalador |
 | --- | --- | --- |
-| Mac con chip de Apple | macOS 14 o posterior | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Mac con Intel | macOS 12.7 Monterey o posterior | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Mac con chip de Apple | macOS 14 o posterior | [ZIP para Mac con chip de Apple](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Mac con Intel | macOS 12.7 Monterey o posterior | [ZIP para Mac con Intel](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [Sitio oficial de ezNTFS](https://ixiehao.github.io/ezNTFS/es/)
+[Notas de la versión y sumas de comprobación](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [Sitio oficial de ezNTFS](https://ixiehao.github.io/ezNTFS/es/)
 
-En la página de la versión también encontrarás los instaladores PKG independientes y las [sumas SHA-256](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt).
+En la página de la versión también encontrarás los instaladores PKG independientes y las [sumas SHA-256](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt).
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-es.webp" width="790" alt="ezNTFS — Escribe en NTFS desde tu Mac. Monta discos, verifica las copias y expúlsalos con seguridad."></p>
 
@@ -45,7 +45,7 @@ Si usas el PKG independiente, instala macFUSE 5.5.0 si hace falta, abre el PKG d
 
 Tras la instalación, abre ezNTFS y sigue las indicaciones de Comprobación del entorno para conceder permisos o instalar componentes. Conecta el disco NTFS, elige **Montar en lectura y escritura** y ábrelo en Finder cuando aparezca en modo de lectura y escritura.
 
-Al actualizar desde 0.5.x, utiliza el instalador completo de 1.0.0 para actualizar todos los componentes. Es posible que macOS te pida volver a conceder Acceso total al disco a Service.app debido a la nueva identidad de firma del servicio de montaje. Sigue [los pasos de permisos (en inglés)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
+Al actualizar desde 0.5.x, utiliza el instalador completo de 1.0.1 para actualizar todos los componentes. Es posible que macOS te pida volver a conceder Acceso total al disco a Service.app debido a la nueva identidad de firma del servicio de montaje. Sigue [los pasos de permisos (en inglés)](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
 
 ### Instalar con Homebrew
 
@@ -86,7 +86,7 @@ En pruebas de ezNTFS 0.5.6 Build 43 en un Mac con chip de Apple, un disco duro S
 
 ## Idiomas de la aplicación
 
-La versión 1.0.0 para Mac con chip de Apple y Mac con Intel está disponible en inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
+La versión 1.0.1 para Mac con chip de Apple y Mac con Intel está disponible en inglés, chino simplificado, chino tradicional, francés, ruso, español, japonés y coreano. La aplicación sigue el idioma del sistema por defecto. Puedes cambiarlo desde el menú **Idioma**.
 
 ## Ayuda y desarrollo
 

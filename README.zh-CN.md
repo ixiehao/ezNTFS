@@ -6,20 +6,20 @@
 
 如果格式是 NTFS，ezNTFS 让你无需重新格式化，就能直接在访达里拷入、修改文件，继续用同一块硬盘在 Mac 和 Windows 之间传资料。ezNTFS 免费开源，底层读写由 NTFS-3G 和 macFUSE 提供。
 
-## 下载 1.0.0 正式版
+## 下载 1.0.1 正式版
 
-**ezNTFS 首个 Developer ID 签名并通过 Apple 公证的正式版本。** 安装引导、应用本体、挂载服务和安装包均已签名。
+**使用 Developer ID 签名并通过 Apple 公证。安全弹出状态在应用和命令行之间同步。** 安装引导、应用本体、挂载服务和安装包均已签名。
 
 在「苹果菜单 → 关于本机」确认 Mac 使用的芯片或处理器，再下载对应的 Setup ZIP 安装包。
 
 | Mac | 最低系统 | 安装包 |
 | --- | --- | --- |
-| Apple 芯片 | macOS 14 及以上 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 及以上 | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Apple 芯片 | macOS 14 及以上 | [下载 Apple 芯片版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 及以上 | [下载 Intel 正式版](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
+[发布说明与校验和](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [ezNTFS 中文官网](https://ixiehao.github.io/ezNTFS/zh/)
 
-发布页同时提供独立 PKG 安装包及 [SHA-256 校验文件](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)。
+发布页同时提供独立 PKG 安装包及 [SHA-256 校验文件](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)。
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-zh-Hans.webp" width="790" alt="ezNTFS — Mac 上的 NTFS 轻松读写硬盘 挂载硬盘、复制并校验、安全弹出。"></p>
 
@@ -52,7 +52,7 @@ Apple 芯片 Mac 首次使用 macFUSE 时，请按 [macFUSE 官方第三方内�
 
 安装完成后打开 ezNTFS。如果环境检查提示缺少权限或组件，请按引导处理。连接 NTFS 硬盘，点「挂载读写」，显示「可读写」后即可在访达中打开。
 
-从 0.5.x 升级时，请运行完整的 1.0.0 安装包以更新所有组件。挂载服务的签名身份已变更，macOS 可能要求再次为 Service.app 授予完全磁盘访问权限。请按[权限步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
+从 0.5.x 升级时，请运行完整的 1.0.1 安装包以更新所有组件。挂载服务的签名身份已变更，macOS 可能要求再次为 Service.app 授予完全磁盘访问权限。请按[权限步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)操作。
 
 修复依赖时，可从「环境检查 → 安装或修复依赖」进入。硬盘正在使用时，先安全弹出再重试。
 
@@ -95,12 +95,12 @@ Homebrew 会选择该 Mac 对应的签名 Setup ZIP 并校验 SHA-256。在安�
 
 ## 应用语言
 
-1.0.0 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
+1.0.1 的 Apple 芯片版和 Intel 版均提供英语、简体中文、繁体中文、法语、俄语、西班牙语、日语和韩语。应用默认跟随系统语言，也可以在 **语言** 菜单手动切换。
 
 ## 帮助
 
 - 如果 macOS 拒绝访问硬盘，在 ezNTFS 中点「打开完全磁盘访问权限」。列表里没有 Service.app 时，点击「＋」后按 **Command + Shift + G**（⇧⌘G），输入 `/Library/Application Support/ezNTFS/Service.app`，添加并开启 Service.app 的权限。返回环境检查，点「重新检查」。若此前挂载失败，再点「重试挂载」。[完整授权步骤](docs/PRIVACY.md#将挂载服务加入完全磁盘访问权限)
-- 开发版可通过「帮助 → 复制诊断报告」复制环境与磁盘状态摘要，报告不会包含磁盘名称、序列号、文件路径或原始错误。安装后的命令行工具也支持 `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`。
+- 可通过「帮助 → 复制诊断报告」复制环境与磁盘状态摘要，报告不会包含磁盘名称、序列号、文件路径或原始错误。安装后的命令行工具也支持 `/Applications/ezNTFS.app/Contents/MacOS/ezntfs-tool diagnose`。
 - 在「帮助 → 检查更新」查看最新正式版，在「语言」菜单切换界面语言。[反馈问题](https://github.com/ixiehao/ezNTFS/issues)
 
 ## 同一位开发者的其他应用

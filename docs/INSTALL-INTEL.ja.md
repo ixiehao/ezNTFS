@@ -2,13 +2,13 @@
 
 [English](INSTALL-INTEL.md) · [简体中文](INSTALL-INTEL.zh-CN.md) · 日本語
 
-このガイドは ezNTFS 1.0.0（Build 52）向けです。Intel 版には macOS 12.7 Monterey 以降が必要です。**Apple メニュー → この Mac について**で、プロセッサが Intel であることを確認してください。macOS 12.7.6 Monterey の Intel Mac 実機で、自動マウント、安全な取り出し、コピーして検証の動作を確認しています。
+このガイドは ezNTFS 1.0.1（Build 53）向けです。Intel 版には macOS 12.7 Monterey 以降が必要です。**Apple メニュー → この Mac について**で、プロセッサが Intel であることを確認してください。1.0.0 では macOS 12.7.6 Monterey の Intel Mac 実機で、自動マウント、安全な取り出し、コピーして検証の動作を確認しました。
 
-[Intel 版 Setup ZIP をダウンロード（推奨）](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) · [リリースノート](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)
+[Intel 版 Setup ZIP をダウンロード（推奨）](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) · [リリースノート](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)
 
 ## 1. セットアップアプリを開く
 
-外付けドライブ上のファイルを閉じ、すべてのドライブを安全に取り出して、旧版の ezNTFS を終了します。ZIP を解凍し、Finder で「Install ezNTFS」を開きます。1.0.0 は Developer ID で署名され、Apple の公証を受けています。macOS の通常のアプリセキュリティ設定のまま利用できます。管理者認証、macFUSE の機能拡張の許可、フルディスクアクセスの設定が必要になる場合があります。
+外付けドライブ上のファイルを閉じ、すべてのドライブを安全に取り出して、旧版の ezNTFS を終了します。ZIP を解凍し、Finder で「Install ezNTFS」を開きます。1.0.1 は Developer ID で署名され、Apple の公証を受けています。macOS の通常のアプリセキュリティ設定のまま利用できます。管理者認証、macFUSE の機能拡張の許可、フルディスクアクセスの設定が必要になる場合があります。
 
 署名が無効という警告が出た場合や起動が拒否された場合は、公式配布元と公開されている SHA-256 のチェックサムを照合し、確認済みの公式インストーラを使用してください。
 
@@ -20,7 +20,7 @@ macFUSE のインストールが終わったら、そのインストーラを閉
 
 <img src="../website/assets/guide/setup-ja.webp" width="510" alt="依存コンポーネントのインストールまたは修復ボタンが表示されたセットアップ画面の例">
 
-対応する macFUSE をすでにインストールしている場合は、[Intel 版の単体 PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey.pkg) も使用できます。旧版からアップグレードする際は、ドライブを安全に取り出して旧版を終了した後、新しい完全インストーラ（Setup ZIP または単体 PKG）を使用してください。マウントサービスの署名の変更に伴い、フルディスクアクセスの再許可が必要になることがあります。
+対応する macFUSE をすでにインストールしている場合は、[Intel 版の単体 PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey.pkg) も使用できます。旧版からアップグレードする際は、ドライブを安全に取り出して旧版を終了した後、新しい完全インストーラ（Setup ZIP または単体 PKG）を使用してください。マウントサービスの署名の変更に伴い、フルディスクアクセスの再許可が必要になることがあります。
 
 ## 3. 求められた場合は macFUSE の機能拡張を許可する
 

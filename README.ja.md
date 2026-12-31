@@ -6,20 +6,20 @@
 
 NTFS 形式なら、ezNTFS を使うと再フォーマットせずに Finder でファイルをコピーし、編集や保存もできます。Mac と Windows の間でファイルを受け渡す際も、引き続き同じドライブを使えます。ezNTFS は無料のオープンソースアプリで、NTFS-3G と macFUSE を利用しています。
 
-## 正式版 1.0.0 をダウンロード
+## 正式版 1.0.1 をダウンロード
 
-**Developer ID 署名と Apple の公証に対応した ezNTFS 初の正式版です。** インストール用アプリ、本体アプリ、マウントサービス、インストーラに署名しています。
+**Developer ID 署名と Apple の公証済みです。アプリとコマンドラインの安全な取り出し状態が同期されます。** インストール用アプリ、本体アプリ、マウントサービス、インストーラに署名しています。
 
 「Apple メニュー → この Mac について」でチップまたはプロセッサを確認し、対応する Setup ZIP をダウンロードしてください。
 
 | Mac | 対応 OS | インストーラ |
 | --- | --- | --- |
-| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-AppleSilicon-Setup.zip) |
-| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) |
+| Apple シリコン | macOS 14 以降 | [Apple シリコン版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-AppleSilicon-Setup.zip) |
+| Intel Mac | macOS 12.7 Monterey 以降 | [Intel 正式版をダウンロード](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) |
 
-[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
+[リリースノートとチェックサム](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [ezNTFS 公式サイト](https://ixiehao.github.io/ezNTFS/ja/)
 
-リリースページでは単体の PKG インストーラと [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt) も入手できます。
+リリースページでは単体の PKG インストーラと [SHA-256 チェックサム](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt) も入手できます。
 
 <p align="center"><img src="docs/promotion/ezntfs-overview-ja.webp" width="790" alt="ezNTFS — Mac で NTFS に 書き込もう。 ドライブのマウント、コピーの検証、安全な取り外し。"></p>
 
@@ -52,7 +52,7 @@ Apple シリコン Mac で macFUSE を初めて使用する場合は、[サー�
 
 インストール後に ezNTFS を開き、「動作環境の確認」で求められる権限や依存コンポーネントを設定します。NTFS ドライブを接続して「読み書きでマウント」を選び、読み書き可能と表示されたら Finder で開けます。
 
-0.5.x からアップデートする場合は、1.0.0 の完全なインストーラですべてのコンポーネントを更新してください。マウントサービスの署名が変更されたため、macOS で Service.app にフルディスクアクセスを再度許可する必要があることがあります。[アクセス権の設定手順（英語）](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)に従ってください。
+0.5.x からアップデートする場合は、1.0.1 の完全なインストーラですべてのコンポーネントを更新してください。マウントサービスの署名が変更されたため、macOS で Service.app にフルディスクアクセスを再度許可する必要があることがあります。[アクセス権の設定手順（英語）](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)に従ってください。
 
 インストール後は、アプリの環境チェックから修復できます。外付けディスクを使用中の場合は、安全に取り出してから再試行してください。
 
@@ -95,7 +95,7 @@ Apple シリコン搭載 Mac で ezNTFS 0.5.6 Build 43 を測定したところ�
 
 ## アプリの対応言語
 
-1.0.0 の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
+1.0.1 の Apple シリコン版と Intel 版は、英語、簡体字中国語、繁体字中国語、フランス語、ロシア語、スペイン語、日本語、韓国語に対応しています。既定ではシステムの言語を使い、**言語** メニューで変更できます。
 
 ## ヘルプ
 

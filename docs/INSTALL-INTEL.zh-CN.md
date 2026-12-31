@@ -2,13 +2,13 @@
 
 [English](INSTALL-INTEL.md) · 简体中文 · [日本語](INSTALL-INTEL.ja.md)
 
-本指南适用于 ezNTFS 1.0.0（Build 52）。Intel 版支持 macOS 12.7 Monterey 或更新版本。先在「 → 关于本机」确认这台 Mac 显示的是 Intel 处理器。已在 Intel Mac 的 macOS 12.7.6 Monterey 实机验证自动挂载、安全弹出和复制并校验。
+本指南适用于 ezNTFS 1.0.1（Build 53）。Intel 版支持 macOS 12.7 Monterey 或更新版本。先在「 → 关于本机」确认这台 Mac 显示的是 Intel 处理器。1.0.0 已在 Intel Mac 的 macOS 12.7.6 Monterey 实机验证自动挂载、安全弹出和复制并校验。
 
-[下载 Intel Setup ZIP（推荐）](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey-Setup.zip) · [版本说明](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [SHA-256 校验值](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt)
+[下载 Intel Setup ZIP（推荐）](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey-Setup.zip) · [版本说明](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.1) · [SHA-256 校验值](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/SHA256SUMS.txt)
 
 ## 1. 打开安装引导
 
-关闭移动硬盘上的文件，安全弹出所有移动硬盘，再退出旧版 ezNTFS。解压下载的 ZIP，在访达中打开「Install ezNTFS」。1.0.0 使用 Developer ID 签名并通过 Apple 公证，保持 macOS 正常的应用安全设置即可。安装仍可能需要管理员授权、macFUSE 扩展许可和完全磁盘访问权限。
+关闭移动硬盘上的文件，安全弹出所有移动硬盘，再退出旧版 ezNTFS。解压下载的 ZIP，在访达中打开「Install ezNTFS」。1.0.1 使用 Developer ID 签名并通过 Apple 公证，保持 macOS 正常的应用安全设置即可。安装仍可能需要管理员授权、macFUSE 扩展许可和完全磁盘访问权限。
 
 若 macOS 提示签名无效或拒绝打开，请先核对官方发布来源和 SHA-256 校验值，使用校验通过的官方安装包。
 
@@ -20,7 +20,7 @@
 
 macFUSE 安装成功后，关闭它的安装窗口。若 macOS 提示重启，请先重启并重新打开「Install ezNTFS」。接着按提示安装 ezNTFS，输入管理员密码后等安装完成，最后在引导窗口点「打开 ezNTFS」。自动下载失败时，可手动安装官方 macFUSE，再重新打开 ezNTFS 安装引导。[macFUSE 5.5.0 官方下载](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
 
-已安装兼容 macFUSE 的用户也可以使用[独立 Intel PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey.pkg)。从旧版升级时，先安全弹出所有移动硬盘、退出旧版 App，再使用完整的新安装包（Setup ZIP 或独立 PKG）。挂载服务的签名身份变更，可能需要重新授予完全磁盘访问权限。
+已安装兼容 macFUSE 的用户也可以使用[独立 Intel PKG](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.1/ezNTFS-1.0.1-Mac-Intel-Monterey.pkg)。从旧版升级时，先安全弹出所有移动硬盘、退出旧版 App，再使用完整的新安装包（Setup ZIP 或独立 PKG）。挂载服务的签名身份变更，可能需要重新授予完全磁盘访问权限。
 
 ## 3. 首次挂载时允许 macFUSE 扩展
 
