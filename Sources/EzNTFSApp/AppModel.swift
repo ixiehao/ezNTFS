@@ -240,7 +240,7 @@ final class AppModel: ObservableObject {
     init(preview: Preview? = nil, setup: Bool = false, health: HealthScenario? = nil) {
         self.preview = preview != nil || health != nil
         self.setup = setup || (health?.opensInSetup ?? false)
-        bootSession = preview == nil && health == nil && !setup ? Self.currentBootSession() : nil
+        bootSession = preview == nil && health == nil && !setup ? SafeEjection.bootSession : nil
         transferSize = TransferSize.load(from: defaults)
         language = defaults.string(forKey: "interfaceLanguage").flatMap(AppLanguage.init(rawValue:)) ?? .system
         if let preview {
@@ -651,11 +651,7 @@ final class AppModel: ObservableObject {
         let currentLoginStatus = Self.readLoginStatus()
         if loginStatus != currentLoginStatus { loginStatus = currentLoginStatus }
 
-        let connectedEjections = ejectedDevices.filter { Disks.isDeviceConnected($0) }
-        if connectedEjections != ejectedDevices {
-            saveEjections(connectedEjections)
-            if let ejectNoticeDevice, !connectedEjections.contains(ejectNoticeDevice) { setMessage(nil) }
-        }
+        synchronizeEjections()
 
         refreshInProgress = true
         defer {
@@ -673,7 +669,12 @@ final class AppModel: ObservableObject {
         let result = await Task.detached(priority: .utility) {
             Result { try Disks.scan(known: known, excluding: excluded) }
         }.value
-        guard !sleeping, activity == nil, operationRevision == revision, ejectedDevices == excluded else {
+        guard !sleeping, activity == nil, operationRevision == revision else {
+            refreshPending = true
+            return
+        }
+        synchronizeEjections()
+        guard ejectedDevices == excluded else {
             refreshPending = true
             return
         }
@@ -767,6 +768,21 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func synchronizeEjections() {
+        let shared = (try? SafeEjection.connectedDevices()) ?? []
+        let connected = ejectedDevices.union(shared).filter(Disks.isDeviceConnected)
+        if connected != ejectedDevices {
+            saveEjections(connected)
+            if let ejectNoticeDevice, !connected.contains(ejectNoticeDevice) { setMessage(nil) }
+        }
+        // A CLI request reaches the same privileged service as a menu action.
+        // Apply its confirmed result using the same UI cleanup as a local eject.
+        let confirmed = disks.filter { SafeEjection.contains($0, in: shared) }
+        for target in confirmed where disks.contains(where: { $0.id == target.id }) {
+            applyConfirmedEjection(target)
+        }
+    }
+
     private func restoreEjections() {
         guard let bootSession else { return }
         let decoder = JSONDecoder()
@@ -787,17 +803,6 @@ final class AppModel: ObservableObject {
            let data = try? JSONEncoder().encode(StoredEjections(bootSession: bootSession, connections: connections)) {
             defaults.set(data, forKey: "ejectedDevices")
         }
-    }
-
-    private static func currentBootSession() -> String? {
-        var bytes = [CChar](repeating: 0, count: 64)
-        var count = bytes.count
-        let result = bytes.withUnsafeMutableBufferPointer {
-            sysctlbyname("kern.bootsessionuuid", $0.baseAddress, &count, nil, 0)
-        }
-        guard result == 0 else { return nil }
-        return UUID(uuidString: String(decoding: bytes.prefix(while: { $0 != 0 }).map(UInt8.init(bitPattern:)), as: UTF8.self))?
-            .uuidString
     }
 
     func automaticMountRestriction(for disk: ExternalVolume) -> String? {
@@ -1283,6 +1288,8 @@ final class AppModel: ObservableObject {
                     }
                 }
                 mountConfirmed(target, showNotice: true)
+            } catch let error as EZError where error.message == SafeEjection.alreadyEjectedMessage {
+                synchronizeEjections()
             } catch {
                 mountFailed(target, detail: error.localizedDescription)
                 if needsDiskPermission, !confirmOnly {
@@ -1729,6 +1736,16 @@ final class AppModel: ObservableObject {
 
     private func confirmEjection(_ target: ExternalVolume) throws {
         if let warning = blockingEjectWarning(target) { throw EZError(warning.detail) }
+        applyConfirmedEjection(target)
+    }
+
+    private func applyConfirmedEjection(_ target: ExternalVolume) {
+        let volumeIDs = Set(disks.filter { $0.deviceConnection == target.deviceConnection }.map(\.id))
+        pendingMounts = pendingMounts.filter { !volumeIDs.contains($0.key) }
+        pendingChecks = pendingChecks.filter { !volumeIDs.contains($0.key) }
+        pendingMountConfirmations = pendingMountConfirmations.filter { !volumeIDs.contains($0.key) }
+        pendingRecoveryConfirmations = pendingRecoveryConfirmations.filter { !volumeIDs.contains($0.key) }
+        for id in volumeIDs { pausedTargets.removeValue(forKey: .volume(id)) }
         pausedTargets.removeValue(forKey: .device(target.deviceConnection))
         driverWarnings.removeAll { $0.device == target.deviceConnection }
         disconnectedChecks = disconnectedChecks.filter { $0.value.volume.deviceConnection != target.deviceConnection }

@@ -60,6 +60,7 @@ public enum RecoveryCoordinator {
                       candidate.testImageOwner == nil || candidate.testImageOwner == uid else {
                     throw EZError("核验期间磁盘身份已变化，请重新连接后重试。")
                 }
+                try SafeEjection.requireMountAllowed(candidate)
                 return try Disks.confirm(candidate)
             },
             writer: {

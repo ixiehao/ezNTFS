@@ -1,5 +1,6 @@
 import AppKit
 import DiskArbitration
+import EzNTFSCore
 import IOKit
 
 final class DiskEvents {
@@ -51,6 +52,14 @@ final class DiskEvents {
         )
         DASessionScheduleWithRunLoop(session, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
 
+        // A service notification carries no disk data. Refresh reads the protected
+        // boot-scoped ejection record, even if the final DA event arrived earlier.
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), context,
+            { _, observer, _, _, _ in
+                guard let observer else { return }
+                let monitor = Unmanaged<Context>.fromOpaque(observer).takeUnretainedValue()
+                Task { @MainActor in monitor.onChange() }
+            }, SafeEjection.notification as CFString, nil, .deliverImmediately)
         let center = NSWorkspace.shared.notificationCenter
         let handlers = [(NSWorkspace.didMountNotification, onChange), (NSWorkspace.didUnmountNotification, onChange),
                         (NSWorkspace.willSleepNotification, onSleep), (NSWorkspace.didWakeNotification, onWake)]
@@ -62,6 +71,8 @@ final class DiskEvents {
     }
 
     deinit {
+        CFNotificationCenterRemoveObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+            Unmanaged.passUnretained(context).toOpaque(), CFNotificationName(SafeEjection.notification as CFString), nil)
         DASessionUnscheduleFromRunLoop(session, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         IONotificationPortDestroy(usbPort)
         deviceRemovals.forEach { IOObjectRelease($0) }

@@ -58,6 +58,7 @@ public enum Mounting {
               candidate.testImageOwner == nil || candidate.testImageOwner == uid else {
             throw EZError("授权期间磁盘已变化，已取消操作。")
         }
+        try SafeEjection.requireMountAllowed(candidate)
         try DriverSessions.service.status(candidate, uid: uid)
         if candidate.isWritable { return }
         try checkMountCandidate(candidate)

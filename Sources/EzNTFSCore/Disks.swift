@@ -248,14 +248,16 @@ public enum Disks {
     public static func privilegedEject(_ target: MountRequest, uid: uid_t) throws {
         guard geteuid() == 0, uid != 0 else { throw EZError(ejectUnconfirmedMessage) }
         let actual = try verifiedTarget(target, uid: uid)
-        try DriverSessions.service.eject(actual, uid: uid, mounts: {
-            try VolumeMount.snapshot(checking: actual.wholeDisk)
-        }, unmount: {
-            _ = try confirm(actual)
-            _ = try Tool.run(diskutil, ["unmountDisk", "/dev/\(actual.wholeDisk)"])
-        }, ejectDisk: {
-            try systemEject(actual)
-        })
+        try SafeEjection.eject(actual) {
+            try DriverSessions.service.eject(actual, uid: uid, mounts: {
+                try VolumeMount.snapshot(checking: actual.wholeDisk)
+            }, unmount: {
+                _ = try confirm(actual)
+                _ = try Tool.run(diskutil, ["unmountDisk", "/dev/\(actual.wholeDisk)"])
+            }, ejectDisk: {
+                try systemEject(actual)
+            })
+        }
     }
 
     private static func verifiedTarget(_ target: MountRequest, uid: uid_t) throws -> ExternalVolume {
@@ -315,7 +317,7 @@ public enum Disks {
               let connection = registryID(media) else { return nil }
         let whole = property(media, "Whole") as? Bool == true
         guard let storage = storageIdentity(of: media),
-              !excluding.contains(storage.connection) else { return nil }
+              !excluding.contains(storage.connection), !excluding.contains(storage.storageConnection) else { return nil }
         let mount = mounts[partition]
 
         var offset: UInt64 = 0
