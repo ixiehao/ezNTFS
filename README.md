@@ -2,21 +2,15 @@
 
 English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/ezntfs-overview-en.webp" width="790" alt="ezNTFS — Write to NTFS on Mac, verify copies and safely eject external drives."></p>
+**Can't copy files to an external NTFS drive on your Mac, even though you can open them?** In Finder, select the drive and press Command-I to check its format. [Apple’s guide to external drive problems](https://support.apple.com/en-us/101830) explains how to check it.
 
-Can read your NTFS drive on Mac but can’t write to it? ezNTFS adds read and write access in Finder without reformatting. Free and open source.
-
-Turn on auto-mount for the drives you use regularly. ezNTFS uses NTFS-3G and macFUSE.
-
-[Support development on Afdian](https://ifdian.net/a/ixiehao)
-
-<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/"><img src="website/assets/apps/singyourwayup-card-en.webp" width="660" alt="Sing Your Way Up — Learn a song, one line at a time. Align your own lyrics, then loop, slow down and transpose any line."></a></p>
-
-## Copy & Verify
-
-Copying a batch of large videos to an NTFS drive? Mount it read-write and choose Copy & Verify. ezNTFS flushes the writes, reads back each copy, and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.
+If the drive is NTFS, ezNTFS lets you copy, edit and save files in Finder without reformatting. Keep using the same external drive to move files between Mac and Windows. ezNTFS is free and open source, powered by NTFS-3G and macFUSE.
 
 ## Download 1.0.0 (stable)
+
+**The first Developer ID-signed and Apple-notarized ezNTFS release.** The setup app, installed app, mount service, and installer packages are signed.
+
+Check **Apple menu → About This Mac** for the chip or processor, then download the Setup ZIP for your Mac.
 
 | Mac | Minimum system | Installer |
 | --- | --- | --- |
@@ -25,13 +19,19 @@ Copying a batch of large videos to an NTFS drive? Mount it read-write and choose
 
 [Release notes and checksums](https://github.com/ixiehao/ezNTFS/releases/tag/v1.0.0) · [ezNTFS official website](https://ixiehao.github.io/ezNTFS/)
 
+The release page also offers standalone PKG installers and [SHA-256 checksums](https://github.com/ixiehao/ezNTFS/releases/download/v1.0.0/SHA256SUMS.txt).
+
+<p align="center"><img src="docs/promotion/ezntfs-overview-en.webp" width="790" alt="ezNTFS — Write to NTFS on Mac, verify copies and safely eject external drives."></p>
+
+## Copy & Verify
+
+Handing over a batch of photos, large videos or work files and want to check that the copies match the originals? Mount the NTFS drive read-write and use the **Copy & Verify…** action in ezNTFS. It synchronizes the entire batch of writes to the drive, reads back each copy and compares its SHA-256 with the original. The copies appear in a new folder only after every file passes.
+
 <img src="website/assets/ezntfs-en.webp" width="660" alt="ezNTFS window showing three external NTFS disks, individual mount states, and controls for auto mount, copying, and ejection">
 
-## Languages
-
-The v1.0.0 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
-
 ## Install
+
+Before installing or upgrading, close files on external drives, safely eject the drives, and quit ezNTFS if it is running.
 
 [Intel Mac installation guide](docs/INSTALL-INTEL.md)
 
@@ -41,22 +41,25 @@ If any components are missing, click **Install or Repair Dependencies** to start
 
 <img src="website/assets/guide/setup-en.webp" width="510" alt="ezNTFS setup shows the missing components and the Install or Repair Dependencies button">
 
+If this is your first time using macFUSE on an Apple silicon Mac, follow the [official macFUSE instructions for enabling third-party kernel extensions](https://github.com/macfuse/macfuse/wiki/Getting-Started#enabling-support-for-third-party-kernel-extensions-apple-silicon-macs). Keep Gatekeeper enabled when installing ezNTFS. macOS may still request administrator authorization, extension approval, or Full Disk Access for the mount service.
+
 For the standalone PKG:
 
-1. Close files on your external drives and safely eject the drives before running the installer.
-2. If macFUSE 5.5.0 is missing, install it from the official release. You can reuse a compatible installation. [Get macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
-3. Open the ezNTFS PKG and approve installation in macOS.
+1. If macFUSE 5.5.0 is missing, install it from the official release. You can reuse a compatible installation. [Get macFUSE 5.5.0](https://github.com/macfuse/macfuse/releases/tag/macfuse-5.5.0)
+2. Open the ezNTFS PKG and approve installation in macOS.
 
 If the automatic download fails, use the official macFUSE link above and then reopen **Install ezNTFS**.
 
-The app, executables, and installer packages are signed with Developer ID and notarized by Apple.
+Open ezNTFS after installation and follow Environment Check if it reports any missing permissions or components. Connect the NTFS drive, choose **Mount Read-Write**, and open it in Finder when the drive shows **Read-Write**.
+
+Upgrading from 0.5.x? Run the full 1.0.0 installer to update all components. The mount service has a new signing identity. macOS may ask you to grant Full Disk Access to Service.app again. Follow the [permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access).
 
 For repairs, use **Environment Check → Install or Repair Dependencies** from the installed app. If an external disk is busy, safely eject it and retry.
 
 ## Use
 
-- **Mount Read-Write** lets you use the drive in Finder. Unmount it first if another NTFS driver is using it.
-- In Settings, turn on **Mount on Connection** and **Auto Mount This Disk** for the drive you use. Drives without a stable identifier can still be mounted manually.
+- To copy or save files from Mac onto the drive, choose **Mount Read-Write**, then **Open in Finder**. Unmount it first if another NTFS driver is using it.
+- If you plug in the same drive regularly, turn on **Mount on Connection** and **Auto Mount This Disk** in Settings. Drives without a stable identifier can still be mounted manually.
 
   <img src="website/assets/guide/auto-mount-en.webp" width="330" alt="ezNTFS Settings with Mount on Connection and Auto Mount This Disk enabled for a demo drive">
 
@@ -78,12 +81,20 @@ In ezNTFS 0.5.6 Build 43 tests on an Apple silicon Mac, a 4 TB Seagate hard driv
 
 </details>
 
+## Languages
+
+The v1.0.0 download includes English, Simplified Chinese, Traditional Chinese, French, Russian, Spanish, Japanese, and Korean on both Apple silicon and Intel. The app follows your system language by default. You can change it from the **Language** menu.
+
 ## Help
 
-- If macOS blocks disk access, click **Open Full Disk Access** in ezNTFS. The service path is copied automatically. If Service.app is missing, click **+**, press **Command + Shift + G**, paste the path, and add it. Enable Service.app and ezNTFS will automatically check permission and resume pending mounts. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
+- If macOS blocks disk access, click **Open Full Disk Access** in ezNTFS. If Service.app is missing from the list, click **+**, press **Command + Shift + G** (⇧⌘G), and enter `/Library/Application Support/ezNTFS/Service.app`. Add and enable Service.app, return to Environment Check and click **Check Again**. If mounting previously failed, click **Retry Mount**. [Full permission steps](docs/PRIVACY.md#add-the-mount-service-to-full-disk-access)
 - Use **Help → Check for Updates** for the latest stable release. Choose your preferred language from the **Language** menu. [Report an issue](https://github.com/ixiehao/ezNTFS/issues)
 
 ## More apps from the same developer
+
+[Support development on Afdian](https://ifdian.net/a/ixiehao)
+
+<p align="center"><a href="https://ixiehao.github.io/SingYourWayUp/"><img src="website/assets/apps/singyourwayup-card-en.webp" width="660" alt="Sing Your Way Up — Learn a song, one line at a time. Align your own lyrics, then loop, slow down and transpose any line."></a></p>
 
 - [Sing Your Way Up](https://ixiehao.github.io/SingYourWayUp/) — Learn a song line by line: loop, slow down and transpose your own audio and lyrics. Requires Apple silicon and macOS 14 or later.
 - [ShotMap](https://ixiehao.github.io/ShotMap/) — See each video as a contact sheet and find footage faster.

@@ -4,6 +4,21 @@
 
 CI 使用 Xcode 26.3 的 Swift 工具链。默认打包目标为 macOS 14，Intel Monterey 包的目标为 macOS 12.7。本次安装包基于 NTFS-3G 2026.9.28 和 macFUSE 5.5.0。构建需预装官方 macFUSE，并确保 `pkg-config` 在 PATH 中。安装时会校验本机 macFUSE 签名、版本和动态库摘要。
 
+## 维护检查工具
+
+`scripts/check-maintenance.py` 提供与 CI 共用的检查入口（Python 3.9+）。
+
+```zsh
+python3 scripts/check-maintenance.py app
+python3 scripts/check-maintenance.py docs
+python3 scripts/check-maintenance.py website
+python3 scripts/check-maintenance.py all
+```
+
+`app` 运行本地化、安装器、C 扇区回归、Swift 测试及 Release 构建；Intel 默认采用 Monterey 配置，可用 `--target standard` 检查标准构建。`docs` 检查八语 README 与三个 Intel 安装指南的当前稳定版下载、macFUSE 链接及本地引用。`website` 还会在临时目录生成并检查网页，使用 `website` 下已安装的 Playwright 及 Chromium、WebKit 测试；如需留存静态产物，可传入 `--website-output dist/website`。`all` 依次执行全部检查。详细参数见 `--help`。
+
+`python3 scripts/check-public-docs.py --sync-release-links` 可从 `website/content.json` 中的已发布稳定版版本和附件名更新上述十一份文档的已识别 Release 链接。操作只修改链接目标，各语言的版本说明、签名文案、依赖说明与真实发布附件仍需核对。默认调用不修改文件。
+
 ## 构建
 
 从 [NTFS-3G 发行页](https://github.com/tuxera/ntfs-3g/releases/tag/2026.9.28) 获取源码归档。从项目根目录运行以下命令，构建脚本会按上游公布的 SHA-256 校验归档。

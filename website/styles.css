@@ -70,7 +70,8 @@ h3 { font-size: 1.15rem; letter-spacing: -.018em; }
 .download-card:hover { background: #0b3a9e; }
 .download-card strong { font-weight: 730; }
 .download-card span { color: #e4edff; font-size: .8rem; }
-.chip-hint { margin: .65rem 0 0; color: var(--muted); font-size: .83rem; }
+.download-trust { margin: .65rem 0 0; color: var(--ink); font-size: .85rem; font-weight: 650; }
+.chip-hint { margin: .25rem 0 0; color: var(--muted); font-size: .83rem; }
 .download-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .55rem; }
 .release-notes { min-width: 0; scroll-margin-top: 1rem; }
 .release-notes[open] { flex-basis: 100%; }
@@ -106,11 +107,13 @@ li { padding-left: .35rem; margin-bottom: .6rem; }
 li::marker { color: var(--blue); font-weight: 700; }
 .package { background: #fff; border: 1px solid var(--line); border-radius: .9rem; padding: 1.4rem; }
 .package a { display: inline-block; margin-top: .85rem; }
+.package-links { display: grid; justify-items: start; }
 .depend-install { margin-top: 1.2rem; }
 .depend-install p { color: var(--muted); margin: .4rem 0 .2rem; }
 .questions { display: grid; grid-template-columns: minmax(0, .52fr) minmax(0, 1fr); gap: 2rem; }
 .questions details { border-bottom: 1px solid var(--line); padding: .8rem 0; }
 .questions details:first-child { border-top: 1px solid var(--line); }
+.questions p { overflow-wrap: anywhere; }
 .more-apps { background: #f4f7fd; border-top: 1px solid var(--line); padding-block: 3.5rem; }
 .more-apps h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 .more-apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-top: 1.4rem; }
@@ -171,11 +174,11 @@ footer { background: #f4f7fd; border-top: 1px solid var(--line); }
   .download-card { padding-inline: .6rem; }
 }
 @media (max-width: 24rem) {
-  .hero-inner { padding-block: 1rem; }
-  .repo-stars { margin-bottom: .45rem; }
+  .hero-inner { padding-block: .5rem 1rem; }
+  .repo-stars { margin-bottom: .25rem; }
   h1, :lang(zh) h1, :lang(ja) h1 { font-size: 2rem; }
-  .intro { margin-top: .55rem; font-size: 1rem; line-height: 1.4; }
-  .downloads { margin-top: .8rem; }
+  .intro { margin-top: .4rem; font-size: 1rem; line-height: 1.4; }
+  .downloads { margin-top: .45rem; }
   .downloads h2 { gap: .25rem .55rem; }
   .download-card { padding-block: .6rem; }
 }

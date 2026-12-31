@@ -10,11 +10,15 @@ ezNTFS 在本机读取磁盘状态，并使用用户选择的文件执行复制�
 
 ## 将挂载服务加入完全磁盘访问权限
 
-1. 在 ezNTFS 的权限提示中点击「打开完全磁盘访问权限」。App 会打开系统设置，并将 `/Library/Application Support/ezNTFS/Service.app` 自动复制到剪贴板。
-2. 如果列表中没有 Service.app，可以从「在访达中显示」打开的位置拖入，或点击「＋」，在文件选择窗口按 **Command + Shift + G**（⇧⌘G），粘贴已复制的路径，选择 Service.app 并点击「打开」或「添加」。
+以下步骤适用于正式版 1.0.0（Build 52）。写入 NTFS 磁盘的挂载服务是 Service.app。升级旧版后，服务的签名身份变更可能需要重新授权。
+
+1. 点击 ezNTFS 中的「打开完全磁盘访问权限」。若页面未直接打开，可在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」中找到此项；macOS 12 Monterey 使用「系统偏好设置 → 安全性与隐私 → 隐私 → 完全磁盘访问权限」。
+2. 如果列表中没有 Service.app，点击「＋」，在文件选择窗口按 **Command + Shift + G**（⇧⌘G），输入 `/Library/Application Support/ezNTFS/Service.app` 并按回车键。选择 Service.app 并点击「打开」或「添加」。也可以使用 ezNTFS 中的「在访达中显示」，从访达将 Service.app 拖入权限列表。
 3. 开启 Service.app 的完全磁盘访问权限，按系统要求完成认证。
-4. macOS 27.3 或更新版本可能会提示选择特定文件夹。如果确认信任当前安装的 ezNTFS，且同意授予完全磁盘访问权限，请选择「绕过系统保护」，阅读并确认系统列出的各项权限，再开启完全磁盘访问权限并完成认证。[Apple 权限说明](https://support.apple.com/en-us/149699)
-5. ezNTFS 会在授权期间自动检查，授权生效后恢复此前等待权限的挂载请求。必要时空闲的挂载服务由系统自动重新启动。有正在使用的读写驱动或未结清的挂载会话时，服务会继续等待。
+4. macOS 27.3 或更新版本可能会提示选择特定文件夹。完全磁盘访问权限允许服务访问本机所有文件。如果确认信任从官方发布页安装的 ezNTFS 并接受这些权限，请选择「绕过系统保护」，阅读并确认系统列出的各项权限，再开启完全磁盘访问权限并完成认证。[Apple 权限说明](https://support.apple.com/en-us/149699)
+5. 确认 Service.app 已开启后，回到 ezNTFS 的环境检查点击「重新检查」。如果此前挂载失败，点击「重试挂载」。
+
+开发中的后续版本会在打开完全磁盘访问权限时复制 Service.app 路径、自动检查权限，并在授权生效后恢复此前等待权限的挂载请求。必要时空闲的挂载服务由系统重新启动，有正在使用的读写驱动或未结清的挂载会话时，服务会继续等待。
 
 ## English summary
 
@@ -22,8 +26,12 @@ Disk settings, files, and integrity checks stay on your Mac. The mount service i
 
 ### Add the mount service to Full Disk Access
 
-1. Click **Open Full Disk Access** in ezNTFS. It opens System Settings and copies `/Library/Application Support/ezNTFS/Service.app` to your clipboard.
-2. If Service.app is missing, use **Show in Finder** and drag it into the list, or click **+**, press **Command + Shift + G** (⇧⌘G), paste the copied path, select Service.app, and click Open or Add.
+These steps apply to the stable 1.0.0 release (Build 52). Service.app is the mount service that writes to NTFS disks. After upgrading an older release, you may need to grant access again because the service's signing identity has changed.
+
+1. Click **Open Full Disk Access** in ezNTFS. If the panel does not open directly, go to System Settings → Privacy & Security → Full Disk Access (System Preferences → Security & Privacy → Privacy → Full Disk Access on macOS 12 Monterey).
+2. If Service.app is missing, click **+**, press **Command + Shift + G** (⇧⌘G), enter `/Library/Application Support/ezNTFS/Service.app` and press Return. Select Service.app and click Open or Add. You can also use **Show in Finder** in ezNTFS and drag the service into the list from Finder.
 3. Turn on Full Disk Access for Service.app and complete the system authentication if requested.
-4. On macOS 27.3 or later, if prompted to choose specific folders, review the permission information. If you trust your ezNTFS installation and agree to Full Disk Access, choose Bypass System Protections, confirm the permissions, turn on Full Disk Access, and authenticate. [Apple’s permission guide](https://support.apple.com/en-us/149699)
-5. ezNTFS automatically checks access and resumes pending mounts when permission takes effect. If needed, the system starts a fresh mount service automatically when the service has no active drivers or unresolved mount sessions.
+4. On macOS 27.3 or later, you may be prompted to choose specific folders. Full Disk Access allows the service to access all files on your Mac. If you trust the ezNTFS installation from the official release and agree to grant these permissions, choose Bypass System Protections, review and confirm the permissions, turn on Full Disk Access and authenticate. [Apple’s permission guide](https://support.apple.com/en-us/149699)
+5. Confirm that Service.app is enabled, return to Environment Check in ezNTFS and click **Check Again**. If mounting previously failed, click **Retry Mount**.
+
+In a newer development version, opening Full Disk Access also copies the Service.app path to the clipboard, checks access automatically and resumes pending mounts when permission takes effect. If needed, the system restarts the idle mount service when it has no active drivers or unresolved mount sessions.
