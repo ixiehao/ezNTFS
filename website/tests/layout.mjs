@@ -274,7 +274,7 @@ try {
               languages[contentLanguage].appLanguageSelection,
             ]);
             assert.equal(await appLanguages.locator("a").getAttribute("href"),
-              `${repository}/blob/main/README${locale === "en" ? "" : `.${locale}`}.md`);
+              `${repository}/blob/main/${locale === "en" ? "README.md" : `docs/i18n/README.${locale}.md`}`);
             assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1));
             await notesToggle.click();
             assert(!(await notesBody.isVisible()));
