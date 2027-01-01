@@ -1,6 +1,6 @@
 # ezNTFS
 
-English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+English · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [Français](docs/i18n/README.fr.md) · [Русский](docs/i18n/README.ru.md) · [Español](docs/i18n/README.es.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md)
 
 **Can't copy files to an external NTFS drive on your Mac, even though you can open them?** In Finder, select the drive and press Command-I to check its format. [Apple’s guide to external drive problems](https://support.apple.com/en-us/101830) explains how to check it.
 
@@ -119,6 +119,6 @@ The v1.0.1 download includes English, Simplified Chinese, Traditional Chinese, F
 
 ## Development
 
-[Documentation](docs/README.md) · [Build](docs/DEVELOPMENT.md) · [Validation](docs/QA.md) · [Releasing](docs/RELEASING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Documentation](docs/README.md) · [Build](docs/DEVELOPMENT.md) · [Validation](docs/QA.md) · [Releasing](docs/RELEASING.md) · [Contributing](docs/CONTRIBUTING.md) · [Security](docs/SECURITY.md)
 
 [MIT License](LICENSE) · [Third-party components](docs/THIRD_PARTY.md)
