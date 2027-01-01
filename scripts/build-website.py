@@ -57,8 +57,8 @@ for path in intel_guide_paths.values():
         raise SystemExit(f"Missing Intel installation guide: {path}")
 intel_guides = {lang: f"{REPO}/blob/main/{path}" for lang, path in intel_guide_paths.items()}
 readme_paths = {
-    "en": "README.md", "zh-Hans": "README.zh-CN.md", "zh-Hant": "README.zh-TW.md", "fr": "README.fr.md",
-    "ru": "README.ru.md", "es": "README.es.md", "ja": "README.ja.md", "ko": "README.ko.md",
+    "en": "README.md", "zh-Hans": "docs/i18n/README.zh-CN.md", "zh-Hant": "docs/i18n/README.zh-TW.md", "fr": "docs/i18n/README.fr.md",
+    "ru": "docs/i18n/README.ru.md", "es": "docs/i18n/README.es.md", "ja": "docs/i18n/README.ja.md", "ko": "docs/i18n/README.ko.md",
 }
 for path in readme_paths.values():
     if not (ROOT / path).is_file():
