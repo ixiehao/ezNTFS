@@ -33,6 +33,12 @@ class PublicDocsTests(unittest.TestCase):
         self.links = "\n".join(f"[download]({url})" for url in sorted(self.readme_links))
         self.links += f"\n[macFUSE]({FUSE_RELEASE}5.5.0)"
 
+    def test_readme_manifest_matches_public_layout(self):
+        paths = checker["READMES"]
+        self.assertEqual(paths[0], "README.md")
+        self.assertTrue(all(name.startswith("docs/i18n/README.") for name in paths[1:]))
+        self.assertTrue(all((checker["ROOT"] / name).is_file() for name in paths))
+
     def test_stable_metadata_matches_the_two_release_platforms(self):
         self.assertIn(f"{REPO}/releases/tag/v1.0.0", self.readme_links)
         self.assertIn(f"{REPO}/releases/download/v1.0.0/ezNTFS-1.0.0-Mac-Intel-Monterey.pkg",

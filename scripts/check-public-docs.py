@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/ixiehao/ezNTFS"
 FUSE_RELEASE = "https://github.com/macfuse/macfuse/releases/tag/macfuse-"
-READMES = ("README.md", *(f"README.{lang}.md" for lang in (
+READMES = ("README.md", *(f"docs/i18n/README.{lang}.md" for lang in (
     "zh-CN", "zh-TW", "fr", "ru", "es", "ja", "ko")))
 GUIDES = ("docs/INSTALL-INTEL.md", "docs/INSTALL-INTEL.zh-CN.md", "docs/INSTALL-INTEL.ja.md")
 VERSION = r"\d+\.\d+\.\d+"
